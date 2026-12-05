@@ -1,0 +1,475 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  WorldPulse — Production Stack
+#  Server: your server's address
+#  Domains: world-pulse.io  |  world-pulse.app  (both live; .app → .io canonical)
+#
+#  First deploy — run from the project root on the server:
+#    ./deploy.sh
+#
+#  Subsequent deploys:
+#    ./deploy.sh
+#  Rollback:
+#    ./deploy.sh --rollback
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ─── DATABASES ─────────────────────────────────────────────────────────────
+  postgres:
+    build:
+      context: ./infrastructure/docker/postgres
+      dockerfile: Dockerfile
+    image: worldpulse-postgres:latest
+    container_name: wp_postgres
+    restart: unless-stopped
+    # The database's own meter (Dec 1, 2026): pg_stat_statements counts the time each kind of statement takes, so the
+    # status file (scripts/ops-status.sh, db_load.statements) shows what loads the database, and whether a fix lowered
+    # it. Loading it needs a restart: the deploy recreates the database once when this block changes
+    # (scripts/server-deploy.sh, logs/postgres-settings.sum), and falls back to the image's plain command if it fails.
+    #
+    # Memory and disk settings for the upgraded server (Dec 5, 2026: 4 vCPUs, 8 GB, NVMe disk; Devon: "Do it, we need
+    # as much speed as we can get"). Until then the database ran on Postgres's defaults, sized for a tiny machine:
+    # 128 MB of cache, and costs that assume a spinning disk, so its slowest statements waited on reads from disk
+    # (claude/server-load-fix.md). Now: 1.5 GB of its own cache (the rest of memory is shared with the search
+    # engine, the collector, the website and the API), sorts in memory up to 16 MB each, the planner told the disk
+    # is fast and about 4 GB is cached, fewer checkpoints for the steady stream of inserts, and no JIT compiling
+    # (it adds time to the story lists' planning). shm_size: parallel queries share memory through /dev/shm, which
+    # Docker caps at 64 MB.
+    command: ["postgres",
+              "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=top",
+              "-c", "shared_buffers=1536MB", "-c", "effective_cache_size=4GB",
+              "-c", "work_mem=16MB", "-c", "maintenance_work_mem=256MB", "-c", "autovacuum_work_mem=128MB",
+              "-c", "random_page_cost=1.1", "-c", "effective_io_concurrency=200",
+              "-c", "max_wal_size=2GB", "-c", "checkpoint_timeout=10min", "-c", "jit=off"]
+    shm_size: 1gb
+    # Time to finish its checkpoint when stopped (Docker's default 10 s, then a kill and a replay on the next start)
+    stop_grace_period: 2m
+    environment:
+      POSTGRES_DB:       ${DB_NAME}
+      POSTGRES_USER:     ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - wp_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: &default-logging
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: wp_redis
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - wp_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging: *default-logging
+
+  # Meilisearch's memory (Oct 29, 2026): by default it lets indexing use up to
+  # two thirds of the server's memory. The status file's first swap figures
+  # (8:11 AM, right after 914689f) put it first of any container: 742 MiB in
+  # memory and 777 MB in swap (Kafka 199, ZooKeeper 189). The API sends it the
+  # last few minutes' reports every 5 minutes, which needs far less: 256 MiB
+  # (in bytes). scripts/server-deploy.sh recreates it when this block changes;
+  # its indexes stay on the meili_data volume.
+  meilisearch:
+    image: getmeili/meilisearch:v1.10
+    container_name: wp_meilisearch
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_KEY}
+      MEILI_ENV:        production
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MAX_INDEXING_MEMORY: "268435456"
+    volumes:
+      - meili_data:/meili_data
+    networks:
+      - wp_net
+    logging: *default-logging
+
+  # ─── MESSAGE QUEUE ──────────────────────────────────────────────────────────
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.7.0
+    container_name: wp_zookeeper
+    restart: unless-stopped
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME:   2000
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+    networks:
+      - wp_net
+    logging: *default-logging
+
+  # Kafka's memory and health check (Oct 29, 2026): the image starts the broker
+  # with 1 GB of Java heap, and the old check, kafka-topics --list, started a
+  # second Java program every 30 seconds. On Oct 28 the 2-CPU, 4 GB server had
+  # its swap full and 130 MB free, and wp_kafka showed 112% CPU. About ten
+  # topics and some 15,000 messages a day need far less: 256-384 MB of heap,
+  # and the check only asks whether the broker's port answers.
+  # scripts/server-deploy.sh recreates Kafka when this block changes (its
+  # messages stay on the kafka_data volume; ZooKeeper is left as it is).
+  kafka:
+    image: confluentinc/cp-kafka:7.7.0
+    container_name: wp_kafka
+    restart: unless-stopped
+    stop_grace_period: 60s
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_HEAP_OPTS:                        "-Xms256m -Xmx384m"
+      KAFKA_BROKER_ID:                        1
+      KAFKA_ZOOKEEPER_CONNECT:                zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP:   PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENERS:                        PLAINTEXT://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS:             PLAINTEXT://kafka:29092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LOG_RETENTION_HOURS:              72
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE:        "true"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - wp_net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/29092"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging: *default-logging
+
+  # ─── APPLICATIONS ──────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: worldpulse-api:latest
+    container_name: wp_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      meilisearch:
+        condition: service_started
+    environment:
+      NODE_ENV:         production
+      PORT:             3001
+      DATABASE_URL:     postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}?sslmode=disable
+      REDIS_URL:        redis://:${REDIS_PASSWORD}@redis:6379
+      KAFKA_BROKERS:    kafka:29092
+      MEILI_HOST:       http://meilisearch:7700
+      MEILI_KEY:        ${MEILI_KEY}
+      JWT_SECRET:       ${JWT_SECRET}
+      CORS_ORIGINS:     https://world-pulse.io,https://www.world-pulse.io,https://world-pulse.app,https://www.world-pulse.app
+      LOG_LEVEL:        info
+      # Optional — email
+      SMTP_HOST:        ${SMTP_HOST:-}
+      SMTP_PORT:        ${SMTP_PORT:-587}
+      SMTP_USER:        ${SMTP_USER:-}
+      SMTP_PASS:        ${SMTP_PASS:-}
+      EMAIL_FROM:       ${EMAIL_FROM:-noreply@world-pulse.io}
+      # Email through Resend (plan G4): every email the API sends reads these;
+      # without RESEND_API_KEY nothing is sent
+      RESEND_API_KEY:     ${RESEND_API_KEY:-}
+      # Sent from the subdomain verified in Resend (news.world-pulse.io), replies to support@
+      EMAIL_FROM_ADDRESS: "${EMAIL_FROM_ADDRESS:-WorldPulse <briefing@news.world-pulse.io>}"
+      EMAIL_REPLY_TO:     ${EMAIL_REPLY_TO:-support@world-pulse.io}
+      # Automatic posts to Telegram and Bluesky (plan G10, lib/social-posters.ts): each is off until its keys are set
+      TELEGRAM_BOT_TOKEN:   ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHANNEL:     ${TELEGRAM_CHANNEL:-}
+      BLUESKY_HANDLE:       ${BLUESKY_HANDLE:-}
+      BLUESKY_APP_PASSWORD: ${BLUESKY_APP_PASSWORD:-}
+      # X (@WorldPulse_io), 3 posts a day (plan G7; Devon, Oct 21, 2026: "Yes, 3 a day"):
+      # all four from an X developer app with write access; empty = off
+      TWITTER_API_KEY:       ${TWITTER_API_KEY:-}
+      TWITTER_API_SECRET:    ${TWITTER_API_SECRET:-}
+      TWITTER_ACCESS_TOKEN:  ${TWITTER_ACCESS_TOKEN:-}
+      TWITTER_ACCESS_SECRET: ${TWITTER_ACCESS_SECRET:-}
+      # Optional — OAuth
+      GITHUB_CLIENT_ID:     ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GITHUB_REDIRECT_URI:  ${GITHUB_REDIRECT_URI:-https://api.world-pulse.io/api/v1/auth/github/callback}
+      FRONTEND_URL:         ${FRONTEND_URL:-https://world-pulse.io}
+      GOOGLE_CLIENT_ID:     ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Optional — Web Push
+      VAPID_PUBLIC_KEY:  ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      # Stripe billing
+      STRIPE_SECRET_KEY:     ${STRIPE_SECRET_KEY:-}
+      STRIPE_PRO_PRICE_ID:   ${STRIPE_PRO_PRICE_ID:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      # Stripe's test mode (lib/stripe.ts): a test key beside the live one, its
+      # webhook's secret, and who may check out (comma-separated addresses)
+      STRIPE_TEST_SECRET_KEY:     ${STRIPE_TEST_SECRET_KEY:-}
+      STRIPE_TEST_WEBHOOK_SECRET: ${STRIPE_TEST_WEBHOOK_SECRET:-}
+      BILLING_TEST_EMAILS:        ${BILLING_TEST_EMAILS:-}
+      # Opens Pro's checkout to real cards: "open" (with the live key); unset, it stays closed
+      PRO_CHECKOUT:               ${PRO_CHECKOUT:-}
+      # Sanctions search (plan P16): OpenSanctions answers 401 without a key;
+      # unset, /sanctions says searching is offline and links to their own search
+      OPENSANCTIONS_API_KEY: ${OPENSANCTIONS_API_KEY:-}
+      # Public address of uploaded post media: nginx serves the uploads volume
+      # at https://world-pulse.io/uploads/ (unset, the API wrote localhost URLs)
+      UPLOADS_BASE_URL:  ${UPLOADS_BASE_URL:-https://world-pulse.io}
+      # PULSE AI Publisher (the AI Digest). On since Oct 11, 2026: it writes on
+      # Claude within AI_MONTHLY_CAP_USD, shared with the scraper (lib/claude.ts).
+      # Auto-posting to X: the TWITTER_* keys above (lib/social-posters.ts).
+      PULSE_ENABLED:     ${PULSE_ENABLED:-true}
+      PULSE_API_KEY:     ${PULSE_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MONTHLY_CAP_USD: ${AI_MONTHLY_CAP_USD:-20}
+      # In-house text fingerprints (lib/fingerprint.ts): the model, downloaded
+      # once from Hugging Face and shared with the scraper. No OpenAI (Oct 16, 2026).
+      FINGERPRINT_DIR:   /app/models
+    volumes:
+      - uploads_data:/app/uploads
+      - models_data:/app/models
+    networks:
+      - wp_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    logging: *default-logging
+
+  scraper:
+    build:
+      context: .
+      dockerfile: apps/scraper/Dockerfile
+    image: worldpulse-scraper:latest
+    container_name: wp_scraper
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    environment:
+      NODE_ENV:           production
+      DATABASE_URL:       postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}?sslmode=disable
+      REDIS_URL:          redis://:${REDIS_PASSWORD}@redis:6379
+      KAFKA_BROKERS:      kafka:29092
+      SCRAPE_INTERVAL_MS: ${SCRAPE_INTERVAL_MS:-30000}
+      LOG_LEVEL:          info
+      # Claude: the editor pass that re-files categories, and fact-checks, within
+      # a monthly cap shared with the API (apps/scraper/src/lib/claude.ts)
+      ANTHROPIC_API_KEY:  ${ANTHROPIC_API_KEY:-}
+      AI_MONTHLY_CAP_USD: ${AI_MONTHLY_CAP_USD:-20}
+      # In-house text fingerprints for every report (pipeline/fingerprints.ts);
+      # the model folder is shared with the API. No OpenAI (Oct 16, 2026).
+      FINGERPRINT_DIR:    /app/models
+      # Optional — data sources that only run with a key or an approved app name
+      OTX_API_KEY:        ${OTX_API_KEY:-}
+      RELIEFWEB_APPNAME:  ${RELIEFWEB_APPNAME:-}
+      ACLED_API_KEY:      ${ACLED_API_KEY:-}
+      ACLED_API_EMAIL:    ${ACLED_API_EMAIL:-}
+      AIS_STREAM_API_KEY: ${AIS_STREAM_API_KEY:-}
+      # WTI oil from the EIA's open data instead of Yahoo Finance (CM6; a free key, Devon's)
+      EIA_API_KEY:        ${EIA_API_KEY:-}
+    volumes:
+      - models_data:/app/models
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - wp_net
+    logging: *default-logging
+    # A ceiling on the scraper's memory (Oct 29, 2026): it grows after each
+    # restart (about 900 MB, swap included, two hours after the 9:06 AM one),
+    # and on Oct 28 it ran 18 hours without one until the server's memory and
+    # swap were full and the whole site slowed. Past 1.4 GB in memory plus
+    # 400 MB of swap it is stopped and Docker starts it again (restart:
+    # unless-stopped), as a deploy would. The status file's scraper_process
+    # block shows where its memory goes, to fix the growth itself (PLAN LR10).
+    mem_limit: 1400m
+    memswap_limit: 1800m
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL:    https://api.world-pulse.io
+        NEXT_PUBLIC_WS_URL:     wss://api.world-pulse.io
+        NEXT_PUBLIC_MEILI_HOST: https://api.world-pulse.io/search
+        NEXT_PUBLIC_MEILI_KEY:  ${MEILI_PUBLIC_KEY:-}
+        NEXT_PUBLIC_VAPID_KEY:  ${VAPID_PUBLIC_KEY:-}
+    image: worldpulse-web:latest
+    container_name: wp_web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV:                   production
+      PORT:                       3000
+      # The site's own server asks the API over the server's private network
+      # (plan D3, Oct 21, 2026: apps/api/src/lib/site-calls.ts); browsers keep
+      # NEXT_PUBLIC_API_URL
+      API_URL:                    http://wp_api:3001
+      NEXT_PUBLIC_API_URL:        https://api.world-pulse.io
+      NEXT_PUBLIC_WS_URL:         wss://api.world-pulse.io
+      NEXT_PUBLIC_MEILI_HOST:     https://api.world-pulse.io/search
+      NEXT_PUBLIC_MEILI_KEY:      ${MEILI_PUBLIC_KEY}
+      NEXT_PUBLIC_VAPID_KEY:      ${VAPID_PUBLIC_KEY:-}
+    networks:
+      - wp_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    logging: *default-logging
+
+  # ─── REVERSE PROXY ─────────────────────────────────────────────────────────
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: wp_nginx
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    # Reload every 6h so certificates renewed by the certbot container are
+    # actually picked up (certbot can't signal nginx from its own container).
+    command:
+      - /bin/sh
+      - -c
+      - "while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec nginx -g 'daemon off;'"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./.certbot/www:/var/www/certbot:ro
+      - ./.certbot/conf:/etc/letsencrypt:ro
+      - uploads_data:/var/www/uploads:ro
+      - ./logs/public:/var/www/ops:ro
+    networks:
+      - wp_net
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t && wget -qO- http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *default-logging
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: wp_certbot
+    restart: unless-stopped
+    volumes:
+      - ./.certbot/www:/var/www/certbot
+      - ./.certbot/conf:/etc/letsencrypt
+    # Checks renewal every 12h; Let's Encrypt only renews when < 30 days remain.
+    # nginx reloads itself every 6h to load renewed certs (see nginx service).
+    entrypoint: /bin/sh -c 'trap exit TERM; while :; do certbot renew --quiet --webroot -w /var/www/certbot || true; sleep 12h & wait $${!}; done'
+    logging: *default-logging
+
+  # ─── "THE WORLD IN 30 SECONDS" (plan G9, slice 2; Devon, Oct 21, 2026: "Yes,
+  # once a night"; 60 seconds until Oct 31) ───────────────────────────────────
+  # Records the World Map's play mode at 5:30 AM New York time each day as a
+  # 720 × 1280 MP4: https://world-pulse.io/uploads/video/world-in-60s-<date>.mp4
+  # (infrastructure/recorder). Since Oct 30, 2026 a deploy starts it when it isn't running
+  # (scripts/server-deploy.sh, step 8; Devon: "automate everything you can"). By hand:
+  #   docker compose -f docker-compose.prod.yml --env-file .env.prod --profile recorder up -d --build recorder
+  recorder:
+    profiles: ["recorder"]
+    build:
+      context: ./infrastructure/recorder
+    container_name: wp_recorder
+    restart: unless-stopped
+    environment:
+      TZ: America/New_York
+      # (len=30: the 30-second video, Oct 31, 2026; the recorder adds slow=, its slow motion)
+      RECORD_URL: https://world-pulse.io/map?play=24h&frame=vertical&len=30&utm_source=video
+      RECORD_AT: "05:30"
+      KEEP_DAYS: "14"
+      OUT_DIR: /out/video
+    volumes:
+      - uploads_data:/out
+    shm_size: "1gb"
+    mem_limit: 1536m
+    cpus: 1.0
+    networks:
+      - wp_net
+    logging: *default-logging
+
+  # ─── MONITORING ────────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.54.0
+    container_name: wp_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./infrastructure/docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    networks:
+      - wp_net
+    logging: *default-logging
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: wp_grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP:     "false"
+      GF_SERVER_ROOT_URL:         https://world-pulse.io/grafana
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - wp_net
+    depends_on:
+      - prometheus
+    logging: *default-logging
+
+# ─── NETWORKS ──────────────────────────────────────────────────────────────────
+networks:
+  wp_net:
+    driver: bridge
+
+# ─── VOLUMES ───────────────────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+  redis_data:
+  meili_data:
+  kafka_data:
+  zookeeper_data:
+  prometheus_data:
+  grafana_data:
+  uploads_data:
+  # The in-house fingerprint model (16 MB), so it is downloaded once, not per deploy
+  models_data:

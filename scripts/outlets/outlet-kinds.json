@@ -1,0 +1,1113 @@
+{
+  "_about": "What kind of outlet each news feed is (plan 15, Oct 22, 2026), read by build-outlet-directory.py. A feed not listed under kinds is a national outlet: a country's general news outlet. agency: a news agency (wire service), whose copy other outlets often run. international: a broadcaster or publisher whose audience is the world or a whole region. local: a city, region or community outlet. specialist: one subject (business, defence, science, shipping...). aggregator: mostly runs other outlets' reports. official: a government, central bank, court, UN or Red Cross press office or alert service. state: the outlet answers to a government (from the feed list's state-media label, plus the ones listed).",
+  "kinds": {
+    "agency": [
+      "tass-en",
+      "upi-top",
+      "ansa-en",
+      "yonhap-en",
+      "yonhap-nk",
+      "antara-en",
+      "agencia-brasil",
+      "akipress-en",
+      "tatoli-en",
+      "adi-djibouti",
+      "tdh-turkmenistan",
+      "agenzia-fides",
+      "anp-niger",
+      "habari-za-comores-km",
+      "focus-taiwan",
+      "interfax-ukraine-en",
+      "kazakhstan-today-en",
+      "vietnamplus-en",
+      "azertac-en",
+      "aip-cote-divoire",
+      "ang-guinea-bissau",
+      "stp-press",
+      "atpe-tchad",
+      "khovar-en",
+      "saba-yemen-en",
+      "tasr-en",
+      "24kg-ru",
+      "sana-sy-ar",
+      "teraz-sk",
+      "ecns-cn",
+      "antara-id",
+      "map-express",
+      "nan-ng",
+      "app-pk",
+      "kna-ke",
+      "aim-mz",
+      "bernama"
+    ],
+    "international": [
+      "bbc-world",
+      "dw-world",
+      "dw-africa",
+      "al-jazeera",
+      "france24",
+      "euronews",
+      "voa-news",
+      "rferl",
+      "cgtn-world",
+      "al-monitor",
+      "asia-times",
+      "the-diplomat",
+      "africanews",
+      "eu-observer",
+      "rnz-pacific",
+      "balkan-insight",
+      "eurasianet",
+      "mercopress",
+      "times-central-asia",
+      "oc-media",
+      "jamnews",
+      "channel-news-asia",
+      "aawsat-en",
+      "radio-prague-en",
+      "radio-sweden",
+      "barents-observer",
+      "ouestaf-news",
+      "islands-business-kiribati",
+      "islands-business-tuvalu",
+      "islands-business-nauru",
+      "islands-business-pacific",
+      "china-digital-times",
+      "e-global-equatorial-guinea",
+      "e-global-guinea-bissau",
+      "pacific-island-times",
+      "cdt-chinese",
+      "phayul",
+      "tibetan-review",
+      "tibet-times",
+      "uyghur-times",
+      "euronews-fa"
+    ],
+    "local": [
+      "wanted-in-rome",
+      "prague-morning",
+      "brno-daily",
+      "sur-in-english",
+      "portugal-resident",
+      "reykjavik-grapevine",
+      "city-paper-bogota",
+      "zeta-tijuana",
+      "prensa-comunitaria-gt",
+      "radio-progreso-hn",
+      "riviera-radio-mc",
+      "bali-times",
+      "noticias-do-norte-cv",
+      "rtnk-me",
+      "san-pedro-sun-bz",
+      "primorske-novice-si",
+      "corriere-romagna-sm",
+      "oon-at",
+      "nice-matin-monaco-mc",
+      "los-andes-ar",
+      "omroep-brabant",
+      "omroep-gelderland",
+      "omroep-west",
+      "rijnmond",
+      "l1-limburg",
+      "omrop-fryslan",
+      "informador-mx",
+      "el-heraldo-co",
+      "davao-today",
+      "nunatsiaq-news",
+      "air-info-agadez",
+      "kivu-morning-post",
+      "aden-alghad",
+      "el-litoral",
+      "rosario3",
+      "la-capital-ar",
+      "rio-negro-ar",
+      "diario-de-yucatan",
+      "the-tyee",
+      "mediacites",
+      "la-nacion-co",
+      "cabin-radio",
+      "yukon-news",
+      "yellowknifer",
+      "victoria-news",
+      "red-deer-advocate",
+      "kelowna-capital-news",
+      "sootoday",
+      "baytoday",
+      "onfr",
+      "ichongqing"
+    ],
+    "specialist": [
+      "nikkei-asia",
+      "bloomberg-markets",
+      "ft-headlines",
+      "marketwatch-top",
+      "coindesk",
+      "theblock",
+      "cnbc-markets",
+      "investing-com-news",
+      "forbes-money",
+      "fortune",
+      "businessday-ng",
+      "the-conversation",
+      "carbon-brief",
+      "climate-home-news",
+      "canary-media",
+      "oilprice-com",
+      "solar-power-world",
+      "pv-magazine",
+      "new-scientist",
+      "phys-org",
+      "science-daily",
+      "mit-tech-review",
+      "war-on-the-rocks",
+      "bellingcat",
+      "breaking-defense",
+      "just-security",
+      "occrp-news",
+      "maritime-executive",
+      "gcaptain",
+      "splash247",
+      "seatrade-maritime",
+      "usni-news",
+      "loadstar",
+      "freightwaves",
+      "windward-intelligence",
+      "stat-news",
+      "the-lancet",
+      "crisis-group",
+      "techcrunch",
+      "ars-technica",
+      "wired",
+      "the-record-cyber",
+      "dark-reading",
+      "defense-news",
+      "the-war-zone",
+      "defense-one",
+      "marinelink",
+      "offshore-energy",
+      "energy-monitor",
+      "foreign-policy",
+      "rest-of-world",
+      "sciencealert",
+      "the-register",
+      "scr-whats-in-blue",
+      "economynext-lk",
+      "businessworld-ph",
+      "corporate-maldives",
+      "business-review-ro",
+      "baj-belarus-en",
+      "european-western-balkans",
+      "high-north-news",
+      "togo-first",
+      "financial-mirror-cy",
+      "iraq-business-news",
+      "silicon-republic",
+      "defence24-en",
+      "diplomat-in-spain",
+      "zf-english-ro",
+      "globes-en",
+      "cambodia-investment-review",
+      "gestion-pe",
+      "tanzaniainvest-tz",
+      "zambian-business-times",
+      "capital-ethiopia",
+      "economy-middle-east",
+      "lanka-business-online",
+      "maghreb-emergent",
+      "leseco-ma",
+      "sin-comillas-pr",
+      "nyt-business",
+      "wsj-markets",
+      "african-manager-en",
+      "fresh-fruit-portal-chile",
+      "fresh-fruit-portal-peru",
+      "business-in-cameroon",
+      "direct-infos-gabon",
+      "bgen-croatia",
+      "mfr-maldives",
+      "crux-vatican",
+      "zenit-pope-va",
+      "asgam-macau-mo",
+      "airlinegeeks",
+      "farmdoc-daily",
+      "the-conversation-africa",
+      "the-conversation-fr",
+      "the-conversation-es",
+      "spaceflight-now",
+      "pandaily-cn",
+      "business-recorder",
+      "nairametrics",
+      "cnbc-indonesia",
+      "ftm-nl",
+      "expansao-ao",
+      "enterprise-eg",
+      "el-cronista",
+      "ithome",
+      "the-conversation-id",
+      "banca-y-negocios",
+      "lao-economic-daily",
+      "leiphone",
+      "ifanr",
+      "qbitai",
+      "tmtpost",
+      "caixin-global-news",
+      "eeo-cn",
+      "ict-tibet",
+      "nchrd",
+      "bitter-winter",
+      "contexte",
+      "policy-options",
+      "arret-sur-images",
+      "world-of-chinese",
+      "hrana-en",
+      "ihrngo",
+      "khrn",
+      "carnewschina",
+      "weiquanwang",
+      "cyzone",
+      "zqrb",
+      "dao-insights"
+    ],
+    "aggregator": [
+      "allafrica",
+      "yahoo-news-world",
+      "eurasia-review",
+      "eastmoney"
+    ],
+    "official": [
+      "un-news",
+      "un-press",
+      "ec-press-corner",
+      "uk-fcdo",
+      "icc-news",
+      "icrc-news",
+      "cdc-outbreaks",
+      "gdacs",
+      "ecb-press",
+      "fed-press",
+      "boe-news",
+      "eu-council",
+      "opm-pressroom-dm",
+      "gouvernement-nouvelle-caledonie",
+      "statehouse-seychelles",
+      "fsm-president-office",
+      "pmo-brunei",
+      "naalakkersuisut-gl",
+      "regierung-li",
+      "shabait-er",
+      "ecdc-news",
+      "nasa-news",
+      "sknis-kn",
+      "cta-tibet",
+      "elysee",
+      "pm-canada"
+    ]
+  },
+  "state": [
+    "daily-news-tz",
+    "rthk-en",
+    "antigua-news",
+    "fana-en",
+    "sixth-tone"
+  ],
+  "country": {
+    "mondoweiss": "US",
+    "eurasianet": "US",
+    "allafrica": "ZA",
+    "africanews": "CG",
+    "islands-business-kiribati": "FJ",
+    "islands-business-tuvalu": "FJ",
+    "islands-business-nauru": "FJ",
+    "fresh-fruit-portal-peru": "CL",
+    "china-digital-times": "US",
+    "e-global-equatorial-guinea": "PT",
+    "e-global-guinea-bissau": "PT",
+    "bgen-croatia": "RS",
+    "corriere-romagna-sm": "IT",
+    "crux-vatican": "US",
+    "zenit-pope-va": "IT",
+    "nice-matin-monaco-mc": "FR",
+    "voa-chinese": "US",
+    "cna-tw-mainland": "TW",
+    "rthk-en-china": "HK",
+    "rthk-zh-china": "HK"
+  },
+  "names": {
+    "bbc-world": "BBC",
+    "dw-world": "DW",
+    "dw-africa": "DW",
+    "france24": "France 24",
+    "guardian-world": "The Guardian",
+    "nyt-world": "The New York Times",
+    "nyt-business": "The New York Times",
+    "wsj-world": "The Wall Street Journal",
+    "wsj-markets": "The Wall Street Journal",
+    "the-hindu": "The Hindu",
+    "the-hindu-national": "The Hindu",
+    "folha-sao-paulo": "Folha de S.Paulo",
+    "folha-en": "Folha de S.Paulo",
+    "yonhap-en": "Yonhap",
+    "yonhap-nk": "Yonhap",
+    "rnz-pacific": "RNZ",
+    "rnz-national": "RNZ",
+    "abc-au-world": "ABC (Australia)",
+    "abc-news": "ABC News",
+    "sky-news-world": "Sky News",
+    "independent-world": "The Independent",
+    "times-of-india": "The Times of India",
+    "scmp-world": "South China Morning Post",
+    "le-monde": "Le Monde",
+    "der-spiegel-intl": "Der Spiegel",
+    "el-pais-eng": "El País",
+    "tass-en": "TASS",
+    "cgtn-world": "CGTN",
+    "voa-news": "VOA",
+    "upi-top": "UPI",
+    "ansa-en": "ANSA",
+    "antara-en": "Antara",
+    "pbs-world": "PBS NewsHour",
+    "csmonitor-world": "The Christian Science Monitor",
+    "fox-news-world": "Fox News",
+    "yahoo-news-world": "Yahoo News",
+    "bloomberg-markets": "Bloomberg",
+    "ft-headlines": "Financial Times",
+    "marketwatch-top": "MarketWatch",
+    "cnbc-markets": "CNBC",
+    "forbes-money": "Forbes",
+    "un-news": "UN News",
+    "un-press": "UN Meetings Coverage and Press Releases",
+    "ec-press-corner": "European Commission",
+    "uk-fcdo": "UK Foreign Office",
+    "eu-council": "Council of the EU",
+    "icc-news": "International Criminal Court",
+    "icrc-news": "ICRC",
+    "cdc-outbreaks": "CDC",
+    "gdacs": "GDACS",
+    "ecb-press": "European Central Bank",
+    "fed-press": "Federal Reserve",
+    "boe-news": "Bank of England",
+    "focus-taiwan": "Focus Taiwan (CNA)",
+    "interfax-ukraine-en": "Interfax-Ukraine",
+    "vietnamplus-en": "VietnamPlus (VNA)",
+    "aawsat-en": "Asharq Al-Awsat",
+    "channel-news-asia": "CNA (Channel NewsAsia)",
+    "rferl": "Radio Free Europe/Radio Liberty",
+    "al-jazeera": "Al Jazeera",
+    "haaretz": "Haaretz",
+    "dvb-en": "DVB",
+    "rthk-en": "RTHK",
+    "ruv-en": "RÚV",
+    "lrt-en": "LRT",
+    "bnr-en": "Bulgarian National Radio",
+    "err-news": "ERR News",
+    "yle-news": "Yle",
+    "rte-news": "RTÉ",
+    "sabc-news": "SABC News",
+    "tvn-panama": "TVN Noticias",
+    "meduza-en": "Meduza",
+    "moscow-times": "The Moscow Times",
+    "kyiv-independent": "The Kyiv Independent",
+    "benin-web-tv-en": "Benin Web TV",
+    "maka-angola-en": "Maka Angola",
+    "thelocal-at": "The Local Austria",
+    "rtv-slo-slovenija": "RTV Slovenija",
+    "de-ware-tijd-sr": "De Ware Tijd",
+    "islands-business-kiribati": "Islands Business",
+    "islands-business-tuvalu": "Islands Business",
+    "fresh-fruit-portal-chile": "Fresh Fruit Portal",
+    "fresh-fruit-portal-peru": "Fresh Fruit Portal",
+    "fsm-president-office": "FSM Office of the President",
+    "confidencial-en": "Confidencial",
+    "sos-medias-burundi-en": "SOS Médias Burundi",
+    "mauritius-times": "Mauritius Times",
+    "pmo-brunei": "Prime Minister's Office of Brunei",
+    "naalakkersuisut-gl": "Naalakkersuisut, Government of Greenland",
+    "regierung-li": "Government of Liechtenstein",
+    "islands-business-nauru": "Islands Business",
+    "nice-matin-monaco-mc": "Nice-Matin",
+    "rthk-en-china": "RTHK",
+    "rthk-zh-china": "RTHK"
+  },
+  "hosts": {
+    "regierung-li": [
+      "regierung.li",
+      "llv.li"
+    ],
+    "bbc-world": [
+      "bbc.co.uk",
+      "bbc.com"
+    ],
+    "abc-news": [
+      "abcnews.go.com",
+      "abcnews.com"
+    ],
+    "wsj-world": [
+      "wsj.com"
+    ],
+    "wsj-markets": [
+      "wsj.com"
+    ],
+    "sky-news-world": [
+      "news.sky.com"
+    ],
+    "csmonitor-world": [
+      "csmonitor.com"
+    ],
+    "thelocal-ch": [
+      "thelocal.ch"
+    ],
+    "scroll-in": [
+      "scroll.in"
+    ],
+    "news-central-asia-tm": [
+      "newscentralasia.net"
+    ],
+    "focus-taiwan": [
+      "focustaiwan.tw"
+    ],
+    "radio-okapi-cd": [
+      "radiookapi.net"
+    ],
+    "radio-sweden": [
+      "sverigesradio.se"
+    ],
+    "sixth-tone": [
+      "sixthtone.com"
+    ],
+    "folha-sao-paulo": [
+      "folha.uol.com.br"
+    ],
+    "folha-en": [
+      "folha.uol.com.br"
+    ],
+    "nyt-world": [
+      "nytimes.com"
+    ],
+    "nyt-business": [
+      "nytimes.com"
+    ],
+    "npr-news": [
+      "npr.org"
+    ],
+    "el-pais-eng": [
+      "elpais.com"
+    ],
+    "bloomberg-markets": [
+      "bloomberg.com"
+    ],
+    "marketwatch-top": [
+      "marketwatch.com"
+    ],
+    "ars-technica": [
+      "arstechnica.com"
+    ],
+    "nbc-news": [
+      "nbcnews.com"
+    ],
+    "upi-top": [
+      "upi.com"
+    ],
+    "dw-world": [
+      "dw.com"
+    ],
+    "dw-africa": [
+      "dw.com"
+    ],
+    "cdc-outbreaks": [
+      "cdc.gov"
+    ],
+    "capitalfm-ke": [
+      "capitalfm.co.ke",
+      "capitalfm.africa"
+    ],
+    "un-news": [
+      "news.un.org"
+    ],
+    "un-press": [
+      "press.un.org"
+    ],
+    "rthk-en": [
+      "rthk.hk"
+    ],
+    "cnbc-markets": [
+      "cnbc.com"
+    ],
+    "yahoo-news-world": [
+      "yahoo.com"
+    ],
+    "fox-news-world": [
+      "foxnews.com"
+    ],
+    "gma-news-nation": [
+      "gmanetwork.com"
+    ],
+    "aristegui-noticias": [
+      "aristeguinoticias.com"
+    ],
+    "thelocal-at": [
+      "thelocal.at"
+    ],
+    "thelocal-dk": [
+      "thelocal.dk"
+    ],
+    "thelocal-se": [
+      "thelocal.se"
+    ],
+    "rtv-slo-slovenija": [
+      "rtvslo.si"
+    ],
+    "haitilibre-ht": [
+      "haitilibre.com",
+      "icihaiti.com"
+    ],
+    "rthk-en-china": [
+      "rthk.hk"
+    ],
+    "rthk-zh-china": [
+      "rthk.hk"
+    ]
+  },
+  "host_kind": {
+    "dw.com": "international",
+    "abc.net.au": "national",
+    "rnz.co.nz": "national",
+    "nytimes.com": "national",
+    "wsj.com": "national",
+    "folha.uol.com.br": "national",
+    "thehindu.com": "national",
+    "yna.co.kr": "agency"
+  },
+  "extra": [
+    {
+      "host": "presseportal.ch",
+      "name": "Presseportal (news aktuell)",
+      "country": "CH",
+      "kind": "aggregator"
+    },
+    {
+      "host": "reuters.com",
+      "name": "Reuters",
+      "country": "GB",
+      "kind": "agency"
+    },
+    {
+      "host": "apnews.com",
+      "name": "AP",
+      "country": "US",
+      "kind": "agency"
+    },
+    {
+      "host": "afp.com",
+      "name": "AFP",
+      "country": "FR",
+      "kind": "agency"
+    },
+    {
+      "host": "aa.com.tr",
+      "name": "Anadolu Agency",
+      "country": "TR",
+      "kind": "agency",
+      "state": true
+    },
+    {
+      "host": "xinhuanet.com",
+      "name": "Xinhua",
+      "country": "CN",
+      "kind": "agency",
+      "state": true
+    },
+    {
+      "host": "news.cn",
+      "name": "Xinhua",
+      "country": "CN",
+      "kind": "agency",
+      "state": true
+    },
+    {
+      "host": "kyodonews.net",
+      "name": "Kyodo News",
+      "country": "JP",
+      "kind": "agency"
+    },
+    {
+      "host": "efe.com",
+      "name": "EFE",
+      "country": "ES",
+      "kind": "agency"
+    },
+    {
+      "host": "ptinews.com",
+      "name": "PTI",
+      "country": "IN",
+      "kind": "agency"
+    },
+    {
+      "host": "ianslive.in",
+      "name": "IANS",
+      "country": "IN",
+      "kind": "agency"
+    },
+    {
+      "host": "irna.ir",
+      "name": "IRNA",
+      "country": "IR",
+      "kind": "agency",
+      "state": true
+    },
+    {
+      "host": "sana.sy",
+      "name": "SANA",
+      "country": "SY",
+      "kind": "agency",
+      "state": true
+    },
+    {
+      "host": "wam.ae",
+      "name": "WAM",
+      "country": "AE",
+      "kind": "agency",
+      "state": true
+    },
+    {
+      "host": "spa.gov.sa",
+      "name": "Saudi Press Agency",
+      "country": "SA",
+      "kind": "agency",
+      "state": true
+    },
+    {
+      "host": "kcna.kp",
+      "name": "KCNA",
+      "country": "KP",
+      "kind": "agency",
+      "state": true
+    },
+    {
+      "host": "presstv.ir",
+      "name": "Press TV",
+      "country": "IR",
+      "kind": "international",
+      "state": true
+    },
+    {
+      "host": "presstv.co.uk",
+      "name": "Press TV",
+      "country": "IR",
+      "kind": "international",
+      "state": true
+    },
+    {
+      "host": "rt.com",
+      "name": "RT",
+      "country": "RU",
+      "kind": "international",
+      "state": true
+    },
+    {
+      "host": "globaltimes.cn",
+      "name": "Global Times",
+      "country": "CN",
+      "kind": "national",
+      "state": true
+    },
+    {
+      "host": "chinadaily.com.cn",
+      "name": "China Daily",
+      "country": "CN",
+      "kind": "national",
+      "state": true
+    },
+    {
+      "host": "trtworld.com",
+      "name": "TRT World",
+      "country": "TR",
+      "kind": "international",
+      "state": true
+    },
+    {
+      "host": "dailysabah.com",
+      "name": "Daily Sabah",
+      "country": "TR",
+      "kind": "national"
+    },
+    {
+      "host": "rfi.fr",
+      "name": "RFI",
+      "country": "FR",
+      "kind": "international"
+    },
+    {
+      "host": "nhk.or.jp",
+      "name": "NHK",
+      "country": "JP",
+      "kind": "national"
+    },
+    {
+      "host": "cnn.com",
+      "name": "CNN",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "washingtonpost.com",
+      "name": "The Washington Post",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "nypost.com",
+      "name": "New York Post",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "usatoday.com",
+      "name": "USA Today",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "latimes.com",
+      "name": "Los Angeles Times",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "politico.com",
+      "name": "Politico",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "axios.com",
+      "name": "Axios",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "thehill.com",
+      "name": "The Hill",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "time.com",
+      "name": "Time",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "newsweek.com",
+      "name": "Newsweek",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "theepochtimes.com",
+      "name": "The Epoch Times",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "breitbart.com",
+      "name": "Breitbart",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "democracynow.org",
+      "name": "Democracy Now!",
+      "country": "US",
+      "kind": "national"
+    },
+    {
+      "host": "economist.com",
+      "name": "The Economist",
+      "country": "GB",
+      "kind": "national"
+    },
+    {
+      "host": "telegraph.co.uk",
+      "name": "The Telegraph",
+      "country": "GB",
+      "kind": "national"
+    },
+    {
+      "host": "dailymail.co.uk",
+      "name": "Daily Mail",
+      "country": "GB",
+      "kind": "national"
+    },
+    {
+      "host": "dailymail.com",
+      "name": "Daily Mail",
+      "country": "GB",
+      "kind": "national"
+    },
+    {
+      "host": "mirror.co.uk",
+      "name": "Daily Mirror",
+      "country": "GB",
+      "kind": "national"
+    },
+    {
+      "host": "lbc.co.uk",
+      "name": "LBC",
+      "country": "GB",
+      "kind": "national"
+    },
+    {
+      "host": "middleeasteye.net",
+      "name": "Middle East Eye",
+      "country": "GB",
+      "kind": "international"
+    },
+    {
+      "host": "timesofisrael.com",
+      "name": "The Times of Israel",
+      "country": "IL",
+      "kind": "national"
+    },
+    {
+      "host": "jpost.com",
+      "name": "The Jerusalem Post",
+      "country": "IL",
+      "kind": "national"
+    },
+    {
+      "host": "i24news.tv",
+      "name": "i24NEWS",
+      "country": "IL",
+      "kind": "international"
+    },
+    {
+      "host": "israelnationalnews.com",
+      "name": "Israel National News",
+      "country": "IL",
+      "kind": "national"
+    },
+    {
+      "host": "hindustantimes.com",
+      "name": "Hindustan Times",
+      "country": "IN",
+      "kind": "national"
+    },
+    {
+      "host": "indianexpress.com",
+      "name": "The Indian Express",
+      "country": "IN",
+      "kind": "national"
+    },
+    {
+      "host": "newindianexpress.com",
+      "name": "The New Indian Express",
+      "country": "IN",
+      "kind": "national"
+    },
+    {
+      "host": "deccanchronicle.com",
+      "name": "Deccan Chronicle",
+      "country": "IN",
+      "kind": "national"
+    },
+    {
+      "host": "tribuneindia.com",
+      "name": "The Tribune (India)",
+      "country": "IN",
+      "kind": "national"
+    },
+    {
+      "host": "economictimes.indiatimes.com",
+      "name": "The Economic Times",
+      "country": "IN",
+      "kind": "specialist"
+    },
+    {
+      "host": "livemint.com",
+      "name": "Mint",
+      "country": "IN",
+      "kind": "specialist"
+    },
+    {
+      "host": "businesstoday.in",
+      "name": "Business Today",
+      "country": "IN",
+      "kind": "specialist"
+    },
+    {
+      "host": "thenews.com.pk",
+      "name": "The News International",
+      "country": "PK",
+      "kind": "national"
+    },
+    {
+      "host": "geo.tv",
+      "name": "Geo News",
+      "country": "PK",
+      "kind": "national"
+    },
+    {
+      "host": "arynews.tv",
+      "name": "ARY News",
+      "country": "PK",
+      "kind": "national"
+    },
+    {
+      "host": "freemalaysiatoday.com",
+      "name": "Free Malaysia Today",
+      "country": "MY",
+      "kind": "national"
+    },
+    {
+      "host": "philstar.com",
+      "name": "The Philippine Star",
+      "country": "PH",
+      "kind": "national"
+    },
+    {
+      "host": "nzherald.co.nz",
+      "name": "The New Zealand Herald",
+      "country": "NZ",
+      "kind": "national"
+    },
+    {
+      "host": "afr.com",
+      "name": "Australian Financial Review",
+      "country": "AU",
+      "kind": "specialist"
+    },
+    {
+      "host": "winnipegfreepress.com",
+      "name": "Winnipeg Free Press",
+      "country": "CA",
+      "kind": "local"
+    },
+    {
+      "host": "cbc.ca",
+      "name": "CBC News",
+      "country": "CA",
+      "kind": "national"
+    },
+    {
+      "host": "cyprus-mail.com",
+      "name": "Cyprus Mail",
+      "country": "CY",
+      "kind": "national"
+    },
+    {
+      "host": "thesun.ng",
+      "name": "The Sun (Nigeria)",
+      "country": "NG",
+      "kind": "national"
+    },
+    {
+      "host": "thenationonlineng.net",
+      "name": "The Nation (Nigeria)",
+      "country": "NG",
+      "kind": "national"
+    },
+    {
+      "host": "eyeradio.org",
+      "name": "Eye Radio",
+      "country": "SS",
+      "kind": "national"
+    },
+    {
+      "host": "radiotamazuj.org",
+      "name": "Radio Tamazuj",
+      "country": "SS",
+      "kind": "national"
+    },
+    {
+      "host": "sudantribune.com",
+      "name": "Sudan Tribune",
+      "country": "SD",
+      "kind": "national"
+    },
+    {
+      "host": "hellenicshippingnews.com",
+      "name": "Hellenic Shipping News",
+      "country": "GR",
+      "kind": "specialist"
+    },
+    {
+      "host": "bnnbloomberg.ca",
+      "name": "BNN Bloomberg",
+      "country": "CA",
+      "kind": "specialist"
+    },
+    {
+      "host": "msn.com",
+      "name": "MSN",
+      "country": "US",
+      "kind": "aggregator"
+    },
+    {
+      "host": "aol.com",
+      "name": "AOL",
+      "country": "US",
+      "kind": "aggregator"
+    },
+    {
+      "host": "aol.co.uk",
+      "name": "AOL",
+      "country": "GB",
+      "kind": "aggregator"
+    },
+    {
+      "host": "news.yahoo.com",
+      "name": "Yahoo News",
+      "country": "US",
+      "kind": "aggregator"
+    },
+    {
+      "host": "news.google.com",
+      "name": "Google News",
+      "country": "US",
+      "kind": "aggregator"
+    },
+    {
+      "host": "bignewsnetwork.com",
+      "name": "Big News Network",
+      "country": "AU",
+      "kind": "aggregator"
+    },
+    {
+      "host": "news.webindia123.com",
+      "name": "WebIndia123",
+      "country": "IN",
+      "kind": "aggregator"
+    },
+    {
+      "host": "rediff.com",
+      "name": "Rediff",
+      "country": "IN",
+      "kind": "national"
+    },
+    {
+      "host": "elnuevodia.com",
+      "name": "El Nuevo Día",
+      "country": "PR",
+      "kind": "national"
+    },
+    {
+      "host": "kurier.at",
+      "name": "Kurier",
+      "country": "AT",
+      "kind": "national"
+    },
+    {
+      "host": "telegrafi.com",
+      "name": "Telegrafi",
+      "country": "XK",
+      "kind": "national"
+    },
+    {
+      "host": "travel.state.gov",
+      "name": "U.S. Department of State",
+      "country": "US",
+      "kind": "official",
+      "state": true
+    }
+  ]
+}

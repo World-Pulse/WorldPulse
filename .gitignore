@@ -1,0 +1,76 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.next/
+out/
+build/
+
+# Environment — NEVER commit these
+# Pre-commit reminder: run `git secrets --scan` or `grep -r "sk-\|ghp_\|AKIA" .` before pushing
+.env
+.env.local
+.env.production
+.env.prod
+.env.*.local
+.env.staging
+*.pem
+*.key
+secrets/
+
+# Certs — managed by certbot on server
+.certbot/
+nginx/certs/
+
+# Logs
+logs/
+# The database copies scripts/db-backup.sh makes on the server (plan LR8)
+backups/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# TypeScript build info cache
+*.tsbuildinfo
+
+# packages/types emits declarations alongside source — exclude compiled outputs
+packages/types/src/*.js
+packages/types/src/*.js.map
+packages/types/src/*.d.ts
+packages/types/src/*.d.ts.map
+
+# Brain agent (internal tooling, not shipped)
+brain_memory/
+brain_agent.py
+brain_agent.log
+START_BRAIN.bat
+claude_autopilot*.ps1
+worldpulse_autopilot.py
+
+# Claude / Cowork workspace files
+.claude/
+
+# Misc
+*.tmp
+coverage/
+# Unused legacy Kubernetes CI template — deploy.yml and watchdog.yml are tracked
+.github/workflows/ci.yml
+# The in-house fingerprint model, when the API or scraper runs locally (lib/fingerprint.ts)
+.cache/
+# The hosted build's engine: added on the server from the private branch
+# "engine" before building (scripts/server-deploy.sh); never part of main
+apps/api/src/lib/engine/
+apps/scraper/src/engine/
+.engine/
+
+# compiled Python (Dec 5, 2026: one was committed by accident)
+__pycache__/
+*.py[co]
