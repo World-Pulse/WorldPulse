@@ -1,0 +1,460 @@
+{
+ "read": "2026-12-13T18:20:00Z",
+ "note": "Stories as GET /api/v1/stories/<id> gave them on Dec 13, 2026: each one's first 10 reports, and later reports the founders guard was read on",
+ "stories": {
+  "f16": {
+   "story": "1c77fb1a-adb5-4c5d-91f9-e69553a33f88",
+   "founders": [
+    {
+     "title": "F-16 Goes Down Near Iran, Pilot Rescued by Drone Boat",
+     "language": "en",
+     "place": "Iran"
+    },
+    {
+     "title": "Report: U.S. F-16 fighter jet goes down near the Strait of Hormuz, pilot rescued",
+     "language": "en",
+     "place": "Strait of Hormuz"
+    },
+    {
+     "title": "US fighter jet goes down over Strait of Hormuz ",
+     "language": "en",
+     "place": "Strait of Hormuz"
+    },
+    {
+     "title": "US fighter jet crashes near Strait of Hormuz, pilot rescued — WSJ",
+     "language": "en",
+     "place": "Strait of Hormuz"
+    },
+    {
+     "title": "F-16 downed near Strait of Hormuz, pilot rescued",
+     "language": "en",
+     "place": "Strait of Hormuz"
+    },
+    {
+     "title": "Medios reportan que un F-16 se estrelló cerca del estrecho de Ormuz; rescatan al piloto, aseguran",
+     "language": "es",
+     "place": "Strait of Hormuz"
+    },
+    {
+     "title": "US F-16 fighter jet crashes near strait of Hormuz, US official says",
+     "language": "en",
+     "place": "Strait of Hormuz"
+    },
+    {
+     "title": "US F-16 fighter jet goes down near Strait of Hormuz",
+     "language": "en",
+     "place": "Strait of Hormuz"
+    },
+    {
+     "title": "F-16 goes down over Strait of Hormuz; pilot in ‘great shape’, says Trump",
+     "language": "en",
+     "place": "Strait of Hormuz"
+    },
+    {
+     "title": "US F-16 fighter jet goes down near Iran, Trump says pilot 'in great shape'",
+     "language": "en",
+     "place": "United States"
+    }
+   ],
+   "members": [
+    {
+     "title": "Qatar LNG tanker attack draws a warning from Doha ...",
+     "language": "en",
+     "place": "Doha"
+    },
+    {
+     "title": "Qatari LNG Tanker Attack Threatens Recovery in Exports",
+     "language": "en",
+     "place": "Qatar"
+    }
+   ]
+  },
+  "fury": {
+   "story": "0d720f15-a8cb-4f1c-82e3-40366df2a7b8",
+   "founders": [
+    {
+     "title": "John Fury claims Hearn pressured Anthony Joshua into Tyson Fury fight",
+     "language": "en",
+     "place": "Lagos, Nigeria"
+    },
+    {
+     "title": "Tyson Fury faces Anthony Joshua in heavyweight showdown. Here's what to know",
+     "language": "en",
+     "place": "Tokyo, Japan"
+    },
+    {
+     "title": "Lo que hay que saber de la pelea entre Tyson Fury y Anthony Joshua",
+     "language": "es",
+     "place": null
+    },
+    {
+     "title": "Tyson Fury faces Anthony Joshua in heavyweight showdown",
+     "language": "en",
+     "place": "Cardiff"
+    },
+    {
+     "title": "Tyson Fury enfrenta a Anthony Joshua en duelo de pesos pesados",
+     "language": "es",
+     "place": null
+    },
+    {
+     "title": "Tyson Fury has already booked next fight after Anthony Joshua showdown",
+     "language": "en",
+     "place": "Cardiff"
+    },
+    {
+     "title": "Fury says next fight already agreed as he dismisses ‘sausage’ Joshua",
+     "language": "en",
+     "place": "United Kingdom"
+    },
+    {
+     "title": "Tyson Fury backed to knock out Anthony Joshua inside three rounds",
+     "language": "en",
+     "place": "Lagos, Nigeria"
+    },
+    {
+     "title": "Tyson Fury vs Anthony Joshua | El Rey de los Gitanos lanzó una amenaza",
+     "language": "es",
+     "place": null
+    },
+    {
+     "title": "Tyson Fury dice que vencer a Anthony Joshua será su Kilimanjaro",
+     "language": "es",
+     "place": null
+    }
+   ],
+   "members": [
+    {
+     "title": "¿A qué hora empieza la pelea de Dmitry Bivol vs. Callum Smith EN VIVO hoy por boxeo en Estados Unidos, España y México?",
+     "language": "es",
+     "place": null
+    },
+    {
+     "title": "¿Dónde ver pelea Dmitry Bivol — Callum Smith EN DIRECTO por TV y streaming online?",
+     "language": "es",
+     "place": "Russia"
+    }
+   ]
+  },
+  "eisenkot": {
+   "story": "08a90cef-2f78-488a-bc30-b0a1b426b305",
+   "founders": [
+    {
+     "title": "নেতানিয়াহুর স্বপ্নভঙ্গ, নতুন সরকার গঠন করছেন আইজেনকোট",
+     "language": "bn",
+     "place": null
+    },
+    {
+     "title": "Ισραήλ: Εκπνέει η προθεσμία σχηματισμού κυβέρνησης για τον Άιζενκοτ – «Αγκάθι» η στρατιωτική θητεία των υπερορθόδοξων",
+     "language": "el",
+     "place": "Israel"
+    },
+    {
+     "title": "আইজেনকট আজই সরকার গঠনের ঘোষণা দিতে পারেন, ঠেকাতে মরিয়া নেতানিয়াহু",
+     "language": "bn",
+     "place": null
+    },
+    {
+     "title": "آيزنكوت يسابق الزمن لإعلان تشكيل حكومة الاحتلال قبل انتهاء المهلة القانونية",
+     "language": "ar",
+     "place": "Israel"
+    },
+    {
+     "title": "إعلام إسرائيلي: آيزنكوت يستعد لإعلان تشكيل الحكومة قبل ساعات من انتهاء المهلة",
+     "language": "ar",
+     "place": "Israel"
+    },
+    {
+     "title": "Πυρετώδεις διαβουλεύσεις στο Ισραήλ: Το υπερορθόδοξο UTJ εξετάζει την πρόταση του Άιζενκοτ",
+     "language": "el",
+     "place": "Israel"
+    },
+    {
+     "title": "Ισραήλ: Οι υπερορθόδοξοι Εβραίοι εξετάζουν πρόταση του Άιζενκοτ για κυβέρνηση συνασπισμού",
+     "language": "el",
+     "place": "Israel"
+    },
+    {
+     "title": "Οι υπερορθόδοξοι Εβραίοι εξετάζουν πρόταση του Άιζενκοτ για κυβέρνηση συνασπισμού",
+     "language": "el",
+     "place": "Israel"
+    },
+    {
+     "title": "ইসরায়েলে যে কোন সময় সরকার গঠনের ঘোষণা দিতে পারেন আইজেনকট",
+     "language": "bn",
+     "place": "Israel"
+    },
+    {
+     "title": "Ισραήλ: Θρίλερ με τον σχηματισμό κυβέρνησης – Περιμένει την απάντηση των υπερορθόδοξων ο Άιζενκοτ",
+     "language": "el",
+     "place": "Israel"
+    }
+   ],
+   "members": [
+    {
+     "title": "专家解读中央经济工作会议，这些提法值得关注",
+     "language": "zh",
+     "place": "Beijing"
+    },
+    {
+     "title": "推动经济持续向新向优向好发展",
+     "language": "zh",
+     "place": "China"
+    }
+   ]
+  },
+  "g20": {
+   "story": "09f50894-0721-4265-a65b-26aa36a62dfe",
+   "founders": [
+    {
+     "title": "Trump says he doesn't expect Putin to attend Florida G20 summit but Russia will send a top official",
+     "language": "en",
+     "place": "Florida"
+    },
+    {
+     "title": "Trump Says Putin Not Expected to Attend Miami G20 as He Expects 14 to 15 Non-G20 Leaders",
+     "language": "it",
+     "place": "Miami"
+    },
+    {
+     "title": "Trump issues verdict on whether Putin is expected to attend G20 summit in Miami",
+     "language": "en",
+     "place": "Miami"
+    },
+    {
+     "title": "Trump says he does not expect Putin to attend G20 summit",
+     "language": "en",
+     "place": "Kyiv, Ukraine"
+    },
+    {
+     "title": "Trump neočekává účast Putina na prosincovém summitu G20 v Miami",
+     "language": "cs",
+     "place": "Miami"
+    },
+    {
+     "title": "Vladimir Putin sa na samite G20 v USA nezúčastní",
+     "language": "sk",
+     "place": "United States"
+    },
+    {
+     "title": "Vladimir Putin nepríde na decembrový summit G20 v Miami",
+     "language": "sk",
+     "place": "Miami"
+    },
+    {
+     "title": "Trump doesn't expect Putin at Florida G20 Summit; Russia to send top official",
+     "language": "en",
+     "place": "Florida"
+    },
+    {
+     "title": "Russia’s Putin not expected at G-20 summit in US, says Trump",
+     "language": "en",
+     "place": "United States"
+    },
+    {
+     "title": "Putin declinó la invitación de Trump para asistir a la cumbre del G20",
+     "language": "es",
+     "place": "Atlanta"
+    }
+   ],
+   "members": [
+    {
+     "title": "Lula embarca para reunião do G20 e volta a defender multilateralismo",
+     "language": "pt",
+     "place": "Brasília, Brazil"
+    }
+   ]
+  },
+  "wwc": {
+   "story": "1aea1b1e-fff1-43b7-87ea-c4d0cf2cb665",
+   "founders": [
+    {
+     "title": "Brazil’s 2027 Women’s World Cup raises hopes despite prejudice",
+     "language": "en",
+     "place": "Brazil"
+    },
+    {
+     "title": "Brazil’s soccer-loving girls watch closely and dream big as Women’s World Cup draw approaches",
+     "language": "en",
+     "place": "Brazil"
+    },
+    {
+     "title": "What you need to know about the Women’s World Cup draw in Brazil",
+     "language": "en",
+     "place": "Brazil"
+    },
+    {
+     "title": "Sorteio da Copa do Mundo Feminina 2027: tudo que você precisa saber",
+     "language": "pt",
+     "place": null
+    },
+    {
+     "title": "Veja como ficaram os confrontos da repescagem para a Copa Feminina 2027",
+     "language": "pt",
+     "place": null
+    },
+    {
+     "title": "Women's World Cup playoff draw pits Austria against El Salvador",
+     "language": "en",
+     "place": "Austria"
+    },
+    {
+     "title": "Fifa sorteia confrontos da repescagem para a Copa Feminina de 2027; confira",
+     "language": "pt",
+     "place": null
+    },
+    {
+     "title": "Brazil’s football-loving girls dream big as Women’s World Cup approaches",
+     "language": "en",
+     "place": "Brazil"
+    },
+    {
+     "title": "Sorteio define duelos de repescagem para Copa Feminina de 2027",
+     "language": "pt",
+     "place": null
+    },
+    {
+     "title": "Sorteio define duelos de repescagem para Copa Feminina de 2027",
+     "language": "pt",
+     "place": "Rio De Janeiro"
+    }
+   ],
+   "members": [
+    {
+     "title": "Who are Republic of Ireland's World Cup opponents?",
+     "language": "en",
+     "place": "Ireland"
+    },
+    {
+     "title": "USA draw rivals Sweden in Women's World Cup",
+     "language": "en",
+     "place": "United States"
+    }
+   ]
+  },
+  "ipl": {
+   "story": "b635ac82-7d85-4384-9739-877990b373db",
+   "founders": [
+    {
+     "title": "लखनऊ सुपर जायंट्स को लगा झटका, मिचेल मार्श वापस ले सकते हैं IPL 2027 से अपना नाम",
+     "language": "hi",
+     "place": "Lucknow"
+    },
+    {
+     "title": "IPL 2027 से बाहर हुए स्टार ओपनर मिचेल मार्श, लखनऊ सुपर जायंट्स को लगा तगड़ा झटका",
+     "language": "hi",
+     "place": "Lucknow"
+    },
+    {
+     "title": "ಲಖನೌ ಸೂಪರ್ ಜೈಂಟ್ಸ್ ತಂಡಕ್ಕೆ ದೊಡ್ಡ ಹಿನ್ನಡೆ: PSLಗಾಗಿ 2027ರ IPLನಿಂದ ಹಿಂದೆ ಸರಿದ ಮಿಚೆಲ್ ಮಾರ್ಷ್!",
+     "language": "kn",
+     "place": null
+    },
+    {
+     "title": "IPLకు మిచెల్‌ మార్ష్‌ దూరం..!",
+     "language": "te",
+     "place": null
+    },
+    {
+     "title": "IPL 2027 में नहीं खेलेंगे मिचेल मार्श, LSG के लिए 2 सीजन में बनाए 500 से ज्यादा रन",
+     "language": "hi",
+     "place": null
+    },
+    {
+     "title": "లఖ్‌నవూకు భారీ షాక్.. మిచెల్ మార్ష్‌ దూరం!",
+     "language": "te",
+     "place": null
+    },
+    {
+     "title": "آسٹریلیا کے ٹی ٹوئنٹی کپتان مچل مارش آئی پی ایل سے دستبردار ، پی ایس ایل کھیلنے کا امکان",
+     "language": "ur",
+     "place": "Pakistan"
+    },
+    {
+     "title": "IPL 2027 नहीं खेलेंगे धाकड़ खिलाड़ी मिचेल मार्श, ऑक्शन से पहले LSG को लगा तगड़ा झटका",
+     "language": "hi",
+     "place": null
+    },
+    {
+     "title": "IPL 2027 नहीं खेलेंगे मिचेल मार्श, LSG को लगा बड़ा झटका; सामने आई बड़ी वजह",
+     "language": "hi",
+     "place": null
+    },
+    {
+     "title": "ಕೌಟುಂಬಿಕ ಜವಾಬ್ದಾರಿ; ಐಪಿಎಲ್ 2027ರಿಂದ ಹಿಂದೆ ಸರಿದ ಮಿಚೆಲ್ ಮಾರ್ಷ್",
+     "language": "kn",
+     "place": "Lucknow"
+    }
+   ],
+   "members": [
+    {
+     "title": "Australia’s Mitchell Marsh Retires From IPL To Prioritise Family",
+     "language": "en",
+     "place": "Australia"
+    }
+   ]
+  },
+  "meteor": {
+   "story": "0883c059-c41e-49af-90dd-4974021af848",
+   "founders": [
+    {
+     "title": "Pakistan Set to Witness Spectacular Meteor Shower This Weekend",
+     "language": "en",
+     "place": "Pakistan"
+    },
+    {
+     "title": "Spectacular Geminid meteor shower will peak in intensity this weekend",
+     "language": "en",
+     "place": null
+    },
+    {
+     "title": "Geminid meteor shower peaking on Monday morning, but skies might be cloudy",
+     "language": "en",
+     "place": "Netherlands"
+    },
+    {
+     "title": "Geminids meteor shower to light up French skies this weekend",
+     "language": "en",
+     "place": "Paris"
+    },
+    {
+     "title": "When is the Geminid meteor shower 2026 peak? Best times and viewing tips",
+     "language": "en",
+     "place": null
+    },
+    {
+     "title": "Will there be clear skies for the peak of the Geminid meteor shower?",
+     "language": "en",
+     "place": null
+    },
+    {
+     "title": "Geminid meteor shower, one of the year's best shows, could be visible in Massachusetts Sunday night",
+     "language": "en",
+     "place": "Massachusetts"
+    },
+    {
+     "title": "How to see Australia's best meteor shower of the year",
+     "language": "en",
+     "place": "Australia"
+    },
+    {
+     "title": "Geminids meteor shower is peaking soon. When is the best time to see it?",
+     "language": "en",
+     "place": null
+    },
+    {
+     "title": "Geminid meteor shower over Hartbeespoort – When to watch",
+     "language": "en",
+     "place": null
+    }
+   ],
+   "members": [
+    {
+     "title": "Geminid meteor shower to light up Oman’s skies on December 13",
+     "language": "en",
+     "place": "Oman"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "about": "The news feeds whose stories aren't only their own country's: news agencies, international outlets, official sources and aggregators, by feed or by website (scripts/outlets/outlet-kinds.json). The collector reads this file beside the feed file before every pass of the outlets' country (apps/scraper/src/pipeline/outlets-country.ts) and never pins a story at its outlets' country when one of these tells it. Written by scripts/outlets/build-outlet-directory.py: don't edit by hand, run the script.",
+  "kinds": {
+    "agency": [],
+    "international": [],
+    "official": [],
+    "aggregator": []
+  }
+}

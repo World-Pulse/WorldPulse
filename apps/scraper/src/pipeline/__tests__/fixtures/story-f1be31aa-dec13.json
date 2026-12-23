@@ -1,0 +1,457 @@
+{
+ "story": "f1be31aa-a1a3-4c41-bcd5-2c0fed6691e7",
+ "read": "2026-12-13T18:20:00Z",
+ "note": "Story f1be31aa as GET /api/v1/stories/f1be31aa-a1a3-4c41-bcd5-2c0fed6691e7 gave it on Dec 13, 2026: its first 10 and last 40 of 1,024 reports (the outlets' own headlines)",
+ "members": [
+  {
+   "id": "f1be31aa-a1a3-4c41-bcd5-2c0fed6691e7",
+   "title": "Militants take hostages at Barrick mining project in Pakistan",
+   "language": "en",
+   "place": "Pakistan",
+   "at": "2026-12-04T22:59:41.430Z",
+   "outlet": "thehindu.com",
+   "status": "verified"
+  },
+  {
+   "id": "c0133f67-2a38-4b88-a85d-05d273411a03",
+   "title": "Militants take hostages at Canadian miner Barrick’s project in Pakistan",
+   "language": "en",
+   "place": "Pakistan",
+   "at": "2026-12-04T23:38:51.519Z",
+   "outlet": "ctvnews.ca",
+   "status": "verified"
+  },
+  {
+   "id": "26d041aa-062d-46c2-8240-db9fd9f97c9c",
+   "title": "Militants attack Reko Diq project, take several people hostage, including foreigners",
+   "language": "en",
+   "place": "Balochistan",
+   "at": "2026-12-05T00:21:09.272Z",
+   "outlet": "geo.tv",
+   "status": "verified"
+  },
+  {
+   "id": "b3b7752a-2d6e-4ff4-b231-be5d915e3c3c",
+   "title": "Insurgents in Pakistan Attack Vast Mining Project, Taking Hostages, Authorities Say",
+   "language": "en",
+   "place": "Pakistan",
+   "at": "2026-12-05T00:50:13.329Z",
+   "outlet": "nytimes.com",
+   "status": "verified"
+  },
+  {
+   "id": "ce0959ba-de1b-4a45-ad36-335830b10d76",
+   "title": "Militantes fazem reféns, incluindo estrangeiros, em mina no Paquistão",
+   "language": "pt",
+   "place": "Pakistan",
+   "at": "2026-12-05T01:11:52.478Z",
+   "outlet": "cnnbrasil.com.br",
+   "status": "verified"
+  },
+  {
+   "id": "f8b41059-b775-4369-b91e-2bd02e0e0d31",
+   "title": "Militants take hostages in Pakistan mining camp raid, including foreigners",
+   "language": "en",
+   "place": "Pakistan",
+   "at": "2026-12-05T01:48:48.202Z",
+   "outlet": "scmp.com",
+   "status": "verified"
+  },
+  {
+   "id": "3f3c0a92-53a7-4b1c-a53b-d962a3052776",
+   "title": "Militants take foreign hostages in attack on Canadian mining camp in Pakistan",
+   "language": "en",
+   "place": "Pakistan",
+   "at": "2026-12-05T01:49:34.897Z",
+   "outlet": "nst.com.my",
+   "status": "verified"
+  },
+  {
+   "id": "2eed4702-c1d9-49d8-be5e-c0f7c9b61190",
+   "title": "مسلحون يحتجزون رهائن بموقع تعدين في باكستان",
+   "language": "ar",
+   "place": "Pakistan",
+   "at": "2026-12-05T02:04:00.726Z",
+   "outlet": "skynewsarabia.com",
+   "status": "verified"
+  },
+  {
+   "id": "b63a2ba1-3baa-4291-b629-a3e2be78480e",
+   "title": "पाकिस्तान के रेको डिक कॉपर-गोल्ड प्रोजेक्ट पर बड़ा अटैक: विदेशी नागरिकों समेत कई लोग बंधक, बीएलए पर लगा हमले का आरोप",
+   "language": "hi",
+   "place": "Pakistan",
+   "at": "2026-12-05T02:07:31.749Z",
+   "outlet": "haribhoomi.com",
+   "status": "verified"
+  },
+  {
+   "id": "a2f2ed8b-0f3e-4db7-9208-f7bcbcdae62a",
+   "title": "هجوم مسلح على موقع تعدين في بلوشستان بباكستان واحتجاز رهائن",
+   "language": "ar",
+   "place": "Pakistan",
+   "at": "2026-12-05T02:09:22.788Z",
+   "outlet": "annahar.com",
+   "status": "verified"
+  },
+  {
+   "id": "7635aea1-ff48-41fc-90fe-4d48b86b485a",
+   "title": "Presidente denuncia atentado a drone em meio à violência na Colômbia",
+   "language": "pt",
+   "place": "Colombia",
+   "at": "2026-12-11T03:07:51.758Z",
+   "outlet": "opovo.com.br",
+   "status": "verified"
+  },
+  {
+   "id": "c5505c6d-4e9b-4fde-acab-0b911f833c8c",
+   "title": "Capturan a presuntos involucrados en intento de atentado contra presidente de Colombia",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T03:08:03.740Z",
+   "outlet": "proceso.com.mx",
+   "status": "verified"
+  },
+  {
+   "id": "b07cea49-feef-43bf-ac13-40945035b0cc",
+   "title": "Colombia captura a cuatro sospechosos por atentado contra De la Espriella; presidente señala a disidencias de las FARC",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T03:58:35.670Z",
+   "outlet": "eluniversal.com.mx",
+   "status": "verified"
+  },
+  {
+   "id": "49b799a8-03c2-4e7a-866f-ebf198db611b",
+   "title": "Suman 20 los muertos en bombardeo a disidentes de las FARC en Colombia",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T04:35:34.169Z",
+   "outlet": "teletica.com",
+   "status": "verified"
+  },
+  {
+   "id": "0c6ebb12-1e7f-4834-b26b-2dd81c450791",
+   "title": "En Colombie, quatre personnes arrêtées après l’attaque au drone visant le président Abelardo de la Espriella",
+   "language": "fr",
+   "place": "Colombia",
+   "at": "2026-12-11T05:30:52.559Z",
+   "outlet": "lemonde.fr",
+   "status": "verified"
+  },
+  {
+   "id": "f71a1cf9-5dab-4ccd-bcb0-16b3d0713fff",
+   "title": "Failed Drone Attack Against Colombian President Abelardo de La Espriella Leaves One Woman Dead",
+   "language": "en",
+   "place": "Colombia",
+   "at": "2026-12-11T05:50:39.763Z",
+   "outlet": "breitbart.com",
+   "status": "verified"
+  },
+  {
+   "id": "f25e7b7d-eb9f-4a08-91be-c4636907aed0",
+   "title": "Colombian president says 20 killed in bombing of armed group camp",
+   "language": "en",
+   "place": "Colombia",
+   "at": "2026-12-11T06:08:43.221Z",
+   "outlet": "citizen.digital",
+   "status": "verified"
+  },
+  {
+   "id": "9f5b4253-35e5-4ccb-97f9-fae7f560daa8",
+   "title": "Colombie : 20 morts dans le bombardement d’un camp d’un groupe armé",
+   "language": "fr",
+   "place": "Colombia",
+   "at": "2026-12-11T06:34:05.590Z",
+   "outlet": "lessentiel.lu",
+   "status": "verified"
+  },
+  {
+   "id": "3ef28be5-47a6-47fb-9ce3-5b7a2ef5e044",
+   "title": "Colombian president says 20 Farc dissidents killed in airstrike on camp",
+   "language": "en",
+   "place": "Dunkirk",
+   "at": "2026-12-11T06:42:27.407Z",
+   "outlet": "theguardian.com",
+   "status": "verified"
+  },
+  {
+   "id": "f45c3a18-a9b2-42d9-bbee-f38f08c31a1e",
+   "title": "Colombian president says 20 Farc dissidents killed in airstrike on camp",
+   "language": "en",
+   "place": "Colombia",
+   "at": "2026-12-11T07:09:00.010Z",
+   "outlet": "thefrontierpost.com",
+   "status": "verified"
+  },
+  {
+   "id": "cce519d3-6840-4d90-85e6-ffd6d9b592a3",
+   "title": "Detienen a cuatro presuntos implicados en el atentado fallido contra De la Espriella",
+   "language": "es",
+   "place": null,
+   "at": "2026-12-11T07:57:40.762Z",
+   "outlet": "heraldo.es",
+   "status": "verified"
+  },
+  {
+   "id": "b38561c2-880b-40ea-b6e0-abeecafe539d",
+   "title": "Au moins vingt personnes tuées en Colombie dans des bombardements de l'armée",
+   "language": "fr",
+   "place": "Colombia",
+   "at": "2026-12-11T08:23:10.536Z",
+   "outlet": "rts.ch",
+   "status": "verified"
+  },
+  {
+   "id": "16e069af-9c32-4c4b-964f-f05dd0a91c53",
+   "title": "Bombardeio militar na Colômbia mata 20 membros de facção, diz presidente",
+   "language": "pt",
+   "place": "Colombia",
+   "at": "2026-12-11T08:29:25.851Z",
+   "outlet": "cnnbrasil.com.br",
+   "status": "verified"
+  },
+  {
+   "id": "08c5b955-67dc-4e00-9d9a-ede2e736c82e",
+   "title": "কলম্বিয়ার প্রেসিডেন্টকে লক্ষ্য করে ড্রোন হামলা : ৪ জন গ্রেপ্তার",
+   "language": "bn",
+   "place": null,
+   "at": "2026-12-11T08:43:18.735Z",
+   "outlet": "dhakapost.com",
+   "status": "verified"
+  },
+  {
+   "id": "d24de1b3-789b-4db2-859d-d323e0ed1e67",
+   "title": "Ataque aéreo mata 20 dissidentes das Farc na Colômbia",
+   "language": "pt",
+   "place": "Colombia",
+   "at": "2026-12-11T08:45:35.391Z",
+   "outlet": "noticias.uol.com.br",
+   "status": "verified"
+  },
+  {
+   "id": "0d6394df-faca-4cea-869c-e5901d38c351",
+   "title": "Bombardeio mata 20 dissidentes das Farc na Colômbia, diz presidente",
+   "language": "pt",
+   "place": "Colombia",
+   "at": "2026-12-11T09:33:04.222Z",
+   "outlet": "metropoles.com",
+   "status": "verified"
+  },
+  {
+   "id": "c68efbc5-912b-4fbe-b4af-6178c6a0364c",
+   "title": "Colombia’s president declares 20 FARC rebels killed in gang camp strike",
+   "language": "en",
+   "place": "Colombia",
+   "at": "2026-12-11T10:02:48.268Z",
+   "outlet": "aljazeera.com",
+   "status": "pending"
+  },
+  {
+   "id": "ad3df086-3967-4dd5-8c71-0011c4bb1ebc",
+   "title": "El presidente de Colombia anunció cuatro capturas por el atentado fallido contra su helicóptero y acusó a una disidencia de las FARC",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T10:08:01.215Z",
+   "outlet": "teledoce.com",
+   "status": "verified"
+  },
+  {
+   "id": "6e961098-bb8b-4376-91ca-d4d5ec9af1ee",
+   "title": "Presidente de Colombia anuncia cuatro capturas por atentado fallido en su contra",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T10:23:21.655Z",
+   "outlet": "tvn-2.com",
+   "status": "verified"
+  },
+  {
+   "id": "c2a0a2a6-e11c-4999-8596-6bf9c39ae154",
+   "title": "Presidente da Colômbia anuncia quatro detenções e culpa dissidentes das FARC por ataque com drone",
+   "language": "pt",
+   "place": "Colombia",
+   "at": "2026-12-11T10:31:24.387Z",
+   "outlet": "dn.pt",
+   "status": "verified"
+  },
+  {
+   "id": "60a8dafc-9b36-4e86-8131-364d412802c9",
+   "title": "Suben a 20 los muertos en un bombardeo del Ejército a disidentes de las FARC en Colombia",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T12:23:14.526Z",
+   "outlet": "14ymedio.com",
+   "status": "verified"
+  },
+  {
+   "id": "a73b4da9-ffd2-4f33-b097-e2eb0924c50b",
+   "title": "Colombia Deploys Troops After Drone Attack Targeting President",
+   "language": "en",
+   "place": "Nariño",
+   "at": "2026-12-11T13:32:54.994Z",
+   "outlet": "globalpost.com",
+   "status": "verified"
+  },
+  {
+   "id": "20fc661c-6e78-4287-ae39-9825630ffd60",
+   "title": "Colômbia diz ter matado 20 dissidentes das Farc em bombardeio contra acampamento",
+   "language": "pt",
+   "place": "Colombia",
+   "at": "2026-12-11T14:12:28.165Z",
+   "outlet": "www1.folha.uol.com.br",
+   "status": "verified"
+  },
+  {
+   "id": "0a150abc-29dc-496d-82cd-eeb9c63fd075",
+   "title": "Colombia reporta 20 muertos tras bombardeo del Ejército contra disidentes de FARC",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T15:29:16.567Z",
+   "outlet": "elheraldo.hn",
+   "status": "verified"
+  },
+  {
+   "id": "fe6d3f56-3c83-4e91-a5ad-72786d111c10",
+   "title": "Colômbia prende quatro suspeitos de ataque com drone a presidente",
+   "language": "pt",
+   "place": "Colombia",
+   "at": "2026-12-11T15:30:48.086Z",
+   "outlet": "cnnbrasil.com.br",
+   "status": "verified"
+  },
+  {
+   "id": "ae1c0648-77ce-4c41-a840-fe7775e1de25",
+   "title": "Colombia anuncia 20 muertos tras un bombardeo del Ejército a disidentes de las FARC",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T16:20:57.264Z",
+   "outlet": "despacho505.com",
+   "status": "verified"
+  },
+  {
+   "id": "a4b40b58-e1e9-41b9-a8f2-35fb54526d60",
+   "title": "Nuevo atentado con motobomba dejó varios heridos en una estación de policía en Colombia",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T17:25:15.508Z",
+   "outlet": "lapatilla.com",
+   "status": "verified"
+  },
+  {
+   "id": "1b69ae7e-a604-4fcc-be06-50ad7f1d7ffd",
+   "title": "Ataque con explosivos causó una docena de heridos en sur de Colombia",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T17:56:13.063Z",
+   "outlet": "prensa-latina.cu",
+   "status": "verified"
+  },
+  {
+   "id": "548989c8-dcdc-4970-a67e-a0a9bf59f4cf",
+   "title": "Atentado con motocicleta bomba deja 12 heridos en estación de Policía en Colombia; atribuyen ataque a disidencias de las FARC",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T18:49:28.296Z",
+   "outlet": "eluniversal.com.mx",
+   "status": "verified"
+  },
+  {
+   "id": "85f259da-6029-414d-97e0-b9ef236f869b",
+   "title": "Una motocicleta bomba deja 12 heridos en una estación de Policía en el sur de Colombia",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T18:49:55.780Z",
+   "outlet": "proceso.hn",
+   "status": "verified"
+  },
+  {
+   "id": "1db92fa2-2337-40f4-a1f1-95f3fa96dbc5",
+   "title": "Explosão de moto-bomba contra delegacia deixa 12 feridos na Colômbia",
+   "language": "pt",
+   "place": "Colombia",
+   "at": "2026-12-11T19:33:49.017Z",
+   "outlet": "noticias.uol.com.br",
+   "status": "verified"
+  },
+  {
+   "id": "6c3db44e-1438-4bdf-afab-895eb5ea5b06",
+   "title": "International News: Colombian President says helicopter was targeted in drone attack that killed woman",
+   "language": "en",
+   "place": "Colombia",
+   "at": "2026-12-11T19:53:06.031Z",
+   "outlet": "breakingbelizenews.com",
+   "status": "verified"
+  },
+  {
+   "id": "7a2db382-bf3e-4634-bbb3-759a0ea603a6",
+   "title": "Atentado con explosivos deja 12 heridos en una estación de Policía en Colombia",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T21:20:33.475Z",
+   "outlet": "elcomercio.com",
+   "status": "verified"
+  },
+  {
+   "id": "95caf205-0224-495c-87d4-581741d8787b",
+   "title": "Atentado con explosivos contra la policía deja al menos 12 heridos en Colombia",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-11T21:30:32.309Z",
+   "outlet": "proceso.com.mx",
+   "status": "verified"
+  },
+  {
+   "id": "5fee3b28-0e09-4cb4-b3b3-0f1576d14d28",
+   "title": "Colombia Arrests Four Linked to Failed Drone Attack Against President de la Espriella",
+   "language": "en",
+   "place": "Nariño",
+   "at": "2026-12-11T22:47:14.453Z",
+   "outlet": "breitbart.com",
+   "status": "verified"
+  },
+  {
+   "id": "0551b967-d91f-431e-86f3-a7f3e5707ac6",
+   "title": "“Atentado terrorista” teria como objectivo assassinar o Presidente da Colômbia: há dois mortos e quatro detidos",
+   "language": "pt",
+   "place": "Colombia",
+   "at": "2026-12-11T22:55:42.367Z",
+   "outlet": "publico.pt",
+   "status": "verified"
+  },
+  {
+   "id": "da624721-8b24-4919-80d5-c38170cd170b",
+   "title": "Colombia President Says Explosives-Laden Drone Targeted His Helicopter",
+   "language": "en",
+   "place": "Colombia",
+   "at": "2026-12-12T00:59:39.477Z",
+   "outlet": "arise.tv",
+   "status": "verified"
+  },
+  {
+   "id": "62d3ff4e-22a3-4f00-a999-31717ac6c4db",
+   "title": "12 injured in explosive attack in southern Colombia",
+   "language": "en",
+   "place": "Colombia",
+   "at": "2026-12-12T01:04:13.902Z",
+   "outlet": "english.news.cn",
+   "status": "verified"
+  },
+  {
+   "id": "ff064c99-c18c-44fe-b22c-719941cf663d",
+   "title": "Autoridades colombianas detienen a cuatro personas por el presunto atentado contra De la Espriella",
+   "language": "es",
+   "place": null,
+   "at": "2026-12-12T01:49:07.855Z",
+   "outlet": "primicias.ec",
+   "status": "verified"
+  },
+  {
+   "id": "1ba0d9d3-3514-49e0-9ea5-4911d3af25f9",
+   "title": "Motocicleta bomba deja 12 heridos en una estación de Policía en Colombia",
+   "language": "es",
+   "place": "Colombia",
+   "at": "2026-12-12T15:28:55.875Z",
+   "outlet": "laprensa.hn",
+   "status": "verified"
+  }
+ ]
+}

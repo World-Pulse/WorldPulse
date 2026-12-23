@@ -1,0 +1,1197 @@
+{
+ "note": "17 of WorldPulse's stories of Dec 5-6, 2026 (the evening's splits and near misses), each as its headlines' average meaning by LaBSE in full precision (8 bits a number, encodeMeaning), with its reports' languages, categories, times, countries and places. Places were read from the stories' place names with the gazetteer. join-meaning-dec6.test.ts",
+ "stories": [
+  {
+   "story": "1c77fb1a",
+   "event": "Hormuz F-16",
+   "headline": "US investigating downed fighter jet near Strait of Hormuz as potential friendly fire incident",
+   "n": 50,
+   "meaning": "yhSGOuEXpuUA8Rct1Rzm6gDW5gQH/AfS8A3P0gLqChDdAwPg0e8M6CAoGyoC8h/z1NL68BHDPRMKIhzQH8kRIAP0BQ783PfkyOXGNQNM687S3vzcB/0a3ArZFQH/7MfLB8D45kjzwh4EwtG6+PPWHeE00fomB/wjqtXa+eTd6AAL1SjQ/BMIIPsu3BkUESEc7uj5zeDVAs3m6/MN5hTcC/PrEQTYLCkZ/wLF5hUb3O+67eLRBe4+E9Xp9vIp3QDJvhLLzvf18kQKyxVGwh32Afra2vwqDPjOBib6/oEC6+LoAu4KA54VxuHxMTvA58UE8O3R7ict+CXG3OX1+vU3ICYSGMUK9dQ17+AD29bs7+4GFt0b+0n41Mmr9try2NH19ri9EA8Z9PYswfUbwtXcHsrnz83i6uPM7M/WMdnGAgkar9r77rwH2Of5t7wIG9/fucTX9Nfy/hPyCPzj+wgRztwKEBfu9ObN3efq6/z78hLhBvEJ2wX4E8XEF9Q/AtHovhneEf8aEdHwEvPQKfQM7sr2Adse/e8I5OPY8vn5wuXGEfH4GMHw7eQctD8O1OrCmg7eCe/MGNrK0N/VGA/eCssN3e/81Abq5RLmAAzsutPsMPzl7Pcl1dQI2tbrBPi4JeEpOwvf+dsSB8H85ekS1PMTzyDu2gn/Efrp2frdH+rZ0dbg9e7pM82/JyfoCC8MyQAv2/auJczm/MfVMwwbsd8CuenMICrzHu7dxf0JD9vz5wzq9PQPHCf2CQb5CAASudwMrCHxGO3w/gH08CPp69+009X43esC4+AJIP/SJywC/PbvEv7N7t8c1Rjd8QXyAuf09SMC5O31HBDZAqnn3vnstPD73Cod1B7vGe77AcQQ+jcM6dsW2zL0Dib6HNe9Dgu+8v2tCBwI4cLC/+Li7gW+5BIH89LvBRKvQ+HzJM39zj/h7tzIKvD41fCtAgLYu8YVwSPy4QrjINrdHMbcFxXXBC/b0AvM/9oGEerExwrSKA0Lve3O0swHwCzbEs4zH/b2AA==",
+   "languages": {
+    "en": 30,
+    "es": 12,
+    "ko": 2,
+    "pt": 4,
+    "fr": 1,
+    "de": 1
+   },
+   "categories": {
+    "conflict": 47,
+    "other": 2,
+    "disaster": 1
+   },
+   "first": "2026-12-04T23:01:28.180Z",
+   "last": "2026-12-06T05:26:19.676Z",
+   "countries": [
+    "IR",
+    "US"
+   ],
+   "countryCounts": {
+    "IR": 42,
+    "US": 8
+   },
+   "points": [
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ]
+   ]
+  },
+  {
+   "story": "36823b74",
+   "event": "tunnel fire",
+   "headline": "26 killed in massive fire inside tunnel in China",
+   "n": 50,
+   "meaning": "xKVpOtjE09g94RnZ0/b23S/2EwXhxda9D985yeXguxLRFAKt4a3itjuzR76n1SdMvvFHA87R6eT/7wjJ//TmCe/PGfvu+vzhvLsE5RHuEq7KvdLk+BsHwOko1w7YqNy1NscXLCz4uv7Lzd+Z9tK28u8I4fMGzPcM9uAww98c9Pnf9Qj+5yXXK54O8wcY7xMP5gcSxdIM2/q2Afzu1OPPx+X5ODjS4RH+39v73v3qBAb5zj2wChY/9/L37uEqrfUQsfwEFzS8LDUh9AEbNB/q7PDK6eH+/SHp5Afw+IGoCzDsvfUA8qfs0CQ1E/31GsLI/ST/9TXS7NjfGtsNABsUBvUFtgE0xTQyJhEqBTEstePp1wgt9yn06NqQ4RvMPdUT1bLxtxUq9uc65RMQ0c8YCa3W5tILANuzyb7K2NgR4c7Kt9zs/MzixTHb38ay6dHv3p/859fsE8f6tiP0o1bVDi8V+9zKuRAU7dTXAPi9vBfQERExxRQCAbi+8exK4gketwAX8jjq7929H/vTKekdDskULOYU7uHh3Rzs7vQC+O7S1+jUF/AsI8n/1kzNsvnM2tYG/fui7r/v/rba0vXw5v4bxuX2zRoB5hPfBPLrzA8f6BLAGQdcUd1KyPzjyDrEGrgL0+Ec/xtM7Oog7CQuDw8E8eXRAgTx5iPB19TbQg4stbYR6PkIIPnBPBDT6hZJrgHBABvb8wKi8djrGd7vKOUNtDHZMuzdN/MGw9Ee5h4FDc7vNcwXFfoR/p6xN/DsJDjR/hcD3PjTDuzO4RP0Msbw6NW4xdkVEhYeOCzFJPns9OoF3hYJyPD9sPIY+QT8J8vVz9zrFgBWGejYFrwB9hUpwCLz6eTy3h/yQtwQ6cYn9wjbJdTn6xHGO/f1AgL0A//a/f6nJvcYwge3+NPh5diw0R/4EtTS1xAXBQUK8fe1+/ylyf8KIt38AxDV/fb83OGz3xoaKarxuRXN1bLbOSz78Pbd6RPl0+NCCeXg2UjNJuve+yD5xP30+RLIBcQjy7zlLQ==",
+   "languages": {
+    "en": 28,
+    "es": 15,
+    "pt": 5,
+    "fr": 1,
+    "de": 1
+   },
+   "categories": {
+    "disaster": 48,
+    "other": 1,
+    "geopolitics": 1
+   },
+   "first": "2026-12-05T01:48:40.660Z",
+   "last": "2026-12-06T04:01:48.038Z",
+   "countries": [
+    "CN",
+    "TW"
+   ],
+   "countryCounts": {
+    "CN": 40,
+    "TW": 1
+   },
+   "points": [
+    [
+     39.904,
+     116.407
+    ],
+    [
+     25.033,
+     121.565
+    ],
+    [
+     39.904,
+     116.407
+    ]
+   ]
+  },
+  {
+   "story": "e3591430",
+   "event": "Hormuz F-16",
+   "headline": "سقوط مقاتلة أمريكية قرب مضيق هرمز وإنقاذ قائدها",
+   "n": 50,
+   "meaning": "o7WgOtwbs/UCCgo16xbl5Qne7vL/BALe9BTZ5BDeDSXlG//u2+EK7x0fExYRABT22+//+A/PLxL4HiHVB+QaHPb6/RoH7foD2uXoIwc38tjc4uPmDwIQ6QXwF/7w69jVBdH2+DgC4wr8z+HK9QHNEuYx0AcoAwAgwNvf/tzf6wwH5S7dBCEGHv425RQJFxkXD/f+4evoCdf67esC3gvvBQfhDxPoJDgpFPLi8Bct2gvJ/urX/eglCeLt9xEm3//t1h7L2/P/AzsH0A0/ygwEDAfm6fwmC/vUBDAL+IED++n4AQANC7EaxOvwHTXJ79UJ59/o6iYVAyDA7+r88fktKCUMDeQK8Okj8fD49OIR7PkFE+ceADv96ta2+9f019f2/sbEGwgI4wopxPoU39jqFtbe3sjh7+PR6tPdLtzOAxMSu+cL9cIK6ewBxsQNCwDkxcbe8u3pDQrx9/HuB/8V0O4CDBvw9+3x3vj17Anj8RHgBvIO3wAJIufXEts+COT30x70EOsQDdjuFPrLLvYB+sz3/fIB+PYK9ejI+QcLyvraC/DxHNr94uMjxzIN2+jQpfzLB+jTK+LS5u3Y+wff/9QE1wzq3/zm5gLuCvj/0e3yLQXr/vck3dIP7uv8BwHAHvcfKgHgCOIPDM325+Ma0v4S2hsB8QP0CwPk6O/zCvH13tDq9OTwK9fMKRfg/xoH2RMf5fnIL9PiA8LPLQscuf8S0PLOICnoDg7bzfQeCt/59BHaCgQFJiv3BxELI/n4zPEAtRP/G+77BQP9+CDjBd3J2/f74uUH7eP3FwnjHh4EBxrzGwv3+dsL5hbk9AP77On6/xQH8grpHg/QDLTy5RLsyuoJ4zYl3B75FQL6EeYMASwI9+Ah5hz6HxT4FubZ/hnA8PzCCRf9+MvP/ejU+Pm/3gz8/M4DEhK5I+n5INDx4zLr9uLaLvAC1+K2Awrryc4G2hgU6f7mFuT5HdrpCBjtCSrx1groDenyGPTT3A/0JBEUzOnL39sDwBzfFN8oIPTx/g==",
+   "languages": {
+    "ar": 40,
+    "fa": 9,
+    "az": 1
+   },
+   "categories": {
+    "conflict": 50
+   },
+   "first": "2026-12-04T23:29:01.715Z",
+   "last": "2026-12-06T04:22:35.217Z",
+   "countries": [
+    "IR",
+    "US"
+   ],
+   "countryCounts": {
+    "IR": 44,
+    "US": 6
+   },
+   "points": [
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     38.907,
+     -77.037
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     38.907,
+     -77.037
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     38.907,
+     -77.037
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     38.907,
+     -77.037
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     38.907,
+     -77.037
+    ]
+   ]
+  },
+  {
+   "story": "41be1bf6",
+   "event": "Man United v Coventry",
+   "headline": "Man United vs Coventry: United beat Coventry 3-1 after fan protest delays kick-off",
+   "n": 50,
+   "meaning": "u5SVOun37uYD2ij7+AL1MO/b9dUD0eXF5tu23cEOJ/UtDPYY0/YD9ETewez18uYmB+Ie9usU5wCq/d/1CBHf2A0ICuTS7MriB9/02BX86AW6ye84H9AmGe7ZBzfN6BEP7NS+9NIzyCXt4PnM0MkCI9Xt6fQJ0QDvpwPS3vEl6Pn20d/VBuW9D88MBwsI7v4H4u8A4RIFBgrCyP7RIPcb5w8BAQMfNRW5EMMk/REJKPE0/ejn2Qwcyr36ydbwAOvq3PIUDPQQ8+MxHSYj7QgLytvp5dvs6uvS8QkXH4H0AhjN7QEQ5w7P5ArqGPwD+Pjh1+YH6ybS897MDRPU6OUFCSDQ59Af9Borxh/oDDPM9CfP4SPu2wcu3PK24R8WAfTUIsbY8/YA7g/ZFwEPEfrV3Pgmxrfn4igt8vj/6c8HBhvK3Trz8AwH3+nD5uwHLQ8F1ff/Bt3++hPQ5e8+1+338Pz1sgXqACewFir1xM8D5Pv56v4JAvDS9/fV68riItkl99/1CPwgKQ8H1QveQesa7dD8CeMAN8vl5bAN+vEH8PbUMPveAvo+7OUo0wfRAwAbz9nnFK4s9xTk9gP5xuXzGeDfBhzj6zbw4g4lx+b4EAztGuf2Esf9BP30D+IbE9QF6s/U+xft+9UK9/sg8wrfFOPb/+P95S4p4wjM/DjrI+roDd0j9CX1EO7lKyr8+Pgj1APpOeT3QuLy+S7o7B/rzQ3s5Na4DNYHKP/7EwEh3+sK5wL8RvXO7+z1997aCwjnDgLZxQYM8ezM+v4H5vzuAv8IACPeDS0NChEYCREK/yTv9y8R6NvRDvgT7NAa1AA2HL4JPwbj2OLnBtoN/t32FAQBxd8g6NgZ6AsKFu34ydb5+CoOGfjAASb/9QIM+R04+P8B2P7c0gEUzb74C98fDrgb8RfG5f/vMO8VGq3VJf3b5zwI0B8K8/D3wRr9DewS5uYf3wQoyM75EO4H7fkBDbr7x+nr8+DkBTAV6Q3K2TAXN9b5/PMD7AfxCQP1B94Y7gXv2w==",
+   "languages": {
+    "en": 37,
+    "es": 10,
+    "fr": 1,
+    "vi": 1,
+    "id": 1
+   },
+   "categories": {
+    "sports": 49,
+    "other": 1
+   },
+   "first": "2026-12-04T06:43:03.378Z",
+   "last": "2026-12-06T05:26:18.950Z",
+   "countries": [
+    "GB",
+    "GH"
+   ],
+   "countryCounts": {
+    "GB": 47,
+    "GH": 1
+   },
+   "points": [
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     53.415,
+     -2.378
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     53.415,
+     -2.378
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     53.415,
+     -2.378
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     52.407,
+     -1.52
+    ],
+    [
+     53.481,
+     -2.243
+    ]
+   ]
+  },
+  {
+   "story": "df113a73",
+   "event": "tunnel fire",
+   "headline": "Çin'de tünelde çıkan yangında 26 kişi hayatını kaybetti",
+   "n": 22,
+   "meaning": "L39GOsiqur8puzC697n9vCe3/Qjj0NLj5sn71e21sPG+JdCpzZvRpj7bIbK23xUz9Pcv/6fS28zMCvC6yur2Kv+p8N3O3vvQqpbXtQTU55m71cjY4gECuuETvvbsquieMtfgMgvzv+q7vdmX0K6qAvjlxcsP0OYA4PMfw8rv07vk4gvZ3yG/NaT34hP78vTy6Mkfpczh09PHDgC+uNzTqsvpBBPI7uXIyL3twgfy9RPW4BCz0SIB6/vH0uAhrvAL4eMNFR6qMjsc2O8W7hrYxum92b314B34vOfK0YG4/jrhzArb88zdswETHsbY6MnGDesI2wLBzQ3DC7cUwQMj8OXmztcvpCcPHg4dBikBr93VuRnyxyT5tNSFveLhH7vIzZ4GxQIV49D30R3Hq58K9a3D6coZGc6qtLvMyq8GurC0tcX68Lr3sh+uubuY0MP6wqfi5dDzE8HlwRoEpWbOCUIM3M24sO8S5fXE4M634xerI+UktijUBMPT4OdL0dHppQQU+xbXxvO0I/mqFeEM27Dz/dfg/d7c4jax2vbi2/qksrjGKccS2s/ouU/LrM2/3MvJ/sut6cDBBL3YsPne9N8BvP/mwvbI8snG+drAv/od78ylKN9IQ84xv93jxibZCMLz2p78+RA02Of76hMc7g7xFte27/DhzQqzwtXTRxoPpaEV5OULBuenGuDKvQAxsyW46CHY+9in3LDOB8ALCMsAqDDdO9LILwsU0aXtxv/c7L3eFbzt9RDE+KnfT/TpAwjP7TvK3gPE9PPSzQ/ZKsbRz+S1tbbk9vcVIiDD9P7SxgHh6hkAvvPpxAX61ffVNsy2teLdAP9L7ufJ+prj1wr8sAXtwdX18PwBJNEQ1NkRAOXCC8PF0vjCCu8A6e726+exGO3R98IR4u6xtb/I0uXBxAvj2sfg7xDlB/YDBfudCO+q19bfMNr42eLA9ekjy8mlyy8x7JbFtOTjxKrS9xfuAPC10s/4z9Yg9ffR5h+9A+7w9PTCoQrOwj/I6dAF26Pa9g==",
+   "languages": {
+    "tr": 22
+   },
+   "categories": {
+    "disaster": 22
+   },
+   "first": "2026-12-04T10:21:57.276Z",
+   "last": "2026-12-05T21:53:58.277Z",
+   "countries": [
+    "RU",
+    "TR",
+    "CN"
+   ],
+   "countryCounts": {
+    "RU": 4,
+    "TR": 10,
+    "CN": 8
+   },
+   "points": [
+    [
+     38.63,
+     27.44
+    ],
+    [
+     38.63,
+     27.44
+    ],
+    [
+     38.63,
+     27.44
+    ],
+    [
+     38.63,
+     27.44
+    ],
+    [
+     38.63,
+     27.44
+    ],
+    [
+     38.63,
+     27.44
+    ],
+    [
+     39.65,
+     27.89
+    ],
+    [
+     39.65,
+     27.89
+    ],
+    [
+     41.008,
+     28.978
+    ],
+    [
+     41.008,
+     28.978
+    ]
+   ]
+  },
+  {
+   "story": "65a2379b",
+   "event": "Hormuz tankers",
+   "headline": "Five oil tankers catch fire in Strait of Hormuz, Iran says",
+   "n": 9,
+   "meaning": "3LyCOgcPsMvv/BhR1CcF+v/tAjI19d/MAxrb3CTR6QUHKjG66r8lz1EpJiTL4tYZ6wcI6hLkKvoLIimo7fYiMvYI1joUyvsd3+3SC/D+3+2/4u69/iUHt/vt6QD/6vvID7roAyH79eAP1s+hASP55+Iaz9Q1/L87tOvLE7ffCfoA3zQF4hbZMPsVugoJEw76CtMW1N/u2+AQy9cN6fj63wP2/fvd7AE98vbayTsR6P+1IOnY0wn+Ie7kxgEuCPEAtujnBt68+D8G8f4i0xcoA/bq8NQaDR7Y0xbrI4Hq/Cb14SwvHqkEt+gQ6U7L/ejn9NG3CjBByiLTGtgI7PT99uVEEdwc0P5C68kk5AHayOsnD+wb+D7t5uebD9ULyMADErDvIybj7Asd0Ajt0qLGDdvKF/8bDePR/OG9/u/cxA7qvfLx6rYlAwXVsNQX1efK/uIQ6cXu7twNGQb+41sl5uYHMdn02TEt0woM/iAN6BvZBg8q7+HyReboFu40/gzFtjbXDtf3APX0IejLF/UZ4QPxERH9FPAi8TDU0jHv0SLMLtv/SNcl88sKw13wt9bJ2+bSI+C1L/fb7erXAxLV9f8N+QXy2ffeCucG/vb+HvMLOfzyKutA7NQ49eor79na/gwoHv4gGBFC/sbovRMmDw7//P0F7SoNNevNtvTmKAEU1LjuNdwNAiHIQfX3BRcQ6//HDuzkH+OwA6O8Igoc3/3Swe3YCxfjIAMAyesdFAIMFvrWDxon+BfcLOz7LtgC0sjoux0JBPQHMBwW/jwd4tTTx/HY4sDxBO4FOz65DzD+FCESFh0P9RgQvOLl8//VDNAV6xQLEBQpDwvwNcsL8jgQvu0kyicU+f3mF+8MCugO9Q4GGArOwez96Q4sB/nj0wKhxyyyHAkbNvnizBPX9hilzSn/DAAGExy7K/Ep5KMA8iIc/O/aLwv5xfzFFxsD0uT67iUOzMoCB/wd6dTe+g3TJOUFAh/vEcwb1ejrCybs+AzvzODvAfwbySfoBLMcPN7m7g==",
+   "languages": {
+    "en": 9
+   },
+   "categories": {
+    "conflict": 9
+   },
+   "first": "2026-12-05T22:00:07.687Z",
+   "last": "2026-12-06T05:18:48.505Z",
+   "countries": [
+    "IR"
+   ],
+   "countryCounts": {
+    "IR": 9
+   },
+   "points": [
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ]
+   ]
+  },
+  {
+   "story": "90e085c6",
+   "event": "bus crash, Andhra Pradesh",
+   "headline": "బస్సును ఢీకొన్న ట్యాంకర్‌.. ముగ్గురి మృతి",
+   "n": 11,
+   "meaning": "IoRSOsS+rdIVBEryBpzV7jPwDuX9u8zx3Qrc4cjtqAO1Ee3Tv50BrknB6KfO3P4s4AcGG88J8bHgGOvIugf/BCnIzQfS5wK1sbD8vg8J1aa627W2+wQg/ton3tkEnzOyEq+5Tdzpv7untOCv9Z3mIujTtsjj0Q8i7QgcxL8A8c/F3CHe+/HJFqz6EPz3yezlC7Ij3KbR5+LN1QSuuOQu5gHDFizSEvPMyJsD3P7dCTXqxjLJw+v50wvb3/D10snkF/bi6kbUOBIO2fMlzSjU3BbS5rjcwQIczgzSz4EFNQEa1SPUDfU43uPbCb4C28qvy94u3iHKIBzMF64Eyf3h8/bsHN3z0O7937geGh0Q0uMItLTrmST1zKiOpcvk2r0q/tAAwDnSysW05h+urMPR/9/z/9kT+Mel1a31DM8gueu50Os/C+j00ATq9ca80OzhCK3wD9jx7r3g90D+wT6+ADIKC9H4u/sLxEDhyK2V9gSYAvQbyzjpGsTj89j0+QDVosDVGvQMCNrQ7Bf/Ie8V/8L4yuDgPOHZBiS5E9PKB9mhuMnF78IJrMcByE3pFhn+z8LW5qXJ+fynF/zK0Pwm9NXnyibHuBPTBdev6yLMEvYQB+LByOkgE7L83TpI8QLXzPfH+bvoJfcXwEAECRQRxM/u++O9FwkI9ty7v6oWHQrf45oE+9fr+xy969bEn+Ml0BzNPB/VDda2uqPb6+jDAegsrdO9BuTdMif/1rArvRji9+rl7c8C8vbG9sEmHroqEM8EEx723TL9Cw8LAQr7Is3xwfTtv73TBc4g8w3T0N3Y8fX45yPqw/wY8L/2z/swC/DT3/rY59VMAc+8BbAE8NYDrAzgB90WFCz8D8Y33CTO6Qbtyb/LvuLW0czx9d/79sDM97HCCcwr6uqy5Mrdvr28BfPj5/Dw89r/MB7yCQ+gHBTV1fq7OtUXAbff5PL/1PLA8i9n9bO4pycZstzg7bbyFLzB2u8VG/7r8BfdwNzNE8H54c/Ywizy0BXvvrLp86fmxQ==",
+   "languages": {
+    "te": 11
+   },
+   "categories": {
+    "disaster": 11
+   },
+   "first": "2026-12-05T06:28:20.168Z",
+   "last": "2026-12-06T03:56:03.903Z",
+   "countries": [
+    "IN"
+   ],
+   "countryCounts": {
+    "IN": 6
+   },
+   "points": [
+    [
+     18.112,
+     79.019
+    ],
+    [
+     15.913,
+     79.74
+    ],
+    [
+     17.687,
+     83.219
+    ],
+    [
+     15.913,
+     79.74
+    ],
+    [
+     15.913,
+     79.74
+    ],
+    [
+     17.687,
+     83.219
+    ]
+   ]
+  },
+  {
+   "story": "695c3078",
+   "event": "bus crash, Pune",
+   "headline": "Bhosari Flyover Accident: पुणे-नाशिक महामार्गावर दुर्दैवी अपघात; बंद ट्रॅव्हल्स बसला दुचाकीची धडक, तरुणाचा मृत्यू",
+   "n": 4,
+   "meaning": "QydKOrS6ne3JDELz9qbH8PnpRPvvv+65qhXo4cfCxOukIc7HqpzjySrJGree1FEU0toNRccZ8sMRE+2suSbT3/O/AOrw4sCz2qbQ5OVGDLKlA9naFuwR9eQ02AHdoRe5+KjgT8LowM+Y4rar5ozFRwPUvu8h1AMN3vRE0MMrCNPE6xP69NTNHrEXMCcq+fwMF90u7fTG8gu/6fSo8+8KvjLpCwiwRAzC4qHs9P5D7lfSqkDJugIjwPTJzzUEo9fp8Csr0lPi+wMX+vom2imo5B3i7sLY1wAU3ju8toHuFOnlvvcB1c0czQv16dT58bzZ+gMf5hPQLAjJKcD09+cY6uUC5vEQtQTo0679ECjx9bTxpdvZrxIOjK6LmcUR9dseG6UZ3eX05tncyyTGx/nYF/Lh+gIL/Me3w6vhDODvnvOu0N8uGPwN1e/8AsK30drf9q0C7N8E08wE4yIko0+jzjcm+OH8xP4H0hoFtLyTEjOu4AAvsSX8A7G/B9k9Dwfgy9y59hVMJvHh+jTwBsAX9vT43RzDINi/GwvhL+60FdWwuLe3vOQQr7D620nAAAz+w8vC7L7U4OzAB/bZvTcG5Kb/xf/myCPv5dbW+fi1ufwl9Oiyuucu9Zce3wExwfrY0t+y9rTUKwnh5zQcBfMVrtTxE9ufDAW63s2/vL8nNTDVrpUA8dHsKhXKFcjNmNU04AvNNRjJOe+qwKzz2eTk9NfmtdWzEBMBA/4ZxrEFrOnl7wju6Kj6LdDqIsIGF6wCE+jr4STl0CnoDA/I+hPBINIdz87z27rV1Kwz/xbLtSHo7OrW9hMH2BYQ+bMXyfQj4fa9DgPr5cZMEcWkDckI9d8WwhjiEeEhzRjhNcY4zgrv+Mr41NfZv+PM4/qkC94DBtrkEs68LwYW++Gk0M3W5u3lAuPsuOcSzQ77OugdAv+wEhjEqOS7K/Yg8MfJ4dT4revd+Thuz7ewlzcHwuzm//P3/bWlwyH8IQsT9vXwugS/Epvf5M67whvm1TL79Mjmz8gI0w==",
+   "languages": {
+    "mr": 4
+   },
+   "categories": {
+    "disaster": 4
+   },
+   "first": "2026-12-05T04:14:54.654Z",
+   "last": "2026-12-06T05:21:32.297Z",
+   "countries": [
+    "IN"
+   ],
+   "countryCounts": {
+    "IN": 3
+   },
+   "points": [
+    [
+     18.52,
+     73.857
+    ],
+    [
+     18.52,
+     73.857
+    ],
+    [
+     19.752,
+     75.714
+    ]
+   ]
+  },
+  {
+   "story": "fa6453db",
+   "event": "Hormuz F-16",
+   "headline": "ΗΠΑ: Έρευνα για το ενδεχόμενο κατάρριψης αμερικανικού F-16 από φίλια πυρά κοντά στα Στενά του Ορμούζ",
+   "n": 29,
+   "meaning": "7uaEOt8jswT95Rkt0A7jzvTq3P3+Agfc7A3Q4xnUIRnxChDjxAQF6B85ASwGCwgM2cYJ9xG9NhEOHyLfDsQZJCT59AX62Orq1ODQKgFM5LjYz/HpC+4B7AnyIvb289nHFLz/6Tf6ujcRytXB3ejFGeg21v8YAAodrOvh6NjZ8RAD1Se+9QYLDwgo7wUGEDQU78ruxO3d+Lzs7+gF4wjTFfLq/wfaLE7zF/LM3wst6PzF7ffGAes+AtDU4PU+2Pfx3yrgyPP85UMJxCQ9rRvq4u/Pxg0oIfHd/RH14oHx7d/pD9AS+LEdzOHsJS7X1crxAADW3xYeAhfC4ef5B+xBITYFEdn49scfAuj+5+Pu4O30DsMAADj+ydG28NPpyNfw9qa4Mf0T6+sRyP4YztzkCssGzcXPCd7M78n3JcLQChchvNsOz7cc0vAVycQBG/bft7/R6u/xBwvgFePnCfQQwNn9IAv1/dvM8P/q2Nzz6wnl/Ov2yff0E8zXGctE8dPrxiToJPQk993yNgO9Lh0I87v08dMA9PIP4vbm7AEVuOjRCuP+DsoK8QX9vjsY0+vGnu/gH+fiF73L7e/fEgTR+r4i2/j0xAjs3Aj0/xH1utPqKRrm9/owx+0Y5tnrI/+7KAApPQLr++cXELL22Nzz4OEE6C7q5v74EP3i3//vJf660uT32wLYPdfMHS3RCTMC4uwl7AKzEc7T/7PdJh8Ote8S0PjEGDrgEhjEsAcLAN371QjhAfb0JTMFCggEGwgGt+QJqSPlGP/88+0IAxPb9uLB1doG5e0E0+voEvTTGx71A/zjEQLT3tMQ+xPb7hTb7eXd/Q8J0ATrFvHN96ry5fflv+0c40Ih3CcAGvYMCdP9/zoG3dYs1R4BIxjvHcOyFCCv5xTL+vr39MfABfHoGenjySMK+Mv56Q23TfT2INL/2TfSAfTgHfgK1N21/BLnwtUByiXv8/b5FOHODr71FgjsEjnNzAjUAOIGHu7JwxLoRRMXv/PXyNsasynUIsItC+Lp9g==",
+   "languages": {
+    "el": 29
+   },
+   "categories": {
+    "conflict": 29
+   },
+   "first": "2026-12-04T23:32:55.022Z",
+   "last": "2026-12-06T05:23:09.509Z",
+   "countries": [
+    "IR",
+    "US"
+   ],
+   "countryCounts": {
+    "IR": 11,
+    "US": 18
+   },
+   "points": [
+    [
+     26.567,
+     56.25
+    ],
+    [
+     35.689,
+     51.389
+    ],
+    [
+     35.689,
+     51.389
+    ],
+    [
+     35.689,
+     51.389
+    ],
+    [
+     35.689,
+     51.389
+    ]
+   ]
+  },
+  {
+   "story": "d9dbd647",
+   "event": "Hormuz tankers",
+   "headline": "Στενά του Ορμούζ: Πέντε πετρελαιοφόρα επλήγησαν από εκρήξεις",
+   "n": 6,
+   "meaning": "6XCVOuMV0Qjd7Sc38An73vz/8BcN6eTN8vvSBx697BUaNijQxuIExTQ7+zLw9OUnCuwZB/fZIujvACGy2usEJfoDtRgX/uUq6v/e9v/tG9PHzOPlD/AC7PHx2vj+8QvIFcTfFQgUBewU2vO+9erp+eoD4c8J+9ActBbO+M7XLgIr6B/26gP5NQAQ6uf+EQ/oD8sS8/rq3tMHzuXz2ezt8wsL0Oz2BTEM7AHzvyUP6AbPHwLK2hbrCvbRtAYqHvIV9Afw6t29+EYI6hwMxxMk2urk6/sdFwXXxw3s6YHnFBITDwAr/M4BseQE7D3m6urkCfXV6yQB1iPFFt/f7dYTC/ohHuUZ5Ncm27sU5vz9yd7s89705DH5yOu5A9cPttoICb7+MBfyBgj8ywXvCNfr7eP4FAQGE/Hp+/TOAOnq0x7t2QYG3Lsb6w7cytAO6+zS6df3CeX1CdoDD/UR9i4P0Oj0F8f11Cst1SEC3QLh5ArvDQwO6tLeJ+D7IfAl7xXK90LTDsYBBOMJO/PYFBgL6NLh9QTgDese/h/l0zoOwQjYLur0G+MrCwLb3TTvvOXU3dPaJ93eKOvLGgfxDQblAe8WABjy1Qfc/NIBBgAGK/EKOhQBHPkyBd8vIu43B9z0/SMFH/8NExxB9dT6uxgJDOLwIQIA9iEZO+TKyPYAOhfy570M+9sJJhHQIAjv/wUA/vTgH+zfIeSl/rPMDwQdzf3e2uLhCBbi8R0F1QQGB/YGCPTdJxQT8j7sEtfwPwT9+e0CrhAS9fIeEwAcCDoA+/HpyhXk8r/78+3kHhq2FxzhMyDzIRr/4hnw+dzk6Q3r8tT67Qch/RgKCOXzFtEICQ8R2eY9+hwF9wbrEOoSLPzf8BAVC+T0ueMg8P0KBuTT4wis3hzUCt71KOnG3irpDQDBwTMJDw0WKSzAJgAB76/x/Sz0D+oJIh8B5vnfCAwpzfL96xwt68sIDd8XBMAG8ejjFNTvCxnUDtEK7v3q+AbqCs3i2dEW3toPvkH3FbsDEdjy7g==",
+   "languages": {
+    "el": 6
+   },
+   "categories": {
+    "conflict": 6
+   },
+   "first": "2026-12-05T22:37:46.357Z",
+   "last": "2026-12-06T05:23:09.812Z",
+   "countries": [
+    "IR",
+    "OM"
+   ],
+   "countryCounts": {
+    "IR": 5,
+    "OM": 1
+   },
+   "points": [
+    [
+     35.689,
+     51.389
+    ],
+    [
+     35.689,
+     51.389
+    ],
+    [
+     35.689,
+     51.389
+    ]
+   ]
+  },
+  {
+   "story": "9e1ce7f0",
+   "event": "Hormuz tankers",
+   "headline": "5 Kapal Tanker Meledak di Selat Hormuz saat Diduga Mau Selundupkan Minyak",
+   "n": 9,
+   "meaning": "fb1fOtsXpbnp7AVN1yHh7PHg8xI159S+/Byv6iaw2vIQIya46LYm00oYMRvR3tnr0ukS0fXPPvoGHCak2vYQBenl8TElsPsf79jbFOAg4eSp0dy2AwPtsOHU4u71yOLMDKnY+gsJ9c8Ay8OhGRvfC9Qes+AvC8A6qdmqFqm989z1wigBzBrWIPsPqQwC8OjnEMoh09jV4coixNEK1gHo2+Dg0+/H3BdBCeXEvjEGz+y2LOPiyOXpG+DAugUm9Q4DtPHB9uTE8EgFxPUsyQMi/Qnl2cEaCAS9yzfwGoHy9ADx8Q0gIZsAotT53Fu40dzfy8CjBx8uwyWuE8jv0PDlDeYoH98PxO1C37ME3djT0/kZ9dwh51ni4dia9bwFsa38DbrWHRzI3e4rxgf706rSDPOx7OIoBde29sOqAN+zyhnvu/b+8LT/Ag3Oq9kOyd2w68n49bDw/Nb1ChHn8Eko0OLvONjkz/452gbz3x/e+wHE9AYR3OXiRu/Z+88u/QXFqzTN9MULAdvkE9u8BeD73/buFvgR9+UZAAvA5x7rvwvSJtn7Sbv+4M4RylnjuMa8vNWsIb+lM+XM3PvOHNrL7dII8wja1tnIBcjxANzj8ePwQ+nr8N8u56Ik5eMn+8/N7xAvJNshGf01CLzWwBgh5v4L5vUR/B71Me3DxNbaCPwH5ZrQHMgI7ge3NvTZ9yAA7ATV/7/DOMexBaClJPExwwm+oczAECXRDxDqs+0JAvQABQzFFiUqEw7cLv37K8H5usTwrQ8G9tYKLBkfCz4KxcO3udr21r3t89HnKSTL/hz1DST7BwH/8e8jsevT2v7h/bYQ6AwPEwT6DgHHGrMK4C/5rtAbsR8T4wvI6vLzBNz95Ab2M/LTyNng4Pv+AfLd1+CUwwifAxQDKOfHvwHl5Bub4Cnf7eUDCjC0C9UQzrvj5g42D+W7LAH4zN6n5hPiucvq3Rc5weHYCOj+9s7V3QnNOu0G9C3vGbkd2dzmEg7W2AzduMruAO0Iww/f360MQcPg/Q==",
+   "languages": {
+    "ms": 2,
+    "id": 7
+   },
+   "categories": {
+    "geopolitics": 1,
+    "conflict": 8
+   },
+   "first": "2026-12-05T12:44:29.440Z",
+   "last": "2026-12-06T04:54:20.067Z",
+   "countries": [
+    "IR",
+    "PE"
+   ],
+   "countryCounts": {
+    "IR": 5,
+    "PE": 4
+   },
+   "points": [
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     -12.046,
+     -77.043
+    ],
+    [
+     -12.046,
+     -77.043
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     -12.046,
+     -77.043
+    ],
+    [
+     -12.046,
+     -77.043
+    ]
+   ]
+  },
+  {
+   "story": "fe0a55d0",
+   "event": "Hormuz tankers",
+   "headline": "Iran tuyên bố 5 tàu chở dầu phát nổ tại eo biển Hormuz",
+   "n": 4,
+   "meaning": "0tA6OtH9mKTvAglezx4N2AjU9E0p/su74gyhxPqm0/ryGDebx6gtvEobMTXN+cj+89wOsvimQsoTHCeVwuQBG/LswDoytwQj5bK3EdU30t61w9GzBQn6qNzJ0uAO4u21A57i2xvv3cPlws2gHgLj3sompNAw+KlLl92v85i9+8sew1cVvO/sD/IYoQYHFtzjJbwpyL6lwM8+s7ob0A/izvjn0PXD1vlB8uvAtFUFt/6eIsHIqOrr9eHAuAQa6PoQudXhAtbIEUz6w+I/xt0D6gK/zLMT4fPBzBjPIoHy+wDr5gE0Gp0BpbjhsFSb7O3wwqScCCZCuwik3r/t1sT49+JKNdoOpukqra8U2OfMyesFFNgC+jzfytiX1KLdrb/78K2wAinA1h35uN3hspW45fy3GvQ6Ifyz5uil8uuptzninMnu0aAb4f2pn+Qbx9ur58n415rT5MHaAPjfBF4j4cQSR+HOuAJIrwEO8CgO+grE7wwf1O3PRuTJC8Mj/AecnTfGILLo8tnHGt611vAOxsbVIhD+Bt0F7Aewww3YpPHKIrftS8TrA7ULzVTjq7SvruCYKLydUNLJv/O/HhCyxL8kAinmyMyyCr7YA/3HEvAdVLzED9E+vqAx7O4n48XNBw0zFcniCvgz9qzCqfkY8BoS4wAX4w7GO9XLo9nL7PPy2JPcC8gIDROlJBLjD+bB+wbpFcuvPqiq25aeJ/AJs/anntDZEUnA/RT5xc4LD9njDvm3CQAzCxygOf/6EczqmbP3mBP+1eL5LBwwDlvl2a7BmMDa5rm70uMPOC7A6yLhACLlHPLj/d1G2tHMuQTC/rMQ8gEgBd3XAuzRJa74w07uxbMnvP0X0wXRBubCBc4W4e7NFvvOwtLiyAY06uv8w9yVywevBA8VA8ixqvi95zCbtjPO2vP/8iimG88CxJva+Bo2O9DAFfADt8eu6CffvcDo1wAlvcb3C7To4tHFzgi4LtIOzyrUJrUS3Mm4DvbC2/HNsNDf/PQFvQnj+qL2QMLP0Q==",
+   "languages": {
+    "vi": 4
+   },
+   "categories": {
+    "geopolitics": 2,
+    "conflict": 2
+   },
+   "first": "2026-12-06T00:36:32.095Z",
+   "last": "2026-12-06T04:23:15.443Z",
+   "countries": [
+    "IR"
+   ],
+   "countryCounts": {
+    "IR": 4
+   },
+   "points": [
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ],
+    [
+     26.567,
+     56.25
+    ]
+   ]
+  },
+  {
+   "story": "566a714a",
+   "event": "tunnel fire",
+   "headline": "चीनको एक्सप्रेसवे सुरुङमा भीषण आगलागी, २६ को मृत्यु",
+   "n": 4,
+   "meaning": "GxxDOtPKuuU0wvjNx9Xos078/+y8xM237vY9rM3Wuiu5Igap0q24mDytRLCh8DVQtPROIb/D2MLODAPg5eLnDNO75g/a6AfIo6b8wg/YAajRwL6z6QsizNci4wXbm9OsSbnsTS7pueG0quSZErOuAN4CwOb/u+L/69UaxcgR2tPv+QsI9hrQIZYA/uwa8C4F6tgduLQc7eWd8fi9wNDaxe/rRCvFzvLq1sUE4vX130rRzCGu5xo+/fUK/t8eofcco97zAEuiUUMq5eYjKTsb5uG47szo8BMA0iH914GqHi/lzuX587TxzRsfIQHLHc/XAeYiAjil3s/WAdAi4DQT8P0DuQobrjoo/QowLS8szujf0Qwl2hT708KNuQaxM7Yfu7DGpBkR7eo7zg7wx6wFE6HP78Pn+Mmnvp/DydAcydm0n8jxA7jrzSvQ276qw8bi05bv+/H2HbHUqBXznWzREkMN8u7LoQIf/OPU9+OVwCa/AgZIwSoN7qW15wNB0ekXqvQm6y/j4/O0GhTcCuMaEL8gE/Ho+d67CCvM5PT7Beq4yczKB/U097UB2UHmp+y5wcDT99mc3bjoGL3otPPg2AkKvODGvQzv4uvC/+nb5hkw5hitGSVoSbw1p/Hrzi2tGMLk0K737ixV09ko7/dN5z0Q7/3YCw7m7SLYxaXCMyRCu8QXAtcGFOWkMBG8wAIvqy6w7jDb9PyW2rXoDMH1Jr8moj/hMuC+PvcDqc0H0jPpBMzpO9IMC/odCZ/GP8j2Khm59EQcxOq6CQXK4gXyJrbnA8Oeu7cGFRINUA24KPH/7ffyxzP/ytnwmgz75wcSK7ipz9PL8S9oAvfoELDw6h5FzRH21Pfw4fv8LNYa0+cM8+bpBdbN9Se/Quv48tYc5fW/BuGhKN8cxgfTELz3wsCfuQr8KtbRxff+BzTiCO2mIRSl0ATtLbwHBfrp1P8R1+Cr3T5XIZnLrf7etajCLRMgANnA8PQHxddC/+zV2jXEJuvxBhfExhjX7Qq4CMYxt8LYLw==",
+   "languages": {
+    "ne": 4
+   },
+   "categories": {
+    "disaster": 4
+   },
+   "first": "2026-12-05T04:22:36.660Z",
+   "last": "2026-12-06T02:30:12.710Z",
+   "countries": [
+    "CN",
+    "NP"
+   ],
+   "countryCounts": {
+    "CN": 3,
+    "NP": 1
+   },
+   "points": [
+    [
+     27.717,
+     85.324
+    ]
+   ]
+  },
+  {
+   "story": "4e252a3d",
+   "event": "tunnel fire",
+   "headline": "চীনে সুড়ঙ্গে ভয়াবহ অগ্নিকাণ্ডে ২৬ জন নিহত",
+   "n": 5,
+   "meaning": "LFFUOtrH18dR4DLEw937xjoNFwgA1cXLBfAnudfWrxHVFwe27awClzzRVaun5yI23RM7HrTS2MPtGtjX1/3qAP6/BfPq8/jBvp8e0Qbb/q7DtLnT7hwLtdpF0QW7m8nDRtDyNzDlwge1yd6c/LytBOEby9QOttgC4ekcr8gs5gHBExfx3iHMH5TvyQcO/A8h1PzgsNEJ49ii9CHWwOv3vfD1IjTC1f/X/b7t5xDrEyT01y2v4AAnweEX3+QcsucfudIDMTupRiEr5uM0DC4GAunZ0Mfz/BYXBvX514GvDEDruQr9BLLu3VsVHPXv/M66Dgn37iC60NTb7N0fFh4kCervyQM7vCASPCEjIiQUtAcP6AIp4P8G2dyL0vXFLLUJuq/fqfwF9wcb7QLsrLgCA6LS8LfzEfiRt6bWzsEG18S/tsj2/KzXtjDS7KWz0N3a153+4tALEdbvsBv5kWHmGkQg8uu5uvAo5+3dDQTA0S7C998tsDEP89DJ9+I24+IVpPoYKirtzNywJC2xIPY2B8MoFfoV3/7h6Qb52wAM7/fF2cjwDfIZBMj1xVa4xOG93brb+eSZAdT3AMjp0e7j7f8t1OH/vxjn7APm7Nf94iET2QKrQAdhVckvsObmyTv9GrkRzLn/9hlV27gY9yswFx8QBfDR8f/n3SrMwsnZOhclw8AW6+YMDPKmKgnO2h4zpxXBFSDr+tqc4bDsIPD6M9gSqz/aD9T/OyYLvfQG1zLtJcbYBrvqCu7cC6jDRfvl/i7LDT/y0ibN5PvA8gX6NMLZ1c+sy9gG/BYzKzHGCQHZ7dTO5B4Lwur5sgkZ/AzgHr/Fwtbb8hxLE9jr+7nrAwwYwx349PwI4iAZQO054cMxAPq2F9TE5wC5JvUC+fwH7fnX9ATMId050xHO/dL00+S1uxYWB9rP2gs7HiUeFPu2BtOY+wHtGeYR+wnw5wf8z+io2zMXK6Divg/Utqr9JSYX6fbG9vr6+tAUCPzt1zK/IRbvCS/lsQ305hqyBcgrx73PDg==",
+   "languages": {
+    "bn": 5
+   },
+   "categories": {
+    "disaster": 5
+   },
+   "first": "2026-12-05T05:11:16.946Z",
+   "last": "2026-12-06T01:29:04.380Z",
+   "countries": [
+    "CN"
+   ],
+   "countryCounts": {
+    "CN": 5
+   },
+   "points": []
+  },
+  {
+   "story": "c4e76021",
+   "event": "Plateau attacks (Nigeria)",
+   "headline": "Plateau Attacks: Gov Mutfwang Orders 5pm Motorcycle Ban, Closure Of Stations Selling Petrol In Jerrycans",
+   "n": 5,
+   "meaning": "/lOyOgYQ7wv4K0kR4+zj6/TqAB4p4PLIDCHlIwDeFgD28CEEtw8BzEHv7u8D/vcnG/76JRse/v0bDQPU6hIXHhkF6vPl8/McA+Ph+eIgEc/w7PQLHPQq8Pgc1+kO7isGCckd/RQG1P3qAd3H3doRBBz76uEP6gQX1fQQ9xYMGyoHAfkGAe7iDfEP2/gkEQvz+iXuCBTU+erz7gz03AEPGSUO6vjgHSnk/NEJ7P0fHRrj9xz85g770vbOyQAn8yQF8fIZLfUDDBb2ECIa2gIU0yob9vkBFyH1AOPs94HeESED5AU0CfTx7hAN+wf4+NX++BEHATILzg3rHvDWCOIZJyIOHuIYxgn498sMHCLY5ez64eXl2jIYvOOr7fxE6gY3F8EF9Qzi5Q/r/gr81uzP1hAOEg8Y8fTRCgH1//7o8gPe7QwmA+skAwrr1fkG+vbxLdkQGff87BDwAvU52z/599jrGNzt1incAQ3y7vkeAgHuAPcP/ADgH/b0GuMmHiAZ3BLGCR//EykhJu/9PfQb7tsE4t/8IusCyRL64ybK/xgA/Ock+vUQLfgE7yvE8PHz39AOBPwK8/HdESb6DhDq8eERDgkA6wYAAQQw8OoaFg8oEhjv+P0jDPgP+SYuAvUJJgvYDiHyRgoJ7RkH4xTQLwkMF9jt/hEQGvvVyhUIBhLB8dkN++4JFCnzFAkF8fAs/wbuDAYKEu7Nz+AA9/oSAwzZ493T8BMM/yoDIf0q5/QOF+8oBwLo8/0TENrvI/7nJOsF6/sACgQGG/787TrvCu/g5e0GLNj96AIMGRzyMgsJHwDjGRUEAh3iI8gI7Q7w7eQG6/Y19gEJEuLXIPP36b0Y8BUmJ/gP8gkIGu0tIBT+7QgZIfTqvv7X79/65gv8/hXdzCDjFuY14/LO6wgBJfIA9hHvFgQf/QzqKb7s++Hr+xb+5/wOByP//uIaESYb0CYM5w8h3/QG9QEA8uHv7v7o+fjtCTHeFAYF/vTz3A7gJdAO+M0b5vj/Fi3pFt/4BPv64Q==",
+   "languages": {
+    "en": 5
+   },
+   "categories": {
+    "security": 3,
+    "conflict": 2
+   },
+   "first": "2026-12-05T20:43:50.250Z",
+   "last": "2026-12-05T21:53:31.116Z",
+   "countries": [],
+   "countryCounts": {},
+   "points": []
+  },
+  {
+   "story": "42bef6c2",
+   "event": "Man United v Coventry",
+   "headline": "القبض على مشجع وإصابة شرطيين في احتجاج جماهير مانشستر يونايتد قبل مباراة كوفنتري",
+   "n": 13,
+   "meaning": "JjykOusM+PH/5yoA/OHfK/PwAPcD3QjI+dC82+MENPkZ+PkB2vUVCT723PfdAPgmAOwv9uwP6QS+++r7+RXo6yEQHdvj28ThDN728hIAAAfK2OtBH+wxHgXwEBPf8xcS58HR+Nwhygzk5+Xa0tMAH97q9PIC4xMBpwTl7e8g7vzq6uPhDeG1EdcLDAAC6hAW5e4CChANBBzR0vjhFQoU9gsBAycWJBPLDM4bCAv5KAQi7+z04xMy0sYAyuwM/ujs6RgnCQET+/ohIBMj+QYM2vDq59f07O/a6xELJYH3GwrT4gIb4gPK3Av5Efb8Evjp6OQNBkDPCtXODR3u4QP5Dw/c5OMV9Rwy0CLiFTLf8Rze6iDY8QQn9gW15SgaBQfiHbfn8Qjs4hDoHAoLGvDf9/Ik2sj27iQp+vT1+MEN+iTU1zwRDBkE6/rNBvsNExP70wIW+O3/DgnH1v0/y/7yAAEAwxjoBhGtIyT7vOHs4hPp6/7/BwXm9AHb+szwINgk8OUGFBE1JAb23Q7mL+oh9uUID+0JJszZ8MIOFQgdAe/PH/DrBgI78eMc4BrRBxUp3N/0HLkr/hjr+hMD2PUREef3ABfg3zbj3SIv2+H0CAzfKfPvIcYC/PQcCf0xHeH28+Pp/hr5COYUFPIQ+AnxKfbiD+MD9CMT+xHL9SbzJuLuAOYdAhv2/v7pKSjp+gYw3PvrMOj8QNv85Rrr5zvn5QwD7Na7BO4BMQr7Cf4T5eca9QTnR/rkBOf6/NznC/nx/RDTzQQSBOzU/AkI2fLhBfYT+RLwHAwRJvotDCAV8xvnCDYN6/PgGe0N6sUL4vsqEbcCRBzf3dX6/OwFBeITFB/z7PUi2Noy4RoPIvL41uP8Dib9HPnK/SMUAv/8BRAw8/ME6A7r5AoH29gAEdkcL80d9hjW8fsDI+clCrLdKfLr8ED5zyf78/Ly4QbYEgX77OgZ+AVAycn6+Rb67PLuDOAJ4+r38Ojl/zgv+/fT1yk3OvP89wz96gL5AQT4FOgd9gAS8A==",
+   "languages": {
+    "ar": 13
+   },
+   "categories": {
+    "sports": 13
+   },
+   "first": "2026-12-05T12:35:00.711Z",
+   "last": "2026-12-05T22:37:22.464Z",
+   "countries": [
+    "GB",
+    "EG"
+   ],
+   "countryCounts": {
+    "GB": 10,
+    "EG": 1
+   },
+   "points": [
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     30.044,
+     31.236
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ]
+   ]
+  },
+  {
+   "story": "46bc7091",
+   "event": "Brentford v Man City",
+   "headline": "Premier League: Brentford rescató un empate agónico frente a Manchester City",
+   "n": 5,
+   "meaning": "l09pOgnx5vHXtj3w/fjwNP3d0rztudne4M2m4cvdG+c2INMo3CbqBj/txsrw+Mwj8/bn5PA7GAijJLLs4/DW1uUG6de/vs3K2L30v8gSwuDM3+gbB7H39QXM6Dmz7c447cqcPtYFwf636BHCpdPlHMHw1A7lzcP9jwvUDuX98/Wy2d7u8uy+Gd/wMv8BFNkI3NPu9wIj3/K4rt2vMsoc1SkHBfUvLAXkAa8J9QUKAtY29MTy39cx1QPn1cTeKMO82dcBBuLz9dgeCQwd9gT6xe3KtdrPFN7g7fcbGIEY4yLJtSwkr+EMCB380fPQC9nZqcEC6zusHwSxAwDVz8cOAgm34M4F9fAmsinhJCCp5kPf1OMw28ndGBDP8AgX9PfcLqjmIAnOFBjQMhDo/wHO7MkHyJPz2v8oyeXI4NfXzS7FAin08iYR5tS71q/vFDYU9wna+Bnf+fL45/UiwOv05v8GoSEFGUiiFzX9rKgb7fzEwPr/CQXr5O/f2+bYNN0n5OsFUiHUJPj5vuTtPMnPzMAhL9X+O67hwrTp/dgV+gjgFeDL7M8mr8wYrevB/eFMyMXyHbIZ+DK29gb1zdwBM8u+DBnn2zHw9Ngrs9rj9AC/8eHSJ8v01BzME+IJFskU2KjECg7k9+v4DPIg6f/HJ9nU8MHYx0QfB+28CB7gD+EBK+E3/AsL/83IFjHox9wC2NThHuoiPRQEDjfGBRr5vtn52N7QKukBHQIZ6/NF8Mcz5i7bHP7/AsnvEAMS7fbg8vXJq+H/H+nUGBbW8sIVCRkKQBnXLRfW/RUhKBQP30Ljyz8nzd7u/eD23NIM1Q8dJMcaE/O6udbc2AgGNcHu9d/1ofIN+fIl/y0e7Pk3n/PsAzYb5fbC4BTr3/Ye/Ck+8L7c1A7Q3/se+soZ7crm8q/++ey+1x3/Mwj5T6nqG9bzyhQItSvV7c4TnfPbDdIn/sUkzvzlyq4R8AwyCCn9BPry1wDYAM7MCTEF7PHMzionItoI/Puv+j3s5RTI29TZ6tMDzg==",
+   "languages": {
+    "es": 4,
+    "pt": 1
+   },
+   "categories": {
+    "sports": 5
+   },
+   "first": "2026-12-05T15:07:29.764Z",
+   "last": "2026-12-06T00:35:49.702Z",
+   "countries": [
+    "GB"
+   ],
+   "countryCounts": {
+    "GB": 5
+   },
+   "points": [
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ],
+    [
+     53.481,
+     -2.243
+    ]
+   ]
+  }
+ ]
+}
