@@ -24,10 +24,11 @@ import { extractGeo, geocodePlace, placeFromText } from './pipeline/geo'
 import { isStaleItem } from './pipeline/freshness'
 import { decodeEntities, cleanUrl, withoutOutletName, articleSummary, storyPostText } from './pipeline/text'
 import { dedup } from './pipeline/dedup'
-import { runJoinShadow, shadowDue, recordRealJoins, JOIN_SHADOW_UNTIL } from './pipeline/join-shadow'
+import { recordRealJoins, JOIN_SHADOW_UNTIL } from './pipeline/join-shadow'
+import { runLightJoin, lightDue } from './pipeline/join-light'
 import { correlateSignal, confirmMergedArticle, RELIABILITY_CEILING, ensureTitleSearchIndex, warmRecentWords, warmRecentTitles, joinStoriesAcrossLanguages, JOIN_RECORD_KEY } from './pipeline/correlate'
 import { joinStoriesByMeaning, undoMeaningJoins, MEANING_RECORD_KEY } from './pipeline/join-meaning'
-import { splitDriftedStories } from './pipeline/story-split'
+import { splitDriftedStories, splitPriceStories, cleanSplitLinks } from './pipeline/story-split'
 import type { CorrelationCandidate } from './pipeline/correlate'
 import { computeTrending } from './pipeline/trending'
 import { backfillUnprocessed } from './backfill'
@@ -48,22 +49,25 @@ import { signalsHavePublishedAt, publishedAtFor, backfillRecentPublishedAt, sour
 import { independentReports, isCopyOf } from './pipeline/independence'
 import { ensureStoryIdColumn } from './pipeline/stories'
 import { startEditor, catchUpEditor } from './pipeline/editor'
-import { startOutletsCountry } from './pipeline/outlets-country'
+import { startOutletsCountry, siteCountry } from './pipeline/outlets-country'
+import { startHomeOutletPins } from './pipeline/home-outlet-pins'
 import { startMapCatchUp } from './pipeline/map-catchup'
 import { checkCountryPin, startTownLists } from './pipeline/wikidata-towns'
 import { startSecondReads } from './pipeline/second-read'
-import { startSecondOutlets } from './pipeline/second-outlet'
+import { startSecondOutlets, setSiteCountry } from './pipeline/second-outlet'
 import { verifyArchive } from './pipeline/archive-outlets'
 import { relinkNames } from './pipeline/names-relink'
 import { relinkEntities } from './pipeline/entities-relink'
 import { backfillPulse } from './pipeline/gkg-pulse'
-import { fixLocalhostUploadUrls, undoTemplateCorroboration, undoCopyVerifications, retractStaleFeedItems, recheckGeocodedPlaces, decodeStoredEntities, liftCappedSeverities, stripFeedFooters, tidyGdeltPlaceNames, fixGdeltFipsCountries, stripOutletNotes, stripOutletNames, repairHeadlineSummaries, recategorizeRecentArticles, retractShoppingItems, recalibrateFlatReliability, switchOffRetiredSources, splitDniproFromSpainTrainStory, splitHelicopterCrashStories, refileAccidents, moveChinakuriReports, CHINAKURI_REPORTS_DEC17 } from './pipeline/repairs'
+import { fixLocalhostUploadUrls, undoTemplateCorroboration, undoCopyVerifications, retractStaleFeedItems, recheckGeocodedPlaces, decodeStoredEntities, liftCappedSeverities, stripFeedFooters, tidyGdeltPlaceNames, fixGdeltFipsCountries, stripOutletNotes, stripOutletNames, repairHeadlineSummaries, recategorizeRecentArticles, retractShoppingItems, recalibrateFlatReliability, switchOffRetiredSources, splitDniproFromSpainTrainStory, splitHelicopterCrashStories, refileAccidents, moveChinakuriReports, CHINAKURI_REPORTS_DEC17, repinBlueNileNames, repinSudanGurung, repinCommonWordPins, splitSudanPolioFromSyria, repinLookalikeCountryWords, repinLookalikeCountryWordsDec27, repinNationalTeamCricketDec28, POLIO_STORIES, dropOtherMarketPriceLinks } from './pipeline/repairs'
 import { batchValidateGeo } from './pipeline/geo-validator'
 import { recomputeSourceReputation } from './pipeline/source-reputation'
 import { startKafkaLagMonitor } from './lib/kafka-lag-monitor'
 import { checkGlobalCircuitHealth } from './lib/global-circuit-guard'
 import { backfillFingerprints, ensureFingerprintTable } from './pipeline/fingerprints'
 import { loadEngine } from './engine-loader'
+import { startKeptCounts } from './lib/kept-counts'
+import { keepReaderCounts } from './sources/fast-lane'
 import { buildCoOccurrenceEdges, coOccurrenceRanWithin, CO_OCCURRENCE_EVERY_MS } from './pipeline/entity-graph'
 import { COLLECTOR_SLOTS, everyAtClock, nextSlotTime } from './lib/clock-slots'
 import { runDaily, codeVersion } from './lib/daily-repairs'
@@ -249,6 +253,15 @@ async function bootstrap() {
       .then(() => splitDriftedStories())
       .then(r => { if (r.moved > 0) logger.info({ split: r.split, moved: r.moved }, 'Reports of other events given their own story') })
       .catch(err => logger.warn({ err }, 'Splitting drifted stories failed (non-fatal)'))
+      // ...and once, the stories of routine price posts of the last 21 days, of any size (story-split.ts splitPriceStories,
+      // Dec 25, 2026: Dot's check found the split chains of Dec 24 still mixing goods and days); again while a run is capped
+      .then(() => runOnce('repair:price-stories:2026-12-25', async () => {
+        let r = await splitPriceStories(21)
+        for (let i = 0; r.capped && i < 2; i++) r = await splitPriceStories(21)
+        return r
+      }))
+      .then(r => { if (r && r.moved > 0) logger.info({ split: r.split, moved: r.moved, capped: r.capped }, 'Price stories given their own days, goods and markets') })
+      .catch(err => logger.warn({ err }, 'Splitting price stories failed (non-fatal)'))
       .finally(() => { joining = false })
   }
   setTimeout(joinAcrossLanguages, 10 * 60_000).unref?.()
@@ -256,18 +269,18 @@ async function bootstrap() {
   everyAtClock(COLLECTOR_SLOTS.joinAcrossLanguages, joinAcrossLanguages,
     { onError: err => logger.warn({ err }, 'Joining stories across languages failed (non-fatal)') })
 
-  // The join-frequency shadow test (Dec 23, 2026, 48 hours; pipeline/join-shadow.ts, project doc
-  // claude/join-frequency-test.md): every hour at :25 UTC between the real runs, both joining passes over the last 12
-  // hours, recorded only. Skipped while a real run is going and after the test's end (JOIN_SHADOW_UNTIL)
-  let shadowing = false
+  // The hourly light joining pass (Dec 25, 2026; pipeline/join-light.ts, option 1 of the join-frequency test that
+  // ran Dec 23-25): every hour at :25 UTC between the full runs, both joining passes over the last 12 hours, the
+  // meaning pass at a stricter bar. Skipped while a full run is going
+  let lightJoining = false
   everyAtClock({ everyHours: 1, atHourUtc: 0, atMinute: COLLECTOR_SLOTS.joinAcrossLanguages.atMinute }, () => {
     const slot = COLLECTOR_SLOTS.joinAcrossLanguages
-    if (joining || shadowing || !shadowDue(new Date(), slot.everyHours, slot.atHourUtc)) return
-    shadowing = true
-    runJoinShadow()
-      .catch(err => logger.warn({ err }, 'Join shadow test run failed (non-fatal)'))
-      .finally(() => { shadowing = false })
-  }, { onError: err => logger.warn({ err }, 'Join shadow test run failed (non-fatal)') })
+    if (joining || lightJoining || !lightDue(new Date(), slot.everyHours, slot.atHourUtc)) return
+    lightJoining = true
+    runLightJoin()
+      .catch(err => logger.warn({ err }, 'Light join failed (non-fatal)'))
+      .finally(() => { lightJoining = false })
+  }, { onError: err => logger.warn({ err }, 'Light join failed (non-fatal)') })
 
   // One-off data repairs (bounded and idempotent, see pipeline/repairs.ts). Each at most once a day (Dec 8, 2026,
   // lib/daily-repairs.ts runDaily: the scraper started 17 times on Dec 7 and each start ran them all): skipped at a
@@ -297,6 +310,44 @@ async function bootstrap() {
   runOnce('repair:chinakuri-asansol:2026-12-17', () => moveChinakuriReports(CHINAKURI_REPORTS_DEC17))
     .then(rows => { if (rows) logger.info({ rows }, 'Repair: two more Chinakuri mine blast reports moved from Beijing to Asansol') })
     .catch(err => logger.warn({ err }, 'Chinakuri report move (Dec 17) failed (non-fatal)'))
+  // Dec 24, 2026: the band The Blue Nile's and Maersk's Blue Nile service's reports read as Sudan's Blue Nile state, once
+  // (Dot's AI-answer checks; Devon, 10:11 AM ET: "Yes")
+  runOnce('repair:blue-nile-names:2026-12-24', () => repinBlueNileNames())
+    .then(t => { if (t && t.ids.length) logger.info(t, "Repair: reports on the band The Blue Nile and Maersk's Blue Nile service moved off Sudan") })
+    .catch(err => logger.warn({ err }, 'Blue Nile repin failed (non-fatal)'))
+  // ...again, now with the feed file's outlets (the run above, 12:43 PM ET, moved only Container News' report)
+  runOnce('repair:blue-nile-names:2026-12-24b', () => repinBlueNileNames())
+    .then(t => { if (t && t.ids.length) logger.info(t, "Repair: reports on the band The Blue Nile moved off Sudan (second run)") })
+    .catch(err => logger.warn({ err }, 'Blue Nile repin (second run) failed (non-fatal)'))
+  // Dec 24, 2026: Nepal's Home Minister Sudan Gurung read as the country, once (Dot's check of Sudan's page; Devon, 3:07 PM ET: "Yes")
+  runOnce('repair:sudan-gurung:2026-12-24', () => repinSudanGurung())
+    .then(t => { if (t && t.ids.length) logger.info(t, "Repair: reports naming Nepal's Home Minister Sudan Gurung moved off Sudan") })
+    .catch(err => logger.warn({ err }, 'Sudan Gurung repin failed (non-fatal)'))
+  // Dec 25, 2026: the map pins the old geocoder made from a word that only joins a sentence ("Under-fire Nepal minister
+  // quits..." of Apr 22 at "under", Norway; Dot's check; Devon, 12:06 PM ET: "Yes"), read again once, two weeks at a time
+  runOnce('repair:common-word-pins:2026-12-25', cutoff => repinCommonWordPins(placeFromText, cutoff))
+    .then(t => { if (t && t.ids.length) logger.info({ repinned: t.repinned, cleared: t.cleared, windows: t.windows }, 'Repair: map pins from words like "under" read again') })
+    .catch(err => logger.warn({ err }, 'Common-word pin repair failed (non-fatal)'))
+  // Dec 25, 2026: Syria's and Sudan's polio campaigns, one story by the counts read from "3.5" (Dot's check; Devon, 12:06 PM ET: "Yes")
+  runOnce('repair:polio-split:2026-12-25', () => splitSudanPolioFromSyria())
+    .then(n => { if (n) logger.info({ moved: n }, "Repair: Sudan's polio campaign reports given their own story, apart from Syria's") })
+    .catch(err => logger.warn({ err }, 'Polio story split failed (non-fatal)'))
+  // Dec 25, 2026 (Devon, 6:40 PM ET: "Yes"): words that look like a country's name ("cuba", try, in Malay; "mališani",
+  // little kids, in Croatian...) read again once; and the split stories' reports without the other parts' article links
+  runOnce('repair:lookalike-countries:2026-12-25', () => repinLookalikeCountryWords())
+    .then(t => { if (t && t.ids.length) logger.info({ moved: t.moved, cleared: t.cleared, byCountry: t.byCountry }, 'Repair: look-alike country words read again') })
+    .catch(err => logger.warn({ err }, 'Look-alike country words repair failed (non-fatal)'))
+  // Dec 27, 2026 (Devon, 12:14 AM ET, passing on the stats chat's mis-pin sweep): asmara, lima, George Town, Niger State,
+  // Brazil's Porto towns and Braga/Lisboa/Portugal surnames, Turkish and Slovak "mali", Guatemala's Antigua, Romania's Moldova
+  runOnce('repair:lookalike-countries:2026-12-27', () => repinLookalikeCountryWordsDec27())
+    .then(t => { if (t && t.ids.length) logger.info({ moved: t.moved, cleared: t.cleared, byCountry: t.byCountry }, 'Repair: Dec 27 look-alike place words read again') })
+    .catch(err => logger.warn({ err }, 'Dec 27 look-alike repair failed (non-fatal)'))
+  runOnce('repair:national-team-cricket:2026-12-28', () => repinNationalTeamCricketDec28())
+    .then(t => { if (t && t.ids.length) logger.info({ moved: t.moved, cleared: t.cleared, byCountry: t.byCountry }, "Repair: Dec 28 national teams' cricket read again") })
+    .catch(err => logger.warn({ err }, 'Dec 28 national-team repair failed (non-fatal)'))
+  runOnce('repair:split-links:2026-12-25', () => cleanSplitLinks([POLIO_STORIES]))
+    .then(t => { if (t && t.reports) logger.info(t, "Repair: split stories' reports without the other parts' links") })
+    .catch(err => logger.warn({ err }, 'Split links repair failed (non-fatal)'))
   // Dec 6, 2026: the first live run of the joining by meaning (7:17 AM ET) joined whole stories under their oldest
   // report, strays included (the Turkish story holding Russia's nuclear accident and three Turkish fires became the id
   // of China's tunnel fire story). Its joins are undone once; the pass joins again, report by report, 10 minutes on.
@@ -338,6 +389,11 @@ async function bootstrap() {
   runDaily('gdelt-fips', codeOf('./pipeline/repairs', './pipeline/fips-countries', './pipeline/world-countries'), fixGdeltFipsCountries)
     .then(rows => { if (rows && rows > 0) logger.info({ rows }, "Repair: GDELT stories' FIPS country codes made ISO (Nigeria NI → NG, Ireland EI → IE)") })
     .catch(err => logger.warn({ err }, 'GDELT country code repair failed (non-fatal)'))
+  // Price posts' links from another market's websites (Dec 26, 2026: Nepal's gold of Dec 20 counted two Pakistani sites)
+  runDaily('price-market-links', codeOf('./pipeline/repairs', './pipeline/correlate', './pipeline/outlets-country'),
+    () => dropOtherMarketPriceLinks(), t => t.reports)
+    .then(t => { if (t && t.reports > 0) logger.info({ read: t.read, reports: t.reports, links: t.links }, "Repair: price posts without other markets' links") })
+    .catch(err => logger.warn({ err }, 'Price post link repair failed (non-fatal)'))
   // After the decoding, which rewrites the same summaries
   const footers = decoding
     .then(() => runDaily('feed-footers', TEXT_RULES, stripFeedFooters))
@@ -398,6 +454,9 @@ async function bootstrap() {
   // A verified story with no pin whose outlets are all one country's own: that country (pipeline/outlets-country.ts,
   // Dec 16, 2026)
   startOutletsCountry()
+  // A pending story with no pin that one country's own outlets told, each writing mostly about home: that country
+  // (pipeline/home-outlet-pins.ts, Dec 24, 2026; Devon, 2:29 PM ET: "Yes take 3 here and fix #3 here")
+  startHomeOutletPins()
   // The map catch-up: the outlets' country back to Oct 12 and the Russian and Bengali reports the reader places now, a
   // UTC day every 10 minutes while the feeds gate isn't closed (pipeline/map-catchup.ts; Devon, Dec 16, 11:33 PM ET:
   // "Yes and yes"). It stops by itself when done
@@ -406,6 +465,8 @@ async function bootstrap() {
   startSecondReads()
   // Other outlets' reports of medium-and-above stories only one outlet carries,
   // found in GDELT's news index (plan 0s3)
+  // a price post's other outlets post the same market's price: the websites' countries from the feed list (Dec 26, 2026)
+  setSiteCountry(siteCountry)
   startSecondOutlets()
   // The bigger town list (pipeline/wikidata-towns.ts, Dec 7, 2026): the towns of each country Wikidata knows, asked for
   // two countries every 10 minutes from 20 minutes after the start, and the stories pinned at their country checked
@@ -551,6 +612,12 @@ async function bootstrap() {
       .catch(err => logger.warn({ err }, 'Entity links copy failed (non-fatal; carries on at the next start)'))
   }, 15 * 60_000)
   void loadEngine().then(engine => engine?.startJobs())
+
+  // Counts kept for good (Dec 24, 2026; Devon: "record everything you need to in the background ... server work"):
+  // the reader's counts per hour, copied from Redis into Postgres every 10 minutes (lib/kept-counts.ts; other jobs
+  // can register sets of their own)
+  keepReaderCounts()
+  startKeptCounts(db, redis)
 
   // In-house fingerprints: the table at start, then every 10 min the reports
   // that missed theirs and 2,000 older ones (pipeline/fingerprints.ts; it logs

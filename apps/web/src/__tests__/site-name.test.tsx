@@ -19,11 +19,15 @@ function jsonLdOf(html: string): Record<string, any> {
 }
 
 describe('the name line', () => {
-  it('names the one address and the two others with a near name', () => {
+  it('names the one address and the others with a near name', () => {
     expect(NAME_LINE).toContain('WorldPulse is one word')
     expect(NAME_LINE).toContain('world-pulse.io')
     expect(NAME_LINE).toContain('World Pulse (worldpulse.org)')
     expect(NAME_LINE).toContain('WorldPulseWire')
+    // Dec 28, 2026: the two AI answers cited for WorldPulse (Gemini: tryworldpulse.com; Duck.ai: worldpulse.ai)
+    expect(NAME_LINE).toContain('worldpulse.ai')
+    expect(NAME_LINE).toContain('tryworldpulse.com')
+    expect(NAME_LINE).toMatch(/is not affiliated with any of them\.$/)
   })
 
   it('tells the organization apart in its structured data', () => {

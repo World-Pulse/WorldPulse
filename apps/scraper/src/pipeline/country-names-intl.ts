@@ -40,7 +40,8 @@ export const INTL_COUNTRY_NAMES: Array<[RegExp, string]> = [
   n('GM', 'gambie|g[aâ]mbia'),
   n('GW', 'guin[ée]e[-\\s]bissau|guin[ée][-\\s]bissau|guinea[-\\s]bis[aá]u|bissau[-\\s]guin[ée]en(?:ne)?s?'),
   n('GQ', 'guin[ée]e\\s+[ée]quatoriale|guin[ée]\\s+equatorial|guinea\\s+ecuatorial|[ée]quato[-\\s]guin[ée]en(?:ne)?s?'),
-  n('GN', "(?<!nouvelle[-\\s])guin[ée]e(?![-\\s](?:bissau|[ée]quatoriale))|(?<!nova[-\\s])guin[ée](?![-\\s](?:bissau|equatorial))|(?<!quato[-\\s]|bissau[-\\s])guin[ée]en(?:ne)?s?"),
+  // (not Romanian "Papua Noua Guinee", Dec 25, 2026)
+  n('GN', "(?<!(?:nouvelle|noua)[-\\s])guin[ée]e(?![-\\s](?:bissau|[ée]quatoriale))|(?<!nova[-\\s])guin[ée](?![-\\s](?:bissau|equatorial))|(?<!quato[-\\s]|bissau[-\\s])guin[ée]en(?:ne)?s?"),
   n('SL', 'sierra\\s+leona'),
   n('LR', 'libéria'),
   n('CI', 'costa\\s+de\\s+marfil|costa\\s+do\\s+marfim|ivoirien(?:ne)?s?'),

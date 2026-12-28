@@ -20,7 +20,7 @@ vi.mock('@/lib/server-fetch', () => ({
 }))
 
 const { CoverageGapView } = await import('@/components/under-reported/CoverageGapView')
-const { fetchCoverageGap, gapCardText, gapDescription, gapJsonLd, gapSpan, gapTitle, people } = await import('@/lib/coverage-gap')
+const { fetchCoverageGap, gapCardText, gapCoverage, gapDescription, gapJsonLd, gapSpan, gapTitle, people } = await import('@/lib/coverage-gap')
 type CoverageGapData = import('@/lib/coverage-gap').CoverageGapData
 
 const week: CoverageGapData = {
@@ -89,10 +89,40 @@ describe('the words', () => {
     expect(j).toMatchObject({
       '@type': 'Dataset',
       url: 'https://world-pulse.io/under-reported/2026-W40',
-      temporalCoverage: '2026-09-28/2026-10-05',
+      // the week's days, both included (Dec 28, 2026: it read 2026-09-28/2026-10-05, the Monday after)
+      temporalCoverage: '2026-09-28/2026-10-04',
+      '@id': 'https://world-pulse.io/under-reported/2026-W40#dataset',
+      dateModified: '2026-10-05T00:05:00.000Z',
       isBasedOn: { url: 'https://www.unhcr.org/refugee-statistics/', license: 'https://creativecommons.org/licenses/by/4.0/' },
       distribution: { contentUrl: 'https://api.world-pulse.io/api/v1/coverage-gap?week=2026-W40' },
     })
+  })
+})
+
+describe('a finished week against the last 7 days (Dec 28, 2026)', () => {
+  it('gives each its own dataset id, name and dates, so they never read alike', () => {
+    const w = gapJsonLd(week), l = gapJsonLd(last7)
+    expect(w.name).toBe(gapTitle(week))
+    expect(l).toMatchObject({
+      '@id': 'https://world-pulse.io/under-reported#dataset',
+      name: 'Under-reported crises: the last 7 days',
+      temporalCoverage: '2026-10-14T22:00:00Z/2026-10-21T22:00:00Z',
+    })
+    expect(w['@id']).not.toBe(l['@id'])
+    // Week 52 and that evening's last 7 days both read 2026-12-21/2026-12-28 before
+    expect(gapCoverage({ window: 'week', start: '2026-12-21T00:00:00.000Z', end: '2026-12-28T00:00:00.000Z' })).toBe('2026-12-21/2026-12-27')
+    expect(gapCoverage({ window: 'last7days', start: '2026-12-21T02:29:41.120Z', end: '2026-12-28T02:29:41.120Z' })).toBe('2026-12-21T02:29:41Z/2026-12-28T02:29:41Z')
+  })
+
+  it('a finished week says when it was counted and why it can change; the last 7 days do not', () => {
+    const html = renderToStaticMarkup(<CoverageGapView data={week} />)
+    const note = html.slice(html.indexOf('data-recounted'))
+    expect(note).toContain('Counted Oct 5, 2026, 00:05 UTC, from the reports as WorldPulse holds them then.')
+    expect(note).toContain('so its figures can change: quote them with this time.')
+    // right under the line to cite it by
+    expect(html.indexOf('data-cite')).toBeLessThan(html.indexOf('data-recounted'))
+    expect(renderToStaticMarkup(<CoverageGapView data={last7} />)).not.toContain('data-recounted')
+    expect(renderToStaticMarkup(<CoverageGapView data={{ ...week, generatedAt: 'not a time' }} />)).not.toContain('data-recounted')
   })
 })
 
@@ -104,9 +134,11 @@ describe('CoverageGapView', () => {
     expect(html).toContain('No outlet WorldPulse reads reported on it that week.')
     expect(html).toContain('3.8 million displaced')
     expect(html).toContain('541,144 people per outlet')
-    // where its outlets are based, for those WorldPulse's outlet list knows (Oct 22, 2026)
-    expect(html).toContain('(3 based abroad)')
-    expect(html.match(/based abroad\)/g)).toHaveLength(1)
+    // where its outlets are based (Oct 22, 2026), the ones WorldPulse can't place said too (Dec 28, 2026): 7 outlets less
+    // 3 abroad aren't 4 based there
+    expect(html).toContain('(2 based there, 3 abroad, 2 of unknown base)')
+    expect(html.match(/of unknown base\)/g)).toHaveLength(1)
+    expect(html).toContain('count as outlets of unknown base')
     expect(html).toContain('href="/signals/sig-1"')
     expect(html).toContain('Verified · 3 outlets')
     expect(html).toContain('Reported by radiotamazuj.org, eyeradio.org, sudanspost.net, aljazeera.com, bbc.com and 2 more')
@@ -220,5 +252,18 @@ describe('how readers find it', () => {
     expect(read('app/sitemap.ts')).toContain("{ path: '/under-reported'")
     expect(read('app/sitemap.ts')).toContain('`${SITE_URL}/under-reported/${w.name}`')
     expect(read('lib/llms-text.ts')).toContain('(${SITE_URL}/under-reported)')   // llms.txt's text (Dec 7, 2026)
+  })
+})
+
+describe('outletBases', () => {
+  it('says where a crisis\'s outlets are based, the unknown too, and never a sum to read into (Dec 28, 2026)', async () => {
+    const { outletBases } = await import('@/lib/coverage-gap')
+    expect(outletBases({ outlets: 101, outletsHome: 9, outletsAbroad: 80 })).toBe('9 based there, 80 abroad, 12 of unknown base')
+    expect(outletBases({ outlets: 4, outletsHome: 1, outletsAbroad: 3 })).toBe('1 based there, 3 abroad')
+    expect(outletBases({ outlets: 2, outletsHome: 0, outletsAbroad: 0 })).toBe('0 based there, 0 abroad, 2 of unknown base')
+    // a week before Oct 22, 2026: those abroad only
+    expect(outletBases({ outlets: 34, outletsAbroad: 28 })).toBe('28 based abroad')
+    expect(outletBases({ outlets: 3 })).toBeNull()
+    expect(outletBases({ outlets: 0, outletsHome: 0, outletsAbroad: 0 })).toBeNull()
   })
 })

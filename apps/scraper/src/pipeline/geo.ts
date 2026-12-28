@@ -1758,6 +1758,25 @@ const GAZETTEER: Record<string, { lat: number; lng: number; country: string; reg
   'suzhou': { lat: 31.2989, lng: 120.5853, country: 'CN', name: 'Suzhou' },
   'wuxi': { lat: 31.4912, lng: 120.3119, country: 'CN', name: 'Wuxi' },
   'wenzhou': { lat: 27.9938, lng: 120.6994, country: 'CN', name: 'Wenzhou' },
+  // Dec 27, 2026: prefecture-level cities cjk-places.ts reads that the generated gazetteer lacks (贺州 Hezhou)
+  'hezhou': { lat: 24.4036, lng: 111.5667, country: 'CN', name: 'Hezhou' },
+  'chongzuo': { lat: 22.3769, lng: 107.3649, country: 'CN', name: 'Chongzuo' },
+  'guigang': { lat: 23.1115, lng: 109.599, country: 'CN', name: 'Guigang' },
+  'jieyang': { lat: 23.5497, lng: 116.3729, country: 'CN', name: 'Jieyang' },
+  'yunfu': { lat: 22.9151, lng: 112.0445, country: 'CN', name: 'Yunfu' },
+  'shaoyang': { lat: 27.2389, lng: 111.4678, country: 'CN', name: 'Shaoyang' },
+  'huaihua': { lat: 27.5501, lng: 109.9983, country: 'CN', name: 'Huaihua' },
+  'loudi': { lat: 27.7344, lng: 112.0016, country: 'CN', name: 'Loudi' },
+  'zhangjiajie': { lat: 29.1171, lng: 110.4792, country: 'CN', name: 'Zhangjiajie' },
+  'huanggang': { lat: 30.4477, lng: 114.8724, country: 'CN', name: 'Huanggang' },
+  'xianning': { lat: 29.8412, lng: 114.3225, country: 'CN', name: 'Xianning' },
+  'suizhou': { lat: 31.6902, lng: 113.3824, country: 'CN', name: 'Suizhou' },
+  'ningde': { lat: 26.6657, lng: 119.5482, country: 'CN', name: 'Ningde' },
+  'zhoushan': { lat: 29.9853, lng: 122.2072, country: 'CN', name: 'Zhoushan' },
+  'fuyang': { lat: 32.89, lng: 115.8142, country: 'CN', name: 'Fuyang' },
+  'bozhou': { lat: 33.8444, lng: 115.7787, country: 'CN', name: 'Bozhou' },
+  'chuzhou': { lat: 32.3017, lng: 118.3163, country: 'CN', name: 'Chuzhou' },
+  'suqian': { lat: 33.963, lng: 118.2753, country: 'CN', name: 'Suqian' },
   'taiyuan': { lat: 37.8706, lng: 112.5489, country: 'CN', name: 'Taiyuan' },
   'shijiazhuang': { lat: 38.0428, lng: 114.5149, country: 'CN', name: 'Shijiazhuang' },
   'yinchuan': { lat: 38.4872, lng: 106.2309, country: 'CN', name: 'Yinchuan' },
@@ -2811,6 +2830,7 @@ const GAZETTEER: Record<string, { lat: number; lng: number; country: string; reg
   'perm krai': { lat: 58.0139, lng: 56.2489, country: 'RU', name: 'Perm', asWritten: 'Perm Krai' },   // not "Perm": "Perm Sec" is a permanent secretary
   'tula': { lat: 54.2, lng: 37.6167, country: 'RU', name: 'Tula', asWritten: 'Tula' },
   'balashikha': { lat: 55.8, lng: 37.95, country: 'RU', name: 'Balashikha', region: 'Moscow Oblast' },
+  'noginsk': { lat: 55.8553, lng: 38.4411, country: 'RU', name: 'Noginsk', region: 'Moscow Oblast' },
   'khimki': { lat: 55.8892, lng: 37.445, country: 'RU', name: 'Khimki', region: 'Moscow Oblast' },
   'mytishchi': { lat: 55.9167, lng: 37.7333, country: 'RU', name: 'Mytishchi', region: 'Moscow Oblast' },
   'lyubertsy': { lat: 55.6783, lng: 37.8944, country: 'RU', name: 'Lyubertsy', region: 'Moscow Oblast' },
@@ -3006,6 +3026,7 @@ const GAZETTEER: Record<string, { lat: number; lng: number; country: string; reg
   'kalaiya': { lat: 27.0333, lng: 85, country: 'NP', name: 'Kalaiya' },
   'siraha': { lat: 26.6528, lng: 86.2069, country: 'NP', name: 'Siraha' },
   'malangawa': { lat: 26.8667, lng: 85.5667, country: 'NP', name: 'Malangawa' },
+  'pyuthan': { lat: 28.1, lng: 82.85, country: 'NP', name: 'Pyuthan' },
   'rudny': { lat: 52.9667, lng: 63.1167, country: 'KZ', name: 'Rudny' },
   'satpayev': { lat: 47.9, lng: 67.5333, country: 'KZ', name: 'Satpayev' },
   'stepnogorsk': { lat: 52.3469, lng: 71.8817, country: 'KZ', name: 'Stepnogorsk' },
@@ -3342,7 +3363,23 @@ export function countryPin(code: string | null | undefined): { lat: number; lng:
 }
 
 // ─── COUNTRY CODE PATTERNS ───────────────────────────────────────────────────
-const COUNTRY_PATTERNS: [RegExp, string][] = [
+/**
+ * A word's edges in any letters. JavaScript's \b knows only a-z, so a country's name followed by a letter outside them was a
+ * whole word: Croatian, Serbian and Bosnian "Mališani" (little kids) held "Mali", and 44 such reports were pinned in Mali from
+ * Nov 16 to Dec 20, 2026 (a check of the map's pins, Dec 25; Devon, 6:40 PM ET: "Yes"). Every country pattern written with
+ * \b reads its edges so (country-names-intl.ts already did). (Their "mali", small, was already no place in those languages:
+ * local-names.ts)
+ */
+const WORD_START = '(?<![\\p{L}\\p{N}_])'
+const WORD_END = '(?![\\p{L}\\p{N}_])'
+const WORD_EDGE = `(?:(?<=[\\p{L}\\p{N}_])${WORD_END}|${WORD_START}(?=[\\p{L}\\p{N}_]))`
+export function anyLetterWords(pattern: RegExp): RegExp {
+  if (pattern.flags.includes('u')) return pattern
+  const source = pattern.source.replace(/^\\b/, WORD_START).replace(/\\b$/, WORD_END).replace(/\\b/g, WORD_EDGE)
+  return new RegExp(source, `${pattern.flags}u`)
+}
+
+const COUNTRY_PATTERNS: [RegExp, string][] = ([
   // Each alternation is grouped and bounded: /\bindia|indian\b/ used to match
   // "Indiana", and "usa" matched inside "accusation" and "causal" (pinning
   // stories to Washington DC). "Colombia" was misspelled "columbia", so
@@ -3387,7 +3424,7 @@ const COUNTRY_PATTERNS: [RegExp, string][] = [
   ...ABBREVIATED_COUNTRIES,
   // …and their French, Spanish and Portuguese names ("Sénégal", "États-Unis", "Moçambique": country-names-intl.ts, Oct 21, 2026)
   ...INTL_COUNTRY_NAMES,
-]
+] as Array<[RegExp, string]>).map(([pattern, code]): [RegExp, string] => [anyLetterWords(pattern), code])
 
 /**
  * The patterns with plural people-words too ("Afghans", "Israelis",
@@ -3397,10 +3434,12 @@ const COUNTRY_PATTERNS: [RegExp, string][] = [
 const NO_PLURAL = new Set(['TR', 'CL', 'GN'])
 /** A country's name with an s that is no people-word: "Payo Cubas", a Paraguayan senator (Nov 7, 2026) */
 const NOT_PEOPLE: Record<string, string> = { CU: 'cubas' }
-const COUNTRY_MATCHERS: [RegExp, string][] = COUNTRY_PATTERNS.map(([pattern, code]) =>
-  NO_PLURAL.has(code) || !pattern.source.endsWith(')\\b')
-    ? [pattern, code]
-    : [new RegExp(`${NOT_PEOPLE[code] ? `(?!(?:${NOT_PEOPLE[code]})\\b)` : ''}${pattern.source.slice(0, -2)}s?\\b`, pattern.flags), code])
+const COUNTRY_MATCHERS: [RegExp, string][] = COUNTRY_PATTERNS.map(([pattern, code]) => {
+  // a pattern ending in its word's edge: \b, or the edge in any letters (anyLetterWords)
+  const end = pattern.source.endsWith(`)${WORD_END}`) ? WORD_END : pattern.source.endsWith(')\\b') ? '\\b' : null
+  if (NO_PLURAL.has(code) || !end) return [pattern, code]
+  return [new RegExp(`${NOT_PEOPLE[code] ? `(?!(?:${NOT_PEOPLE[code]})${end})` : ''}${pattern.source.slice(0, -end.length)}s?${end}`, pattern.flags), code]
+})
 
 /**
  * Names an outlet's own country goes by at home (round 5, Oct 21, 2026). A
@@ -3413,7 +3452,24 @@ const COUNTRY_MATCHERS: [RegExp, string][] = COUNTRY_PATTERNS.map(([pattern, cod
  */
 const SURAT_LETTER = /(?<![\p{L}\p{N}])surat(?![\p{L}\p{N}])(?!\s+thani)/giu
 const SURAT_CITY_HINT = /\b(?:india|indian|india's|gujarat|gujarati|modi|diamond|thani|mumbai|delhi|ahmedabad)\b/i
-type HomeRule = { name: RegExp; as: string; unless?: RegExp }
+/**
+ * Malay and Indonesian "cuba" is "try" (the country is "Kuba" in Indonesian): 37 reports of Malaysian outlets were pinned in
+ * Cuba from Nov 16 to Dec 20, 2026, 20 in the last week, as Utusan's and Harian Metro's "Pemuda 'gila seks' cuba culik remaja
+ * perempuan di hospital" (tries to abduct a girl). Not when the text names Havana, the Castros, Díaz-Canel, the Caribbean or
+ * the country itself ("negara Cuba", "rakyat Cuba")
+ */
+const CUBA_TRY = /(?<![\p{L}\p{N}])cuba(?![\p{L}\p{N}])/giu
+const CUBA_COUNTRY_HINT = /(?<![\p{L}\p{N}])(?:havana|habana|havanna|castro|d[ií]az[-\s]canel|guant[aá]namo|karibia|caribbean|(?:negara|presiden|kerajaan|pemerintah|rakyat|warga|republik|kedutaan|duta)\s+(?:besar\s+)?cuba)(?![\p{L}\p{N}])/iu
+/**
+ * Indonesian and Malay "asmara" is romance (horoscope pages "Ramalan Asmara Zodiak ...": 457 of Eritrea's 531 stories in December
+ * 2026) and "lima" is five ("Lima awak pesawat ... positif narkoba": 77 a week in Peru); not when the text names Eritrea or Peru
+ * (Dec 27, 2026, the stats chat's mis-pin sweep, claude/mispin-sweep-dec27.md)
+ */
+const ASMARA_ROMANCE = /(?<![\p{L}\p{N}])asmara(?![\p{L}\p{N}])/giu
+const ASMARA_CITY_HINT = /(?<![\p{L}\p{N}])(?:eritrea|eritrean|eritria)(?![\p{L}\p{N}])/iu
+const LIMA_FIVE = /(?<![\p{L}\p{N}])lima(?![\p{L}\p{N}])/giu
+const LIMA_CITY_HINT = /(?<![\p{L}\p{N}])(?:peru|peruvian|lima,\s+peru|callao)(?![\p{L}\p{N}])/iu
+type HomeRule = { name: RegExp; as: string; unless?: RegExp; when?: RegExp }
 const HOME_NAMES: Record<string, HomeRule | HomeRule[]> = {
   CG: { name: /\bcongo\b(?![-\s]brazzaville)/gi, as: 'Congo-Brazzaville', unless: /\b(?:rdc|rd[-\s]?congo|drc|dr congo|d[ée]mocratique|democratic|kinshasa)\b/i },
   MU: { name: /(?<![\p{L}\p{N}])maurice(?![\p{L}\p{N}])/giu, as: 'Mauritius' },
@@ -3425,6 +3481,11 @@ const HOME_NAMES: Record<string, HomeRule | HomeRule[]> = {
   MY: [
     { name: /\bBursa\b/g, as: 'the bourse', unless: /\bt(?:urkey|ürkiye|urkiye)\b/i },
     { name: SURAT_LETTER, as: 'the letter', unless: SURAT_CITY_HINT },
+    { name: CUBA_TRY, as: 'try', unless: CUBA_COUNTRY_HINT },
+    { name: ASMARA_ROMANCE, as: 'romance', unless: ASMARA_CITY_HINT },
+    { name: LIMA_FIVE, as: 'five', unless: LIMA_CITY_HINT },
+    // Dec 27, 2026: Penang's George Town, not the Cayman Islands' capital (88 of their 355 December stories)
+    { name: /(?<![\p{L}\p{N}])George\s*Town(?![\p{L}\p{N}])/gu, as: 'Penang', unless: /\bcayman\b/i },
   ],
   // An Indonesian outlet's "Bursa" is the stock exchange too (Nov 25, 2026: okezone's "Industri Kripto Masuk Bursa ICEx"
   // was pinned in Bursa, Türkiye), unless the text says Turki
@@ -3433,19 +3494,66 @@ const HOME_NAMES: Record<string, HomeRule | HomeRule[]> = {
     // and "Surat" is a letter or document, not the Indian city (Dec 17, 2026: Medcom's "Putri Giorgia Meloni Kirim Surat
     // ke Presiden Korsel" was pinned at Surat, Gujarat), unless the text names India, Gujarat or Thailand's Surat Thani
     { name: SURAT_LETTER, as: 'the letter', unless: SURAT_CITY_HINT },
+    { name: CUBA_TRY, as: 'try', unless: CUBA_COUNTRY_HINT },
+    { name: ASMARA_ROMANCE, as: 'romance', unless: ASMARA_CITY_HINT },
+    { name: LIMA_FIVE, as: 'five', unless: LIMA_CITY_HINT },
   ],
   // A Mexican outlet's "la Roma" is Mexico City's Colonia Roma (Nov 6, 2026: "5 actividades para este fin de semana en
   // CDMX" was pinned in Rome), as are "Roma Norte" and "Roma-Condesa"
-  MX: { name: /\b[Ll]a\s+Roma\b(?![\s-]+(?:Italia|italiana))|\bRoma(?=[\s-]+(?:Norte|Sur|Condesa)\b)/g, as: 'Colonia Roma' },
+  MX: [
+    { name: /\b[Ll]a\s+Roma\b(?![\s-]+(?:Italia|italiana))|\bRoma(?=[\s-]+(?:Norte|Sur|Condesa)\b)/g, as: 'Colonia Roma' },
+    // Dec 24, 2026 (claude/no-country-dec24.md): "CDMX" is Mexico City
+    { name: /(?<![\p{L}\p{N}])CDMX(?![\p{L}\p{N}])/gu, as: 'Mexico City' },
+  ],
+  // Dec 24, 2026 (claude/no-country-dec24.md): a Brazilian outlet's "(SP)", "(RJ)", "(MG)" after a town is its state
+  // ("Turista morre ... na orla de Guarujá (SP)"); an Argentine outlet's "CABA" is Buenos Aires; a German outlet's "NRW"
+  // is North Rhine-Westphalia ("NRW-Wetter an Weihnachten"), and its "Göppingen" (and "Göppinger") a town the gazetteer lacks
+  BR: [
+    { name: /\((?:SP|São\s+Paulo)\)|(?<=\s|^)-SP(?![\p{L}\p{N}])/gu, as: ' (São Paulo)' },
+    { name: /\(RJ\)/g, as: ' (Rio de Janeiro)' },
+    { name: /\(MG\)/g, as: ' (Belo Horizonte)' },
+    // Dec 27, 2026 (claude/mispin-sweep-dec27.md): Brazil's own "Porto ..." towns (Porto Belo, the Dec 24 retirement-home fire
+    // in Santa Catarina; Porto Maravalley in Rio) and people named Braga, Lisboa or Portugal (Sônia Braga, Mel Lisboa, Rafael
+    // Portugal) were read as Portugal: 130 of its last 1,600 stories came only from Brazilian outlets
+    { name: /(?<![\p{L}\p{N}])Porto\s+(?!Alegre|Seguro|Velho|Nacional)(?:Belo|Maravalley|Real|Feliz|Ferreira|Murtinho|Franco|Rico|Calvo|Grande|União|Uniao|Esperidião|Walter|Xavier|Amazonas|Acre)(?![\p{L}\p{N}])/gu, as: ' Brasil ' },
+    { name: /(?<![\p{L}\p{N}])(?!(?:Em|No|Na|De|Do|Da|Dos|Das|Para|Pela|Pelo|Por|Com|Sem|Entre|Contra|Sobre|E|O|A|Os|As|Ao|Até|Rumo|Visita|Seleção|Selecao)\s)(\p{Lu}\p{Ll}+)\s+(?:Braga|Lisboa|Portugal)(?![\p{L}\p{N}])/gu, as: '$1', unless: /\b(?:Banco\s+de\s+Portugal|portugu[eê]s|portuguesa|lusitan|Lisboa,\s+Portugal)/i },
+  ],
+  AR: { name: /(?<![\p{L}\p{N}])CABA(?![\p{L}\p{N}])/gu, as: 'Buenos Aires' },
+  DE: [
+    { name: /(?<![\p{L}\p{N}])NRW(?![\p{L}\p{N}])/gu, as: 'Düsseldorf' },
+    { name: /(?<![\p{L}\p{N}])Göpping(?:en|er\p{L}*)(?![\p{L}\p{N}])/gu, as: 'Stuttgart' },
+  ],
+  // An Egyptian outlet's "البحيرة" (with its little words: "بالبحيرة", "محافظة البحيرة") is the Beheira governorate,
+  // Damanhour its capital (Dec 24, 2026: four Egyptian stories in three hours had no place)
+  EG: { name: /(?<![\p{L}\p{M}])(?:[وف]?[بل]?|محافظة\s+)البحيرة(?![\p{L}\p{M}])/gu, as: ' Egypt ' },
   // A Nigerian outlet's "Plateau" is Plateau State, not the word (Nov 7, 2026: Punch's and Vanguard's "Soldiers rescue
   // three abducted women in Plateau" was no place; 10 of two days' stories)
-  NG: { name: /\bPlateau\b(?!\s+State)/g, as: 'Plateau State' },
+  NG: [
+    { name: /\bPlateau\b(?!\s+State)/g, as: 'Plateau State' },
+    // Dec 27, 2026 (claude/mispin-sweep-dec27.md): a Nigerian outlet's "Niger" is mostly Niger State ("Niger command deploys
+    // 6,000 police officers for Christmas": 167 of the Republic's 1,040 December stories), Minna its capital; the country
+    // is "Niger Republic" or "the Republic of Niger" in Nigeria's press, and "Niger Delta" is Nigeria's south
+    { name: /(?<![\p{L}\p{N}])Niger(?:\s+State)?(?!\s+(?:Republic|Delta|River|Basin)|\s*['\u2019]s\s+junta)(?![\p{L}\p{N}])/gu, as: 'Minna', unless: /(?:Niger\s+Republic|Republic\s+of\s+Niger|Niamey|Tiani|Nigerien|Sahel|junta)/i },
+  ],
+  // Dec 27, 2026 (claude/mispin-sweep-dec27.md): a Turkish outlet's "mali" is financial ("mali tablo"); the country is
+  // "Mali" with its endings after an apostrophe ("Mali'de", "Mali'nin"), and Bamako
+  TR: { name: /(?<![\p{L}\p{N}'\u2019])[Mm]ali(?=\s)/gu, as: 'financial', unless: /(?:Bamako|Sahel|Mali\s+Cumhuriyeti|cunta|Afrika)/i },
+  // and a Slovak outlet's lowercase "mali" is "had" ("by mali získať"); the country is written with a capital
+  SK: { name: /(?<![\p{L}\p{N}])mali(?![\p{L}\p{N}])/gu, as: 'had' },
+  // A Guatemalan outlet's "Antigua" is Antigua Guatemala (the city and its football club), not Antigua and Barbuda
+  GT: { name: /(?<![\p{L}\p{N}])Antigua(?!\s+(?:y|and|e)\s+Barbuda)(?:\s+Guatemala)?(?![\p{L}\p{N}])/gu, as: 'Sacatepéquez' },
+  // A Romanian outlet's "Moldova" or "Moldovei" is mostly Romania's own Moldova region (the A7 "Autostrada Moldovei"), Iasi its
+  // city; not when the text names the Republic of Moldova, Chisinau or its leaders
+  RO: { name: /(?<![\p{L}\p{N}])Moldov(?:a|ei)(?![\p{L}\p{N}])/gu, as: 'Iasi', unless: /(?:Republica\s+Moldova|R\.\s?Moldova|Chi[sș]in[aă]u|Sandu|Basarabia|Transnistria|moldoveni|PAS)/i },
   // An Indian outlet's "TN" is Tamil Nadu and "J&K" Jammu and Kashmir (Dec 20, 2026: The Hans India's "Vaikunta Ekadasi
   // celebrated across TN" and Daily Excelsior's "Bhalla accuses BJP of betraying J&K people" had no state, the latter
   // sat at New Delhi), unless the text says Tennessee or Tunisia
   IN: [
     { name: /(?<![\p{L}\p{N}&])TN(?![\p{L}\p{N}])/gu, as: 'Tamil Nadu', unless: /\b(?:tennessee|tunisia|tunisian|nashville|memphis)\b/i },
     { name: /(?<![\p{L}\p{N}])J\s?&\s?K(?![\p{L}\p{N}])/gu, as: 'Jammu and Kashmir' },
+    // Dec 24, 2026 (claude/no-country-dec24.md): Deccan Chronicle's "WB Mine Deaths: 2 Company Officials Held" had no
+    // state; not the World Bank
+    { name: /(?<![\p{L}\p{N}&])WB(?![\p{L}\p{N}])/gu, as: 'West Bengal', unless: /\bworld\s+bank\b/i },
   ],
   // A Burkinabè outlet's "Bobo" is Bobo-Dioulasso (Nov 7, 2026: Lefaso's "Une première vague de 3 400 Burkinabè
   // accueillie à Bobo" was pinned in Guinea, where they had come from)
@@ -3465,12 +3573,42 @@ const HOME_NAMES: Record<string, HomeRule | HomeRule[]> = {
   PE: { name: /(?<![\p{L}\p{N}])(?:Comas|Ate|Chorrillos|Santiago\s+de\s+Surco|Surco|San\s+Juan\s+de\s+Lurigancho|San\s+Juan\s+de\s+Miraflores|Villa\s+El\s+Salvador|Villa\s+Mar[íi]a\s+del\s+Triunfo|Los\s+Olivos|San\s+Mart[íi]n\s+de\s+Porres|Puente\s+Piedra|Carabayllo|Independencia|R[íi]mac|Bre[ñn]a|La\s+Victoria|Lince|Jes[úu]s\s+Mar[íi]a|Pueblo\s+Libre|San\s+Isidro|San\s+Borja|San\s+Miguel|Surquillo|Barranco|La\s+Molina|Lur[íi]n|Pachac[áa]mac|Miraflores|Cercado\s+de\s+Lima)(?=\s*:)/gu, as: 'Lima' },
 }
 
+/**
+ * A national team's matches are placed in its own country (Devon, Dec 28, 2026, 12:26 AM ET: "Yes", to the stats chat's
+ * question in claude/mispin-sweep-dec27.md: Indian outlets' India–Sri Lanka T20 coverage was 429 of Sri Lanka's 1,323
+ * stories in the week). In a cricket report from an outlet in a cricket country that names its own side, the other
+ * cricket nations and their grounds' cities named are the opponents and the venue, not where the story is; the outlet's own side keeps the story at home. Not
+ * when the text is plainly about the other country itself (its fishermen, navy, government, a disaster). AS Monaco and
+ * Leclerc stay Monaco's: a club's or a driver's own home is the team's country.
+ */
+const CRICKET_WORDS = /(?<![\p{L}\p{N}])(?:cricket|t20i?s?|odis?|test\s+(?:match|series)|wickets?|innings|bowlers?|batters?|batsm[ae]n|playing\s+xi|super\s+over|asia\s+cup|world\s+cup|run[-\s]?chase|half[-\s]?century|क्रिकेट|टी20|वनडे|विकेट|ক্রিকেট|টি-?টোয়েন্টি|উইকেট|کرکٹ|ٹی\s?20|ක්‍රිකට්)(?![\p{L}\p{N}])/iu
+const CRICKET_SIDES: Record<string, { own: RegExp; name: RegExp }> = {
+  IN: { own: /(?<![\p{L}\p{N}])(?:india|indian|team\s+india|men\s+in\s+blue|bcci|भारत|भारतीय|টিম\s+ইন্ডিয়া|ভারত)/iu, name: /(?<![\p{L}\p{N}])(?:mumbai|kolkata|chennai|bengaluru|ahmedabad|wankhede|eden\s+gardens|chepauk|dharamsala|mohali|nagpur|pune|rajkot|indore|ranchi|lucknow|guwahati|hyderabad|delhi|india|भारत|ভারত)(?![\p{L}\p{N}])/giu },
+  PK: { own: /(?<![\p{L}\p{N}])(?:pakistan|pakistani|green\s+shirts|pcb|پاکستان)/iu, name: /(?<![\p{L}\p{N}])(?:lahore|karachi|rawalpindi|multan|faisalabad|gaddafi\s+stadium|pakistan|پاکستان|पाकिस्तान|পাকিস্তান)(?![\p{L}\p{N}])/giu },
+  BD: { own: /(?<![\p{L}\p{N}])(?:bangladesh|tigers|bcb|বাংলাদেশ|টাইগার)/iu, name: /(?<![\p{L}\p{N}])(?:dhaka|mirpur|chattogram|chittagong|sylhet|bangladesh|বাংলাদেশ|बांग्लादेश)(?![\p{L}\p{N}])/giu },
+  LK: { own: /(?<![\p{L}\p{N}])(?:sri\s+lanka|sri\s+lankan|lions|slc|ශ්‍රී\s?ලංකා)/iu, name: /(?<![\p{L}\p{N}])(?:colombo|pallekele|kandy|galle|dambulla|hambantota|premadasa|sri\s+lanka|श्रीलंका|শ্রীলঙ্কা|سری\s?لنکا)(?![\p{L}\p{N}])/giu },
+  AF: { own: /(?<![\p{L}\p{N}])(?:afghanistan|afghan|acb)/iu, name: /(?<![\p{L}\p{N}])(?:kabul|afghanistan|अफगानिस्तान|আফগানিস্তান)(?![\p{L}\p{N}])/giu },
+  AU: { own: /(?<![\p{L}\p{N}])(?:australia|australian|aussies?)/iu, name: /(?<![\p{L}\p{N}])(?:melbourne|sydney|adelaide|perth|brisbane|hobart|gabba|mcg|scg|australia|ऑस्ट्रेलिया|অস্ট্রেলিয়া)(?![\p{L}\p{N}])/giu },
+  NZ: { own: /(?<![\p{L}\p{N}])(?:new\s+zealand|black\s+caps|blackcaps|kiwis?)/iu, name: /(?<![\p{L}\p{N}])(?:auckland|wellington|christchurch|hamilton|napier|dunedin|mount\s+maunganui|new\s+zealand|न्यूजीलैंड|নিউজিল্যান্ড)(?![\p{L}\p{N}])/giu },
+  ZA: { own: /(?<![\p{L}\p{N}])(?:south\s+africa|south\s+african|proteas)/iu, name: /(?<![\p{L}\p{N}])(?:johannesburg|centurion|durban|cape\s+town|gqeberha|port\s+elizabeth|paarl|wanderers|south\s+africa|दक्षिण\s+अफ्रीका|দক্ষিণ\s+আফ্রিকা)(?![\p{L}\p{N}])/giu },
+  ZW: { own: /(?<![\p{L}\p{N}])(?:zimbabwe|chevrons)/iu, name: /(?<![\p{L}\p{N}])(?:harare|bulawayo|zimbabwe|जिम्बाब्वे|জিম্বাবুয়ে)(?![\p{L}\p{N}])/giu },
+}
+/** The other country itself in the news, not its team */
+const NOT_ONLY_CRICKET = /(?<![\p{L}\p{N}])(?:fisherm[ae]n|navy|coast\s+guard|president|prime\s+minister|minister|government|parliament|election|cyclone|flood|earthquake|refugees?|border|army|military|embassy|high\s+commission|visa|trade\s+deal|imf)(?![\p{L}\p{N}])/iu
+for (const [home, side] of Object.entries(CRICKET_SIDES)) {
+  const rules: HomeRule[] = Object.entries(CRICKET_SIDES).filter(([cc]) => cc !== home)
+    .map(([, other]) => ({ name: other.name, as: 'the opponents', when: new RegExp(`(?=[\\s\\S]*${CRICKET_WORDS.source})(?=[\\s\\S]*${side.own.source})`, 'iu'), unless: NOT_ONLY_CRICKET }))
+  const had = HOME_NAMES[home]
+  HOME_NAMES[home] = [...(had ? (Array.isArray(had) ? had : [had]) : []), ...rules]
+}
+
 export function withHomeNames(text: string, countryCode: string | null | undefined): string {
   const found = countryCode ? HOME_NAMES[countryCode.toUpperCase()] : undefined
   if (!found || !text) return text
   let out = text
   for (const rule of Array.isArray(found) ? found : [found]) {
     if (rule.unless && rule.unless.test(text)) continue
+    if (rule.when && !rule.when.test(text)) continue
     out = out.replace(rule.name, rule.as)
   }
   return out
@@ -3486,6 +3624,13 @@ const SINGULAR_MATCHERS = new Map(COUNTRY_PATTERNS.map(([pattern, code]) => [cod
  */
 /** A bare "off" places what follows only in a story about the sea ("Germany fends off Russia" is Germany's; Nov 24, 2026) */
 const BARE_OFF_BEFORE = /(?:^|[\s,(])off\s+(?:the\s+)?$/i
+/**
+ * A country that a strike, attack or invasion is aimed at is where that story is, not the country acting (Dec 26, 2026:
+ * "Is a US invasion of Cuba next?" sat in Washington). Only when the name ends the phrase, so that an adjective ("attack on
+ * Greek Orthodox church" is not Greece's) is not read as the country.
+ */
+const TARGET_BEFORE = /(?:^|[\s,(])(?:invasion|invade|strikes?|attacks?|bombing|blockade|offensive|incursion)\s+(?:of|on|against)\s+(?:the\s+)?$/i
+const TARGET_AFTER = /^(?:\s*(?:$|[\u0400-\uffff]|[,.:;?!)\u2013\u2014-]|['\u2019]s)|\s+(?:next|and|as|after|amid|by|in|on|to|for|from|with|over|if|would|could|will|soon|again)\b)/i
 const LOCATIVE_BEFORE = /(?:^|[\s,(])(?:in|inside|off\s+the\s+coast\s+of|visits?|visited|visiting|visitará|visita|visitó|en|em|à|au|aux|في)\s+(?:the\s+)?$/i
 
 /**
@@ -3505,7 +3650,7 @@ export function mentionedCountries(text: string, byNameOnly = false): string[] {
     const singular = SINGULAR_MATCHERS.get(code + original.source)
     const people = pattern !== original && !!singular && !singular.test(m[0])
     if (byNameOnly && people) return
-    hits.push({ code, index: m.index, people, there: !people && (LOCATIVE_BEFORE.test(before(m.index)) || (BARE_OFF_BEFORE.test(before(m.index)) && SEA_WORDS.test(text))) })
+    hits.push({ code, index: m.index, people, there: !people && (LOCATIVE_BEFORE.test(before(m.index)) || (TARGET_BEFORE.test(before(m.index)) && TARGET_AFTER.test(text.slice(m.index + m[0].length))) || (BARE_OFF_BEFORE.test(before(m.index)) && SEA_WORDS.test(text))) })
   })
   const rank = (h: { people: boolean; there: boolean }) => (h.there ? 0 : h.people ? 2 : 1)
   return [...new Set(hits.sort((a, b) => rank(a) - rank(b) || a.index - b.index).map(h => h.code))]
@@ -3824,7 +3969,10 @@ function nonPlaceSpans(text: string): { always: Span[]; unlessAlone: Span[]; ifO
   }
   for (const m of text.matchAll(PERSON_OF)) {
     // ("Russian" is no country name to the finder, which reads it as Russia by its own list: "Alleged Russian spy" sat in Moscow)
-    if (countryOnly(m[1]!) || /^Russians?$/.test(m[1]!)) always.push([m.index!, m.index! + m[1]!.length, ''])
+    // each capitalised word before the role: "Alleged Russian spy" (a sentence's first word is no country, the next is)
+    for (const w of m[0].matchAll(/\p{Lu}[\p{L}'’.]*/gu)) {
+      if (countryOnly(w[0]) || /^Russians?$/.test(w[0])) always.push([m.index! + w.index!, m.index! + w.index! + w[0].length, ''])
+    }
   }
   for (const m of text.matchAll(REMOVED_PEOPLE)) {
     if (countryOnly(m[1]!)) always.push([m.index! + m[0].indexOf(m[1]!), m.index! + m[0].indexOf(m[1]!) + m[1]!.length, ''])
@@ -4881,5 +5029,22 @@ const COMMON_WORDS = new Set([
   // The film character, not the Turkish city (Nov 16, 2026: a story on the new James Bond who is also
   // Batman was pinned at Batman, Turkey). Only the geocoder's guess is skipped; the gazetteer is unchanged.
   'batman',
+  // The words that join a sentence (Dec 25, 2026: GDELT's "Under-fire Nepal minister quits after weeks in office" of
+  // Apr 22 sat at "under", a hamlet in Norway; Dot's check in the shared Notion queue; Devon, 12:06 PM ET: "Yes"). Today's
+  // geocoder rules turn such a hamlet down, but the word is still asked about; now it isn't
+  'under', 'over', 'after', 'before', 'amid', 'despite', 'against', 'inside', 'outside', 'behind', 'beyond', 'between',
+  'during', 'without', 'within', 'about', 'above', 'below', 'across', 'along', 'around', 'toward', 'towards', 'upon',
+  'since', 'until', 'while', 'into', 'onto', 'through', 'throughout',
 ])
+
+/** A word the geocoder is never asked about (COMMON_WORDS, GENERIC_PLACE_WORDS), lowercase */
+export function isCommonPlaceWord(word: string): boolean {
+  const w = word.toLowerCase()
+  return COMMON_WORDS.has(w) || GENERIC_PLACE_WORDS.has(w)
+}
+
+/** Every such word, for the repair of the pins they made before the geocoder rules (repairs.ts repinCommonWordPins) */
+export function commonPlaceWords(): string[] {
+  return [...new Set([...COMMON_WORDS, ...GENERIC_PLACE_WORDS])]
+}
 

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { entityPath } from '@/lib/entity-links'
-import { isoWeekName, weekSpan, weekStart, weeksBefore } from '@/lib/week'
+import { dayInterval, isoWeekName, weekSpan, weekStart, weeksBefore } from '@/lib/week'
+import { countedAt, recountNote } from '@/lib/recount'
 import { ShareMenu } from '@/components/signals/ShareMenu'
 import { weekPost } from '@/lib/post-text'
 import { compareLine, countryChange, type WeekCompare } from '@/lib/week-compare'
@@ -85,7 +86,9 @@ export function weekJsonLd(d: WeekData): Record<string, unknown> {
     creator: { '@type': 'Organization', name: 'WorldPulse', url: SITE_URL },
     ...(d.citation?.text ? { creditText: d.citation.text } : {}),
     isAccessibleForFree: true,
-    temporalCoverage: `${d.start.slice(0, 10)}/${(d.underWay ? d.generatedAt : d.end).slice(0, 10)}`,
+    // a finished week's days, both included (Dec 28, 2026: lib/week.ts dayInterval); the week under way's up to today
+    temporalCoverage: d.underWay ? `${d.start.slice(0, 10)}/${d.generatedAt.slice(0, 10)}` : dayInterval(d.start, d.end),
+    ...countedAt(d.generatedAt),
     spatialCoverage: 'World',
     variableMeasured: ['Independent news outlets reporting each story', 'Verified stories per country'],
     distribution: {
@@ -148,6 +151,10 @@ export function WeekView({ data }: { data: WeekData }) {
           </p>
         )}
         {data.citation?.text && <CiteLine c={data.citation} />}
+        {/* when a finished week was counted, and why it can change (Dec 28, 2026: lib/recount.ts) */}
+        {!data.underWay && recountNote(data.generatedAt) && (
+          <p className="mt-2 text-[12px] text-wp-text3 leading-relaxed" data-recounted>{recountNote(data.generatedAt)}</p>
+        )}
 
         {data.stories.length > 0 ? (
           <ol className="mt-6 space-y-4">

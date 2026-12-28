@@ -20,11 +20,21 @@
  * test's first 16 hours the lane brought in about 1.9 times as many articles early as at 40 every 5 minutes, for
  * about 0.14 more processors of the server's 8; the load per processor stayed near 0.7.
  *
+ * Dec 25, 2026 (Devon, 2:22 AM: "Yes", to putting the early-edge chat's new sources on the fast checker as they go
+ * live; 1:53 PM: "Yes", to listing the outlets that brought in the gap list's surprise stories and aren't chosen): the
+ * feed file's "fastLane" ids (feed-file.ts readFastLanePins) are read fast too, on top of the choice
+ * (withPins). The choice ranks feeds by the stories they were first on over two days, so a source added that day has
+ * no record and can't be chosen; on the regular cycle half of its new articles waited about 21 minutes on Dec 24. A
+ * listed id the lane can't read (not a feed yet, parked, read from its pages) is passed over each time. Their reads
+ * are counted apart too (pin_read, pin_found), and enough feeds are read a tick for the whole lane (fastLaneMax).
+ *
  * Counted per UTC hour in fastLaneStatsKey (read, not_modified, found, feeds_found, saved_min, paused_busy) and in
- * the reader's timing (/ops-status.json → pipeline.coverage.reader.lanes).
+ * the reader's timing (/ops-status.json → pipeline.coverage.reader.lanes). Since Dec 24, 2026 every lane's pickups
+ * per hour too (pickupStatsKey), and both are kept for good in Postgres (keepReaderCounts, lib/kept-counts.ts).
  */
 import os from 'node:os'
 import type { Knex } from 'knex'
+import { keepCounts } from '../lib/kept-counts'
 
 export const FAST_LANE_KEY = 'news-rss:fast-lane'
 export const FAST_LANE_OFF_KEY = 'news-rss:fast-lane:off'
@@ -186,6 +196,35 @@ export function pickFastReads(
   return due.sort((a, b) => a.at - b.at).slice(0, max).map(d => d.id)
 }
 
+/**
+ * The lane's feeds (pure): the choice first, in its order, then each listed feed (the feed file's "fastLane") that the
+ * lane can read and the choice doesn't hold, in the file's order. pinned: the listed feeds read, in that order.
+ */
+export function withPins(
+  chosen: readonly string[],
+  pins: readonly string[],
+  canRead: (id: string) => boolean,
+): { ids: string[]; pinned: string[] } {
+  const ids = [...new Set(chosen)]
+  const held = new Set(ids)
+  const pinned: string[] = []
+  for (const id of pins) {
+    if (held.has(id) || !canRead(id)) continue
+    held.add(id)
+    ids.push(id)
+    pinned.push(id)
+  }
+  return { ids, pinned }
+}
+
+/**
+ * Feeds read at most per tick for a lane of n feeds (pure): FAST_LANE_MAX (9 a tick reads 108 feeds every 3
+ * minutes), or as many as n feeds every gap need, so the listed feeds never slow the chosen ones.
+ */
+export function fastLaneMax(n: number, gap = FAST_LANE_GAP_MS, tick = FAST_LANE_TICK_MS, floor = FAST_LANE_MAX): number {
+  return Math.max(floor, Math.ceil(n * tick / Math.max(tick, gap)))
+}
+
 // ─── "ANYTHING NEW?" ──────────────────────────────────────────────────────────
 
 /** Each feed's ETag and Last-Modified from its last full answer: a hash of feed id → SavedValidators */
@@ -249,3 +288,40 @@ export function lagBucket(pubDate: string | undefined, now: number): number | nu
 
 export interface LaneCounts { reads: number; not_modified: number; created: number; lag: number[] }
 export const emptyLane = (): LaneCounts => ({ reads: 0, not_modified: 0, created: 0, lag: LAG_BUCKETS_MIN.map(() => 0) })
+
+// ─── KEPT FOR GOOD (Dec 24, 2026) ─────────────────────────────────────────────
+
+/**
+ * The reader's pickups per UTC hour: per lane, its new articles ("<lane>:new") and how long those with a date that
+ * can be trusted had waited ("<lane>:<minutes>", LAG_BUCKETS_MIN's buckets). The timing note above starts again at
+ * every restart; this one doesn't, and lib/kept-counts.ts keeps every hour of it in Postgres.
+ */
+export const pickupStatsKey = (hour: string): string => `news-rss:pickup:h:${hour}`
+/** Long enough for the copy into Postgres, which runs every 10 minutes */
+export const PICKUP_KEEP_S = 3 * 86_400
+export const LAG_BUCKET_NAMES = ['0-2', '2-5', '5-10', '10-20', '20-40', '40-360'] as const
+
+/** An hour's key, YYYYMMDDHH (UTC, pure) */
+export const hourKey = (at: number): string => new Date(at).toISOString().slice(0, 13).replace(/[-T]/g, '')
+
+/** What one read adds to its hour (pure): the lane's new articles and, per bucket, those that had waited that long */
+export function pickupFields(lane: ReadLane, created: number, lagBuckets: readonly number[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (created > 0) out[`${lane}:new`] = created
+  for (const b of lagBuckets) {
+    const name = LAG_BUCKET_NAMES[b]
+    if (name) out[`${lane}:${name}`] = (out[`${lane}:${name}`] ?? 0) + 1
+  }
+  return out
+}
+
+/**
+ * The reader's counts kept for good (Devon, Dec 24, 2026, 12:40 PM ET: "You can record everything you need to in the
+ * background ... server work .. not Claude work"): the fast lane's hours (fastLaneStatsKey, 10 days in Redis) and
+ * the pickups' (pickupStatsKey), the hour now and the two before every 10 minutes; the first copy also takes what
+ * Redis still holds.
+ */
+export function keepReaderCounts(): void {
+  keepCounts({ name: 'fast_lane', every: 'hour', key: fastLaneStatsKey, from: 0, to: 2, firstTo: 10 * 24 })
+  keepCounts({ name: 'pickup', every: 'hour', key: pickupStatsKey, from: 0, to: 2, firstTo: 3 * 24 })
+}

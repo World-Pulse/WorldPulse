@@ -46,7 +46,8 @@ describe('the story list query', () => {
   it("takes a region's countries as one binding", () => {
     const sql = storyListSql(true, 'countries')
     expect(sql).toContain('country_code = ANY(?::bpchar[]) AND ')
-    expect(storyListSql(true, 'country')).toContain('country_code = ? AND ')
+    // a country's code is the first binding too, in a one-row pick (Dec 24, 2026: stories-country-dec24.test.ts)
+    expect(storyListSql(true, 'country')).toContain('country_code = (SELECT code FROM pick) AND ')
     expect(storyListSql(true)).not.toContain('country_code = ANY')
   })
 })

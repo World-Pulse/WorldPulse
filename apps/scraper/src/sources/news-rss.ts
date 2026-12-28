@@ -92,6 +92,7 @@
  */
 
 import https from 'node:https'
+import { monitorEventLoopDelay } from 'node:perf_hooks'
 import http  from 'node:http'
 import zlib  from 'node:zlib'
 import { promisify } from 'node:util'
@@ -117,12 +118,13 @@ import { cjkPlaces } from '../pipeline/cjk-places'
 import { rateSeverity } from '../pipeline/severity'
 import { categorizeText } from '../pipeline/categories'
 import { gdacsAlertLevel, gdacsSeverity, gdacsTags, tidyGdacsTitle } from './gdacs'
-import { parsePlainSitemap, parseListPage, pageHeadline, pageLinkDate, hostTurn, PAGES_PER_READ, pagesLeftToday, notePageRead } from './page-headlines'
+import { parsePlainSitemap, parseListPage, pageHeadline, pageLinkDate, articleTime, hostTurn, PAGES_PER_READ, pagesLeftToday, notePageRead } from './page-headlines'
 import {
   FAST_LANE_ON, FAST_LANE_KEY, FAST_LANE_OFF_KEY, FAST_LANE_TICK_MS, FAST_LANE_REFRESH_MS, FAST_LANE_STATS_KEEP_S,
   FAST_LANE_CHOICE_SIZE, fastLanePace, FAST_LANE_RETRY_MS, FAST_LANE_CHOICE_VERSION, FAST_LANE_LOAD_LIMIT, serverBusy,
   fastLaneStatsKey, pickHotFeeds, loadFirstReports, pickFastReads, VALIDATORS_KEY, validatorHeaders, validatorsToKeep,
-  parseValidators, lagBucket, emptyLane, type HotFeeds, type ReadLane, type LaneCounts,
+  parseValidators, lagBucket, emptyLane, pickupStatsKey, pickupFields, hourKey, PICKUP_KEEP_S, withPins, fastLaneMax,
+  type HotFeeds, type ReadLane, type LaneCounts,
 } from './fast-lane'
 export { MAX_ITEM_AGE_MS, isStaleItem, decodeEntities }
 
@@ -225,6 +227,52 @@ export interface CyclePlace { startedAt: number; nextId: string }
 
 /** When each feed was last read: a hash of feed id → time (Nov 20, 2026; neverRead) */
 const READ_KEY = 'news-rss:read'
+
+/**
+ * How often each feed posts (Dec 24, 2026; Devon, 2:13 PM: "Proceed", after the collector speed tests,
+ * claude/collector-speed-tests-dec24.md): a hash of feed id → items a day, from the dates in its last full answer.
+ * 506 of 1,779 dated feeds posted under 4 a day (0.6% of the items) and were read every pass all the same; they are
+ * read every SLOW_FEED_GAP_MS now (slowFeedDue), which shortens a pass by about a tenth.
+ */
+export const PACE_KEY = 'news-rss:pace'
+export const SLOW_FEED_PER_DAY = 4
+export const SLOW_FEED_GAP_MS = 2 * 3_600_000
+
+/**
+ * A feed's items a day from its items' dates: those of the last 24 hours, or, when every item is newer than that
+ * (a short list), the items over the time they span (at least an hour). Null with fewer than two dated items.
+ */
+export function feedPace(pubDates: ReadonlyArray<string | undefined>, now: number = Date.now()): number | null {
+  const ts = pubDates.map(d => (d ? Date.parse(d) : NaN)).filter(t => Number.isFinite(t) && t <= now + 3_600_000)
+  if (ts.length < 2) return null
+  const day = ts.filter(t => now - t <= 86_400_000).length
+  if (day < ts.length) return day
+  const spanDays = Math.max((now - Math.min(...ts)) / 86_400_000, 1 / 24)
+  return Math.round((ts.length / spanDays) * 10) / 10
+}
+
+/**
+ * Continuous reading (Dec 24, 2026): `readers` loops, each taking the next item as soon as its own is done, until the
+ * queue is empty or stop() says so. A round of readers no longer waits for its slowest item.
+ */
+export async function readContinuously<T>(queue: readonly T[], readers: number, work: (item: T, index: number) => Promise<void>,
+  stop: () => boolean = () => false): Promise<void> {
+  let next = 0
+  const loop = async (): Promise<void> => {
+    while (!stop() && next < queue.length) {
+      const k = next++
+      await work(queue[k]!, k)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.max(1, Math.floor(readers)) }, loop))
+}
+
+/** Whether the cycle reads a feed now: always, unless it posts under SLOW_FEED_PER_DAY and was read within SLOW_FEED_GAP_MS */
+export function slowFeedDue(pace: number | null | undefined, lastRead: string | null | undefined, now: number = Date.now()): boolean {
+  if (pace === null || pace === undefined || !Number.isFinite(pace) || pace >= SLOW_FEED_PER_DAY) return true
+  const at = lastRead ? Date.parse(lastRead) : NaN
+  return !Number.isFinite(at) || now - at >= SLOW_FEED_GAP_MS
+}
 
 /**
  * Feeds asked to be read out of turn (Dec 6, 2026): a Redis sorted set of feed ids, each scored with the time it
@@ -424,6 +472,18 @@ export interface NewsSource {
    */
   listPage?: true
   listLinks?: RegExp
+  /**
+   * Set (Dec 24, 2026), with listPage and listLinks, for a front page whose story links carry no day the list reader can
+   * see: those links are kept in the page's order, and each story's time comes from its own page (articleTime in
+   * page-headlines.ts); a story page without one is passed over.
+   */
+  undatedLinks?: true
+  /**
+   * Set (Dec 24, 2026), with listPage, for a front page that writes each story's day out beside its link ("December 20,
+   * 2026", "23 December 2026", "18 décembre 2026"); with dayFirst, "17/12/2026" read day first (printedDay)
+   */
+  printedDates?: true
+  dayFirst?: true
 }
 
 export const NEWS_SOURCE_REGISTRY: NewsSource[] = [
@@ -1006,10 +1066,20 @@ function hintPattern(keyword: string): RegExp {
   return re
 }
 
+/**
+ * A hint word that starts a person's name, by the word after it (Dec 24, 2026: Nepal's Home Minister Sudan Gurung; the
+ * reports naming him were pinned in Sudan, world-countries.ts has the country's own pattern; Devon, 3:07 PM ET: "Yes")
+ */
+const NAME_AFTER: Record<string, RegExp> = { sudan: /^[ \t]+gurung\b/ }
+
 function hintMatches(text: string, keyword: string): boolean {
   if (keyword === 'congress' && OTHER_CONGRESS.test(text)) return false
+  const after = NAME_AFTER[keyword]
   for (const m of text.matchAll(hintPattern(keyword))) {
-    if (!NOT_A_HINT.test(m[0])) return true
+    if (NOT_A_HINT.test(m[0])) continue
+    const end = (m.index ?? 0) + m[0].length
+    if (after && after.test(text.slice(end, end + 12))) continue
+    return true
   }
   return false
 }
@@ -1042,6 +1112,9 @@ export function thinPlaces(sources: readonly NewsSource[] = NEWS_SOURCE_REGISTRY
  * Investing.com's stock trades in Limassol, CNA's Panama earthquake coverage
  * in Singapore and GDACS's alerts in Ispra, Italy (about 1 in 5 map points).
  */
+/** A Christmas or Easter headline that names no place (Bengali "বড়দিন", Spanish "Navidad", Portuguese "Natal") */
+const HOLIDAY_HEADLINE = /বড়দিন|ইস্টার|\b(?:Christmas|Easter)\b|\bNavidad\b|\bNatal\b|\bPascua\b|\bNoël\b|\bWeihnachten\b|Рождеств|Пасх/iu
+
 export const HOME_PIN_SOURCES = new Set([
   'kyiv-independent', 'haaretz', 'times-of-india', 'the-hindu-national', 'japan-times', 'daily-maverick',
   'folha-sao-paulo', 'moscow-times', 'taipei-times', 'dawn-pakistan', 'premium-times-nigeria',
@@ -1487,6 +1560,12 @@ export function inferGeo(
   const bodyNamed = fromPlace(body)
   const fromBody = fromTwin(body, source, bodyNamed) ?? (bodyNamed && !findGazetteerPlace(body) ? fromNamedCountry(body) : null)
     ?? bodyNamed ?? fromHints(body, source.countryCode)
+  // A holiday piece that tells where the holiday began ("Jesus was born in Bethlehem, Palestine") is not about that place:
+  // Arthosuchak's "বড়দিন" (Christmas) sat in Palestine (Dec 25, 2026); it goes to the outlet's own country
+  if (fromBody && HOLIDAY_HEADLINE.test(title) && (fromBody.countryCode === 'PS' || fromBody.countryCode === 'IL')
+    && source.countryCode && source.countryCode !== fromBody.countryCode) {
+    return { lat: source.defaultLat, lng: source.defaultLng, locationName: source.defaultLocation, countryCode: source.countryCode }
+  }
   if (fromBody) return fromBody
   // A place named in the feed's own language that the rules above don't read (Nov 28, 2026): only for a story that would
   // otherwise get no pin, so no pin moves
@@ -2106,15 +2185,30 @@ export async function noteRemovedFeeds(
  * processing, and within it storing and story-matching (insertTimings), with the reader's place in the list and its
  * slowest feeds. Written into news-rss:coverage as "reader" every few rounds, so /ops-status.json carries it.
  */
+/**
+ * How long the collector's one thread was held by other work while reads waited (Dec 24, 2026): Node's event-loop
+ * delay, sampled every 20 ms, in ms (mean, 99th percentile, longest) since the collector started. The heavy jobs
+ * that share the thread (story_split, join_meaning) show here; feed reading itself takes about 7 ms of processor
+ * time a new report (claude/collector-speed-tests-dec24.md).
+ */
+const loopDelay = (() => {
+  try { const h = monitorEventLoopDelay({ resolution: 20 }); h.enable(); return h } catch { return null }
+})()
+
 export const readerTiming = {
   since: new Date().toISOString(), feeds: 0, fetchMs: 0, processMs: 0, items: 0, newItems: 0,
   position: 0 as number, of: 0 as number, slowest: [] as Array<{ id: string; ms: number; items: number }>,
   /** Reads answered "not modified" (Dec 13, 2026, fast-lane.ts) */
   notModified: 0,
+  /** Feeds the last cycle left for later because they post under SLOW_FEED_PER_DAY (Dec 24, 2026; slowFeedDue) */
+  slowSkipped: 0,
+  /** The last full cycle: minutes, feeds read, the average read, and how busy the READ_AT_ONCE readers were (0-1) */
+  lastCycle: null as null | { at: string; minutes: number; feeds: number; slow_skipped: number; avg_read_ms: number | null; slot_use: number | null },
   /** Per part of the reader: reads, "not modified" answers, new reports, and how long the new ones had waited */
   lanes: { cycle: emptyLane(), fast: emptyLane(), next: emptyLane() } as Record<ReadLane, LaneCounts>,
-  /** The fast lane's feeds, when chosen, and the share of grown stories they were first on */
-  fastLane: null as null | { feeds: number; at: string; stories: number; covered: number },
+  /** The fast lane's feeds, when chosen, and the share of grown stories they were first on; pinned: the feed file's
+   * "fastLane" feeds it reads on top (Dec 25, 2026) */
+  fastLane: null as null | { feeds: number; at: string; stories: number; covered: number; pinned?: number },
 }
 
 /** A lane's read (Dec 13, 2026): "not modified", or what it found and how long each new article had waited */
@@ -2149,7 +2243,9 @@ export function readerTimingSummary(timings: typeof insertTimings = insertTiming
     avg_dedup_ms: per(timings.dedupMs, timings.inserts + 0), stored: timings.inserts, slowest: t.slowest,
     // "Anything new?" answered "not modified", and each lane's reads, new reports and waits (Dec 13, 2026; the lag
     // buckets are minutes from an article's own date: under 2, 2-5, 5-10, 10-20, 20-40, 40-360)
-    not_modified: t.notModified, lanes: t.lanes, fast_lane: t.fastLane,
+    not_modified: t.notModified, slow_skipped: t.slowSkipped, last_cycle: t.lastCycle,
+    loop_delay_ms: loopDelay ? { mean: Math.round(loopDelay.mean / 1e6), p99: Math.round(loopDelay.percentile(99) / 1e6), max: Math.round(loopDelay.max / 1e6) } : null,
+    lanes: t.lanes, fast_lane: t.fastLane,
     // Story-matching's steps (Nov 20, 2026; correlate.ts matchTimings), each a report's average
     matching: {
       reports: match.signals, recent_ms: per(match.recentMs, match.signals), title_search_ms: per(match.titleSearchMs, match.titleSearches),
@@ -2251,6 +2347,8 @@ async function pollSource(
     return 0
   }
   await answered()
+  const pace = feedPace(items.map(i => i.pubDate), Date.now())
+  if (pace !== null) void redis.hset(PACE_KEY, source.id, String(pace)).catch(() => {})
   const keep = validatorsToKeep(answer, source.feedUrl, Date.now())
   if (keep) void redis.hset(VALIDATORS_KEY, source.id, JSON.stringify(keep)).catch(() => {})
   else if (saved) void redis.hdel(VALIDATORS_KEY, source.id).catch(() => {})
@@ -2272,7 +2370,16 @@ async function pollSource(
   }
   noteFeedRead(source.id, fetchMs, Date.now() - tProcess, items.length, created)
   noteLaneRead(lane, { notModified: false, created, lagBuckets })
-  if (created > 0) await redis.hset(NEW_KEY, source.id, new Date().toISOString()).catch(() => {})
+  if (created > 0) {
+    // the pickups per hour, kept for good (Dec 24, 2026; fast-lane.ts pickupStatsKey, lib/kept-counts.ts)
+    try {
+      const H = pickupStatsKey(hourKey(Date.now()))
+      const m = redis.multi()
+      for (const [k, v] of Object.entries(pickupFields(lane, created, lagBuckets))) m.hincrby(H, k, v)
+      void m.expire(H, PICKUP_KEEP_S).exec().catch(() => {})
+    } catch { /* a count only: the read goes on */ }
+    await redis.hset(NEW_KEY, source.id, new Date().toISOString()).catch(() => {})
+  }
   if (stale > 0) {
     // Logged once per item (they're remembered): a feed that only lists old stories shows up here
     sourceLog.info({ stale, total: items.length }, 'News feed items skipped as old')
@@ -2338,7 +2445,7 @@ export async function readFromPages(
   }
   let fetchMs = Date.now() - tFetch
   // A sitemap's addresses, or (listPage) the articles a latest-news page links to
-  const links = source.listPage ? parseListPage(xml, source.feedUrl, source.listLinks) : parsePlainSitemap(xml)
+  const links = source.listPage ? parseListPage(xml, source.feedUrl, source.listLinks, Date.now(), { undated: source.undatedLinks === true, printed: source.printedDates === true, dayFirst: source.dayFirst === true }) : parsePlainSitemap(xml)
   if (links.length === 0) {
     await failed(xml && xml.length >= 50 ? 'no items in the response' : 'empty response')
     return done
@@ -2381,11 +2488,20 @@ export async function readFromPages(
     const t1 = Date.now()
     // The article's day: a latest-news page's own (its address or its line in the list), else the address's
     const page = pageHeadline(html, { day: link.day || pageLinkDate(link.link), timeZone: feedTimeZone(source) })
-    if (!page.title) {
+    // An undated front-page link (undatedLinks): its time is its page's own, or it is passed over
+    const undated = !link.pubDate
+    const own = undated ? articleTime(html) : ''
+    if (undated && !own) {
+      await redis.setex(newsRedisKey(source.id, link.link), DEDUP_TTL_S, '1')
+      done.stale++
+    } else if (undated && isStaleItem(own)) {
+      await redis.setex(newsRedisKey(source.id, link.link), DEDUP_TTL_S, '1')
+      done.stale++
+    } else if (!page.title) {
       await redis.setex(newsRedisKey(source.id, link.link), DEDUP_TTL_S, '1')
     } else {
       const result = await processItem(db, redis, producer, source,
-        { title: page.title, link: link.link, pubDate: page.published || link.pubDate, description: page.description, point: null })
+        { title: page.title, link: link.link, pubDate: own || page.published || link.pubDate, description: page.description, point: null })
       if (result === 'created') done.created++
       else if (result === 'stale') done.stale++
     }
@@ -2533,30 +2649,63 @@ export function startNewsRssPoller(
     }
     const readFirst = new Set(first)
 
-    let roundMs = 0, read = 0
-    const rounds = readRounds(NEWS_SOURCE_REGISTRY.length, startAt)
-    for (let r = 0; r < rounds.length; r++) {
-      if (stopped) break
-      const [from, to] = rounds[r]!
-      const batch = NEWS_SOURCE_REGISTRY.slice(from, to)
-      // Where the cycle is, before the round: a restart during it reads these feeds again rather than skipping them
-      await redis.set(CYCLE_KEY, JSON.stringify({ startedAt, nextId: batch[0]!.id }), 'EX', CYCLE_RESUME_MS / 1000).catch(() => {})
+    // Continuous reading (Dec 24, 2026; claude/collector-speed-tests-dec24.md): READ_AT_ONCE feeds at a time as
+    // before, but each reader takes the next feed as soon as its own is done. In rounds, each round waited for its
+    // slowest feed (one took 152 s), and the six slots were about 57% used. Feeds that post under
+    // SLOW_FEED_PER_DAY are read every SLOW_FEED_GAP_MS (slowFeedDue)
+    let pace: Record<string, string> = {}
+    try { pace = await redis.hgetall(PACE_KEY) } catch { pace = {} }
+    const now0 = Date.now()
+    const queue: Array<{ source: NewsSource; idx: number }> = []
+    let slowSkipped = 0
+    for (let idx = Math.max(0, startAt); idx < NEWS_SOURCE_REGISTRY.length; idx++) {
+      if (readFirst.has(idx)) continue
+      const source = NEWS_SOURCE_REGISTRY[idx]!
+      const p = pace[source.id] !== undefined ? Number(pace[source.id]) : null
+      if (slowFeedDue(p, readAt?.[source.id], now0)) queue.push({ source, idx })
+      else slowSkipped++
+    }
+    let next = 0, read = 0, readMs = 0, maxPos = 0
+    const inFlight = new Set<number>()
+    let savedAt = -1
+    // Where the cycle is: the first feed not yet read, so a restart reads the unfinished ones again
+    const savePlace = async (): Promise<void> => {
+      const firstLeft = Math.min(...inFlight, next < queue.length ? queue[next]!.idx : Infinity)
+      if (!Number.isFinite(firstLeft) || firstLeft === savedAt) return
+      savedAt = firstLeft
+      await redis.set(CYCLE_KEY, JSON.stringify({ startedAt, nextId: NEWS_SOURCE_REGISTRY[firstLeft]!.id }), 'EX', CYCLE_RESUME_MS / 1000).catch(() => {})
+    }
+    const reader = async ({ source, idx }: { source: NewsSource; idx: number }, k: number): Promise<void> => {
+      next = k + 1
+      inFlight.add(idx)
+      await savePlace()
       const t0 = Date.now()
-      await Promise.all(batch.filter((_, k) => !readFirst.has(from + k)).map(readOne))
-      roundMs += Date.now() - t0; read += batch.length
-      readerTiming.position = to; readerTiming.of = NEWS_SOURCE_REGISTRY.length
-      if (r % 5 === 4) void noteReaderTiming(redis)
-      // A pause between rounds, shorter when the cycle runs behind (each feed is on its own host)
-      if (!stopped) {
-        const pause = Math.min(delay, cyclePause(rounds.length - r - 1, budgetEnd - Date.now(), roundMs / (r + 1)))
+      await readOne(source)
+      readMs += Date.now() - t0; read++
+      inFlight.delete(idx)
+      maxPos = Math.max(maxPos, idx + 1); readerTiming.position = maxPos
+      readerTiming.of = NEWS_SOURCE_REGISTRY.length
+      if (read % 30 === 0) void noteReaderTiming(redis)
+      // A pause before this reader's next feed, shorter when the cycle runs behind (each feed is on its own host)
+      if (!stopped && next < queue.length) {
+        const left = Math.ceil((queue.length - next) / READ_AT_ONCE)
+        const pause = Math.min(delay, cyclePause(left, budgetEnd - Date.now(), readMs / read))
         await new Promise<void>(resolve => setTimeout(resolve, pause))
       }
     }
+    readerTiming.slowSkipped = slowSkipped
+    const readersStarted = Date.now()
+    await readContinuously(queue, READ_AT_ONCE, reader, () => stopped)
 
     if (!stopped) {
       await redis.del(CYCLE_KEY).catch(() => {})
-      const done = Math.ceil(read / READ_AT_ONCE)
-      log.info({ minutes: Math.round((Date.now() - started) / 6_000) / 10, feeds: read, atOnce: READ_AT_ONCE, avgRoundMs: done ? Math.round(roundMs / done) : null }, '📰 News RSS: poll cycle complete')
+      const wall = Date.now() - readersStarted
+      const done = { at: new Date().toISOString(), minutes: Math.round((Date.now() - started) / 6_000) / 10, feeds: read,
+        slow_skipped: slowSkipped, avg_read_ms: read ? Math.round(readMs / read) : null,
+        slot_use: wall > 0 ? Math.round((readMs / (READ_AT_ONCE * wall)) * 100) / 100 : null }
+      readerTiming.lastCycle = done
+      void noteReaderTiming(redis)
+      log.info({ ...done, atOnce: READ_AT_ONCE }, '📰 News RSS: poll cycle complete')
     }
   }
 
@@ -2741,9 +2890,13 @@ export function startNewsRssPoller(
       const now = Date.now()
       // the pace (fast-lane.ts fastLanePace): 100 feeds every 3 minutes, kept after the Dec 23 test
       const pace = fastLanePace()
-      const ids = hot.ids.slice(0, pace.size)
-      if (!ids.length) return
       const readable = new Map(NEWS_SOURCE_REGISTRY.filter(src => !src.parked && !src.headlinesFromPages).map(src => [src.id, src]))
+      // and the feed file's "fastLane" feeds on top (Dec 25, 2026; fast-lane.ts withPins): new sources, not chosen yet
+      const lane = withPins(hot.ids.slice(0, pace.size), FEED_FILE.fastLanePins(), id => readable.has(id))
+      const ids = lane.ids
+      const pinned = new Set(lane.pinned)
+      if (readerTiming.fastLane) readerTiming.fastLane.pinned = pinned.size
+      if (!ids.length) return
       const cycleReadAt = new Map<string, number>()
       try {
         const v = await redis.hmget(READ_KEY, ...ids)
@@ -2754,11 +2907,11 @@ export function startNewsRssPoller(
         lastRead: id => Math.max(cycleReadAt.get(id) ?? 0, fastAt.get(id) ?? 0, outOfTurnAt.get(id) ?? 0) || undefined,
         busy: new Set([...cycleReading, ...fastReading]),
         gap: pace.gap,
-        max: pace.max,
+        max: fastLaneMax(ids.length, pace.gap, FAST_LANE_TICK_MS, pace.max),
       })
       if (!pick.length) return
       const hour = new Date(now).toISOString().slice(0, 13).replace(/[-T]/g, '')
-      const stats: Record<string, number> = { read: 0, found: 0, feeds_found: 0, not_modified: 0 }
+      const stats: Record<string, number> = { read: 0, found: 0, feeds_found: 0, not_modified: 0, pin_read: 0, pin_found: 0 }
       const before = readerTiming.lanes.fast.not_modified
       await Promise.all(pick.map(async id => {
         const t = Date.now()
@@ -2768,6 +2921,7 @@ export function startNewsRssPoller(
           .catch(err => { log.warn({ err, sourceId: id }, 'News feed fast-lane read error'); return 0 })
         fastReading.delete(id)
         stats.read!++
+        if (pinned.has(id)) { stats.pin_read!++; stats.pin_found! += Math.max(0, found) }
         if (found > 0) {
           stats.found! += found
           stats.feeds_found!++

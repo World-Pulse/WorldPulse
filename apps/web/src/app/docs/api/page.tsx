@@ -573,7 +573,7 @@ export default function ApiDocsPage() {
               {MCP_TOOLS.map((t, i) => (
                 <span key={t}>{i > 0 && (i === MCP_TOOLS.length - 1 ? ' and ' : ', ')}<InlineCode>{t}</InlineCode></span>
               ))}. Each tool asks the API&apos;s own open endpoints (the top stories, one story, search by
-              meaning, the week, the story of a news link, the under-reported crises, a story&apos;s figures, the
+              meaning, search by words, the week, the story of a news link, the under-reported crises, a story&apos;s figures, the
               reports in an area, the outlet counts of reports, a country, the Daily Briefing, people, places and
               organisations by name, an entity&apos;s profile, a country&apos;s reports a day, the breaking alerts,
               who is trending, the map&apos;s hotspots, the shipping news, the natural hazards, the newest reports,

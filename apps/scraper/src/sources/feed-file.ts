@@ -16,6 +16,13 @@
  * status file (scraper_process.feed_file); a file that can't be read keeps the last good one. A change to
  * config/ rebuilds and restarts nothing (scripts/server-deploy.sh 1b), so a feed added there is read within one
  * cycle of its deploy.
+ *
+ * Dec 25, 2026: the file's "fastLane" ({ "ids": [...] }) names feeds read in the fast lane every 3 minutes on top of
+ * its daily choice (fast-lane.ts withPins). The choice ranks feeds by how often they were first on a story over two
+ * days, so a new source, with no record yet, can't be chosen; listed here it is read fast from the cycle it joins.
+ * Devon, Dec 25, 2:22 AM ET: "Yes", to putting the early-edge chat's new sources on the fast checker as they go live;
+ * 1:53 PM: "Yes", to listing too the outlets that brought in the surprise stories the daily gap list scores and aren't
+ * in the daily choice.
  */
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -75,6 +82,11 @@ const FIELDS: Record<string, { check: Check; required: boolean }> = {
   // Dec 7, 2026: a latest-news page read by the headline reader (news-rss.ts, NewsSource.listPage), and its articles' links
   listPage:           { check: v => v === true, required: false },
   listLinks:          { check: v => toRegExp(v) !== null, required: false },
+  // Dec 24, 2026: with listPage and listLinks, a front page whose story links carry no day (NewsSource.undatedLinks)
+  undatedLinks:       { check: v => v === true, required: false },
+  // Dec 24, 2026: a front page that writes each story's day out beside its link (NewsSource.printedDates, dayFirst)
+  printedDates:       { check: v => v === true, required: false },
+  dayFirst:           { check: v => v === true, required: false },
 }
 const ID = /^[a-z0-9][a-z0-9-]{1,79}$/
 /** In the file only, never in the feed: why (note), the day it was added (added), the outlet's reuse terms in a few words (terms, H-0114), and remove */
@@ -84,6 +96,29 @@ const KEPT_IN_FILE: Record<string, Check> = {
   added:  v => typeof v === 'string' && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v),
   terms:  text(500),
   remove: v => typeof v === 'boolean',
+}
+
+/** At most this many ids in the file's "fastLane" (Dec 25, 2026) */
+export const FAST_LANE_PINS_MAX = 100
+
+/**
+ * The file's "fastLane" (pure): { "ids": [...] }, or a plain list of ids. The ids in file order, each once, at most
+ * FAST_LANE_PINS_MAX; a value that isn't a feed id is left out and named. Whether each is a feed the lane can read
+ * is the lane's own check, each time (fast-lane.ts withPins): an id can be listed before its feed is added.
+ */
+export function readFastLanePins(doc: unknown): { ids: string[]; problems: string[] } {
+  const raw = doc && typeof doc === 'object' ? (doc as { fastLane?: unknown }).fastLane : undefined
+  if (raw === undefined || raw === null) return { ids: [], problems: [] }
+  const list = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? (raw as { ids?: unknown }).ids : undefined
+  if (!Array.isArray(list)) return { ids: [], problems: ['fastLane: no "ids" list'] }
+  const ids: string[] = [], problems: string[] = []
+  for (const [n, v] of list.entries()) {
+    if (typeof v !== 'string' || !ID.test(v)) { problems.push(`fastLane: entry ${n + 1} is not a feed id`); continue }
+    if (ids.includes(v)) continue
+    if (ids.length >= FAST_LANE_PINS_MAX) { problems.push(`fastLane: more than ${FAST_LANE_PINS_MAX} ids (the rest left out)`); break }
+    ids.push(v)
+  }
+  return { ids, problems }
 }
 
 /** "pattern" or "/pattern/flags" as a RegExp; null if it isn't one */
@@ -174,6 +209,8 @@ export interface FeedFileState {
   error:    string | null
   /** Feeds in the list after it */
   total:    number
+  /** The file's "fastLane" ids (Dec 25, 2026; readFastLanePins) */
+  fastLane: string[]
 }
 
 export interface FeedListChange {
@@ -202,7 +239,7 @@ export function createFeedFile(registry: NewsSource[], file: string, now: () => 
   const listeners: Array<(change: FeedListChange) => void> = []
   const state: FeedFileState = {
     path: file, readAt: null, sha: null, entries: 0, added: [], changed: [], removed: [], problems: [], error: null,
-    total: registry.length,
+    total: registry.length, fastLane: [],
   }
 
   function setList(list: NewsSource[]): FeedListChange {
@@ -231,7 +268,7 @@ export function createFeedFile(registry: NewsSource[], file: string, now: () => 
       state.error = null
       if (appliedSha === null) return unchanged
       appliedSha = null
-      Object.assign(state, { sha: null, entries: 0, added: [], changed: [], removed: [], problems: [] })
+      Object.assign(state, { sha: null, entries: 0, added: [], changed: [], removed: [], problems: [], fastLane: [] })
       return setList(builtIn.slice())
     }
     const sha = createHash('sha256').update(raw).digest('hex').slice(0, 12)
@@ -244,10 +281,11 @@ export function createFeedFile(registry: NewsSource[], file: string, now: () => 
     if (entries.length > MAX_ENTRIES) { state.error = `more than ${MAX_ENTRIES} entries (the last good file is kept)`; return unchanged }
 
     const merged = mergeFeedFile(builtIn, entries)
+    const pins = readFastLanePins(doc)
     appliedSha = sha
     Object.assign(state, {
       sha, entries: entries.length, added: merged.added, changed: merged.changed, removed: merged.removed,
-      problems: merged.problems, error: null,
+      problems: [...merged.problems, ...pins.problems], error: null, fastLane: pins.ids,
     })
     return setList(merged.list)
   }
@@ -262,9 +300,12 @@ export function createFeedFile(registry: NewsSource[], file: string, now: () => 
         added: state.added.length, changed: state.changed.length, removed: state.removed.length,
         problems: state.problems.length, ...(state.problems.length ? { problem_list: state.problems.slice(0, 5) } : {}),
         ...(state.error ? { error: state.error } : {}),
+        ...(state.fastLane.length ? { fast_lane: state.fastLane.length } : {}),
       }
     },
     state: (): FeedFileState => ({ ...state }),
+    /** The file's "fastLane" ids, as last applied (Dec 25, 2026) */
+    fastLanePins: (): readonly string[] => state.fastLane,
     /** The list as built, before the file */
     builtIn: (): readonly NewsSource[] => builtIn,
   }

@@ -31,7 +31,8 @@ const rolling: CoverageGapData = {
 describe("a crisis country's coverage line", () => {
   it('WorldPulse named with its address, the outlets and people per outlet, UNHCR for its figures, where it stands', () => {
     expect(crisisFinding(rolling, 'sd')).toBe(
-      'WorldPulse (world-pulse.io) counted 125 news outlets reporting on Sudan in the last 7 days (Dec 6–13, 2026), one for every 103,203 '
+      'WorldPulse (world-pulse.io) counted 125 news outlets reporting on Sudan in the last 7 days (Dec 6–13, 2026), counting every report, '
+      + 'verified or not, one for every 103,203 '
       + "of its 12.9 million displaced people (UNHCR's 2025 figures): the least coverage for the number of people displaced of the 18 "
       + 'countries where at least a million people are displaced.')
     expect(crisisFinding(rolling, 'UA')).toMatch(/one for every 8,193 of its 9\.0 million displaced people \(UNHCR's 2025 figures\): the most coverage for the number of people displaced of the 18 countries/)
@@ -45,12 +46,13 @@ describe("a crisis country's coverage line", () => {
       crises: [crisis(1, 'SD', 'Sudan', 12_900_343, 108, 119_448), crisis(2, 'SS', 'South Sudan', 3_788_010, 32, 118_375), ...between, crisis(18, 'IQ', 'Iraq', 1_364_892, 162, 8_425)],
     }
     expect(crisisFinding(w48, 'SS')).toBe(
-      'WorldPulse (world-pulse.io) counted 32 news outlets reporting on South Sudan in the week of Nov 23–29, 2026, one for every 118,375 '
+      'WorldPulse (world-pulse.io) counted 32 news outlets reporting on South Sudan in the week of Nov 23–29, 2026, counting every report, '
+      + 'verified or not, one for every 118,375 '
       + "of its 3.8 million displaced people (UNHCR's 2025 figures): nearly tied with Sudan for the least coverage for the number of "
       + 'people displaced of the 18 countries where at least a million people are displaced.')
     expect(crisisFinding(w48, 'SD')).toMatch(/: nearly tied with South Sudan for the least coverage/)
     const none = { ...rolling, crises: [crisis(1, 'SY', 'Syria', 10_562_346, 0, 10_562_346), ...rolling.crises.slice(1)] }
-    expect(crisisFinding(none, 'SY')).toMatch(/^WorldPulse \(world-pulse\.io\) counted no news outlets reporting on Syria in the last 7 days \(Dec 6–13, 2026\), though 10\.6 million of its people are displaced/)
+    expect(crisisFinding(none, 'SY')).toMatch(/^WorldPulse \(world-pulse\.io\) counted no news outlets reporting on Syria in the last 7 days \(Dec 6–13, 2026\), counting every report, verified or not, though 10\.6 million of its people are displaced/)
   })
 
   it('none for a country not among the crises', () => {

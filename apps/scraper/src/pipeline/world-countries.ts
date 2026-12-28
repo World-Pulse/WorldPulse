@@ -117,7 +117,9 @@ export const MORE_COUNTRIES: CountryEntry[] = [
   c('GM', 'Gambia', /\b(?:gambia|gambian)\b/i, 'Banjul', 13.45, -16.58),
   c('GH', 'Ghana', /\b(?:ghana|ghanaian)\b/i, 'Accra', 5.60, -0.19),
   c('GW', 'Guinea-Bissau', /\bguinea[-\s]bissau\b/i, 'Bissau', 11.86, -15.60),
-  c('GN', 'Guinea', /\b(?:(?<!(?:new|equatorial|papua) )guinea(?![-\s](?:bissau|pigs?|ecuatorial)\b)|guinean)\b/i, 'Conakry', 9.64, -13.58),
+  // (not guinea fowl: Ghana's 3News and MyJoyOnline, Dec 12, 2026, "Mahama says 'guinea fowls flew to Burkina Faso' claim
+  // was a wicked lie"; nor Spanish "Papúa Nueva Guinea")
+  c('GN', 'Guinea', /\b(?:(?<!(?:new|nueva|equatorial|papua) )guinea(?![-\s](?:bissau|pigs?|fowls?|ecuatorial)\b)|guinean)\b/i, 'Conakry', 9.64, -13.58),
   c('LS', 'Lesotho', /\b(?:lesotho|basotho)\b/i, 'Maseru', -29.31, 27.48),
   c('LR', 'Liberia', /\b(?:liberia|liberian)\b/i, 'Monrovia', 6.30, -10.80),
   c('MG', 'Madagascar', /\b(?:madagascar|malagasy)\b/i, 'Antananarivo', -18.88, 47.51),
@@ -137,7 +139,9 @@ export const MORE_COUNTRIES: CountryEntry[] = [
   c('SL', 'Sierra Leone', /\bsierra leone(?:an)?\b/i, 'Freetown', 8.48, -13.23),
   c('SO', 'Somalia', /\b(?:somalia|somali)\b/i, 'Mogadishu', 2.05, 45.32),
   c('SS', 'South Sudan', /\bsouth sudan(?:ese)?\b/i, 'Juba', 4.85, 31.58),
-  c('SD', 'Sudan', /\b(?<!south )sudan(?:ese)?\b/i, 'Khartoum', 15.50, 32.56),
+  // not Nepal's Home Minister Sudan Gurung (Dec 24, 2026: the reports naming him were pinned in Sudan, and one put a Kathmandu
+  // story on Sudan's page; Dot's check of Sudan's page; Devon, 3:07 PM ET: "Yes")
+  c('SD', 'Sudan', /\b(?<!south )sudan(?:ese)?\b(?![ \t]+gurung\b)/i, 'Khartoum', 15.50, 32.56),
   c('TZ', 'Tanzania', /\b(?:tanzania|tanzanian)\b/i, 'Dodoma', -6.16, 35.75),
   c('TG', 'Togo', /\b(?:togo|togolese)\b/i, 'Lomé', 6.13, 1.22),
   c('UG', 'Uganda', /\b(?:uganda|ugandan)\b/i, 'Kampala', 0.35, 32.58),
@@ -177,7 +181,9 @@ export const MORE_COUNTRIES: CountryEntry[] = [
   c('CU', 'Cuba', /\b(?:cuba|cuban)\b/i, 'Havana', 23.11, -82.37),
   c('DM', 'Dominica', /\bdominica\b/i, 'Roseau', 15.30, -61.39),
   c('DO', 'Dominican Republic', /\bdominican republic\b/i, 'Santo Domingo', 18.49, -69.93),
-  c('EC', 'Ecuador', /\b(?:ecuador|ecuadorian|ecuadorean)\b/i, 'Quito', -0.18, -78.47),
+  // Not Spanish "el ecuador de" a season or a campaign, its halfway point (Dec 25, 2026: "el ecuador de una campaña
+  // electoral" was pinned in Ecuador), nor "la línea del ecuador", the equator
+  c('EC', 'Ecuador', /\b(?:(?<!l[ií]nea\s+del\s+)ecuador(?!(?<=\b[ae]l\s+ecuador)\s+de\s+(?:la|las|los|el|un|una|unos|unas|su|sus|este|esta|estos|estas|ese|esa|aquel|aquella|mi|nuestro|nuestra)\b)|ecuadorian|ecuadorean)\b/i, 'Quito', -0.18, -78.47),
   c('SV', 'El Salvador', /\b(?:el salvador|salvadoran|salvadorean)\b/i, 'San Salvador', 13.69, -89.22),
   c('GD', 'Grenada', /\bgrenada\b/i, "St. George's", 12.06, -61.75),
   c('GT', 'Guatemala', /\bguatemala(?:n)?\b/i, 'Guatemala City', 14.63, -90.51),

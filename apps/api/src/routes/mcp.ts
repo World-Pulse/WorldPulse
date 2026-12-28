@@ -44,7 +44,9 @@ const API_SITE = (process.env.API_PUBLIC_URL || 'https://api.world-pulse.io').re
 /** Protocol versions this server speaks, newest first */
 export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const
 
-const SERVER_INFO = { name: 'worldpulse', title: 'WorldPulse', version: '1.14.0' }
+// websiteUrl (Dec 28, 2026): the site every app that connects is told is WorldPulse's, as MCP's Implementation gives it.
+// Duck.ai, whose only source was the server's directory listing, linked worldpulse.ai, another company's site
+const SERVER_INFO = { name: 'worldpulse', title: 'WorldPulse', version: '1.14.0', websiteUrl: 'https://world-pulse.io' }
 
 const INSTRUCTION_LINES = [
   'WorldPulse groups news reports of one event into one story and counts the outlets (websites) that report it: the WorldPulse Count. A story\'s count covers its last two days; a story that has run longer also gives how many outlets have reported it since it began. The count moves as reports come in, so quote it with its time and the story\'s world-pulse.io link, as its citation gives it: "WorldPulse Count: N outlets in M countries (verified), as of <date>, <time> UTC. Source: WorldPulse, <link>".',
@@ -1036,7 +1038,7 @@ export const TOOLS: Tool[] = [
       if (status !== 200) throw new Error(`coverage-gap answered ${status}`)
       const d = (body.data ?? {}) as {
         week?: string | null; start?: string; end?: string; unhcrYear?: number; generatedAt?: string
-        crises?: Array<{ rank: number; code: string; name: string; displaced: number; outlets: number; outletsAbroad?: number; peoplePerOutlet: number; stories?: Array<{ id: string; title: string; outlets: number }> }>
+        crises?: Array<{ rank: number; code: string; name: string; displaced: number; outlets: number; outletsHome?: number; outletsAbroad?: number; peoplePerOutlet: number; stories?: Array<{ id: string; title: string; outlets: number }> }>
         mostCovered?: Array<{ name: string; outlets: number }>
         totals?: { crisisShare?: number; crisisDisplaced?: number }
         citation?: CoverageGapCitation
@@ -1054,10 +1056,20 @@ export const TOOLS: Tool[] = [
       const page = citation?.url ?? tagged(d.week ? `${SITE}/under-reported/${d.week}` : `${SITE}/under-reported`)
       const days = gapDays(d.start, d.end)
       const millions = (n: number) => `${(n / 1_000_000).toFixed(1)}M`
+      // where each crisis's outlets are based (Dec 28, 2026, an outside check: AI answers took a crisis's outlets minus those
+      // abroad as the ones based there, when the rest include websites WorldPulse can't place): based there and abroad by
+      // the outlet list, the rest of unknown base; a week before Oct 22, 2026 has only those abroad
+      const unknownOf = (c: (typeof crises)[number]) => typeof c.outletsHome === 'number' && typeof c.outletsAbroad === 'number'
+        ? Math.max(0, c.outlets - c.outletsHome - c.outletsAbroad) : null
+      const based = (c: (typeof crises)[number]) => {
+        const unknown = unknownOf(c)
+        if (!c.outlets) return ''
+        if (unknown === null) return c.outletsAbroad ? ` (${c.outletsAbroad} based abroad)` : ''
+        return ` (${c.outletsHome} based there, ${c.outletsAbroad} abroad${unknown ? `, ${unknown} of unknown base` : ''})`
+      }
       const line = (c: (typeof crises)[number]) => {
         const lead = c.stories?.[0]
-        const abroad = c.outletsAbroad ? `, ${c.outletsAbroad} based abroad` : ''
-        return `${c.rank}. ${c.name}: ${millions(c.displaced)} displaced, ${c.outlets} outlet${c.outlets === 1 ? '' : 's'}${abroad} (${c.peoplePerOutlet.toLocaleString('en-US')} people per outlet)${lead ? ` · top story: ${lead.title} ${signalLink(lead.id)}` : ''}`
+        return `${c.rank}. ${c.name}: ${millions(c.displaced)} displaced, ${c.outlets} outlet${c.outlets === 1 ? '' : 's'}${based(c)}, ${c.peoplePerOutlet.toLocaleString('en-US')} people per outlet${lead ? ` · top story: ${lead.title} ${signalLink(lead.id)}` : ''}`
       }
       const share = d.totals?.crisisShare
       const text = [
@@ -1067,6 +1079,9 @@ export const TOOLS: Tool[] = [
         share !== undefined && d.totals?.crisisDisplaced ? `Together, ${millions(d.totals.crisisDisplaced)} people displaced; ${(share * 100).toFixed(1)}% of the news articles WorldPulse placed in a country.` : '',
         '',
         crises.map(line).join('\n'),
+        crises.some(c => unknownOf(c) !== null && c.outlets > 0)
+          ? "\nBased there and abroad: the outlets WorldPulse's outlet list places by their home country; of unknown base: the other websites it counts and can't place. So a crisis's outlets minus those abroad aren't the ones based there."
+          : '',
         d.mostCovered?.length ? `\nFor comparison, the most covered countries: ${d.mostCovered.map(c => `${c.name} ${c.outlets} outlets`).join(', ')}` : '',
         citation ? `\nCite as: ${citation.text}\nHow it's counted: ${citation.method}` : '',
       ].join('\n').trim()
@@ -1074,7 +1089,7 @@ export const TOOLS: Tool[] = [
         text,
         data: {
           week: d.week ?? null, start: d.start ?? null, end: d.end ?? null, url: page,
-          crises: crises.map(c => ({ rank: c.rank, code: c.code, name: c.name, displaced: c.displaced, outlets: c.outlets, outletsAbroad: c.outletsAbroad ?? null, peoplePerOutlet: c.peoplePerOutlet, topStory: c.stories?.[0] ? { ...c.stories[0], url: signalLink(c.stories[0].id) } : null })),
+          crises: crises.map(c => ({ rank: c.rank, code: c.code, name: c.name, displaced: c.displaced, outlets: c.outlets, outletsHome: c.outletsHome ?? null, outletsAbroad: c.outletsAbroad ?? null, outletsUnknown: unknownOf(c), peoplePerOutlet: c.peoplePerOutlet, topStory: c.stories?.[0] ? { ...c.stories[0], url: signalLink(c.stories[0].id) } : null })),
           mostCovered: d.mostCovered ?? [],
           finding: d.finding ?? null,
           citation,
@@ -3273,12 +3288,28 @@ export const TOOLS: Tool[] = [
       type Story = { storyId: string; reportId: string; title: string; minutes: number }
       const d = (body.data ?? {}) as { verified?: number; medianMinutes?: number | null; withinHour?: number; withinDay?: number; fastest?: Story[]; slowest?: Story[] }
       const n = Number(d.verified ?? 0)
-      const span = (m: number) => m < 60 ? `${m} min` : m < 2_880 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1_440)} days`
-      const pct = (x: number | undefined) => (n ? `${Math.round(100 * Number(x ?? 0) / n)}%` : '0%')
+      // to the minute (Dec 28, 2026, an outside check: a median of 77 minutes read "within 1 h" beside 44% within an hour)
+      const span = (m: number) => {
+        const t = Math.round(m)
+        if (t < 60) return `${t} min`
+        if (t < 2_880) return t % 60 ? `${Math.floor(t / 60)} h ${t % 60} min` : `${t / 60} h`
+        const h = Math.floor((t % 1_440) / 60)
+        return `${Math.floor(t / 1_440)} days${h ? ` ${h} h` : ''}`
+      }
+      // a share never rounded up to all or down to none (Dec 27, 2026, an outside check: 6,054 of 6,059 stories read
+      // "100% within a day")
+      const pct = (x: number | undefined) => {
+        const k = Number(x ?? 0)
+        if (!n) return '0%'
+        const p = (100 * k) / n
+        if (k < n && p >= 99.5) return `${(Math.floor(p * 10) / 10).toFixed(1)}%`
+        if (k > 0 && p < 0.5) return 'under 1%'
+        return `${Math.round(p)}%`
+      }
       const text = n === 0
-        ? `No story turned verified in the last ${hours} hours.`
+        ? `No story turned verified in ${hours === 1 ? 'the last hour' : `the last ${hours} hours`}.`
         : [
-          `${n.toLocaleString('en-US')} stories turned verified in the last ${hours} hours (WorldPulse). Half found a second outlet within ${span(Number(d.medianMinutes ?? 0))} of their first report; ${pct(d.withinHour)} within an hour, ${pct(d.withinDay)} within a day.`,
+          `${n.toLocaleString('en-US')} stories turned verified in ${hours === 1 ? 'the last hour' : `the last ${hours} hours`} (WorldPulse). Half found a second outlet within ${span(Number(d.medianMinutes ?? 0))} of their first report; ${pct(d.withinHour)} within an hour, ${pct(d.withinDay)} within a day.`,
           'Fastest:',
           ...(d.fastest ?? []).slice(0, limit).map((s, i) => `${i + 1}. ${s.title} · ${span(s.minutes)}\n   ${signalLink(s.reportId)}`),
           'Slowest:',
@@ -4411,12 +4442,28 @@ export const TOOLS: Tool[] = [
       const near = (list: Row[]) => list.map(r => `${countryLabel(r.country, false)} (${num(r.now)})`).join(', ')
       const above = rows.slice(Math.max(0, i - 2), i)
       const below = rows.slice(i + 1, i + 3)
+      // the country's own page, at its canonical address, and the change and neighbours as data too (Dec 28, 2026: AI
+      // answers checked with this tool guessed a country page that doesn't exist, /country/indonesia, and could give the
+      // neighbours and the change only from the text)
+      const page = `${SITE}/countries/${country}`
+      const neighbour = (r: Row) => ({ country: r.country, name: countryLabel(r.country, false), reports: r.now })
+      // the time the counts were made, to quote them with (Dec 28, 2026)
+      const countedAt = ((body.data ?? {}) as { countedAt?: string }).countedAt ?? null
+      const asOf = citationTime(countedAt)
       const text = [
-        `${cap(countryLabel(country, true))} is number ${i + 1} of ${rows.length} countries in the news in ${span} (WorldPulse): ${num(me.now)} news reports placed there, ${share < 1 ? share.toFixed(1) : Math.round(share)}% of all, ${was}.`,
+        `${cap(countryLabel(country, true))} is number ${i + 1} of ${rows.length} countries in the news in ${span} (WorldPulse${asOf ? `, as of ${asOf}` : ''}): ${num(me.now)} news reports placed there, ${share >= 1 ? Math.round(share) : share >= 0.05 ? share.toFixed(1) : 'under 0.1'}% of all, ${was}.`,
         above.length ? `Just above: ${near(above)}.` : 'No country has more.',
         below.length ? `Just below: ${near(below)}.` : '',
+        `Its page: ${page}`,
       ].filter(Boolean).join('\n')
-      return { text, data: { country, name: countryLabel(country, false), days, rank: i + 1, of: rows.length, reports: me.now, before: me.before, share: Math.round(share * 10) / 10 } }
+      return {
+        text,
+        data: {
+          country, name: countryLabel(country, false), days, rank: i + 1, of: rows.length, reports: me.now, before: me.before,
+          share: Math.round(share * 10) / 10, change: me.before ? Math.round(100 * (me.now - me.before) / me.before) : null,
+          above: above.map(neighbour), below: below.map(neighbour), url: page, countedAt,
+        },
+      }
     },
   },
   {

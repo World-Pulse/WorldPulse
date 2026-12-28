@@ -29,6 +29,17 @@ export function weeksBefore(name: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => isoWeekName(new Date(start.getTime() - (i + 1) * 7 * DAY_MS)))
 }
 
+/**
+ * A dataset's temporalCoverage for the days from `start` up to `end` (not included): its first and last day, both
+ * included, as schema.org and dataset search read a date-only interval (Dec 28, 2026). Cut at the end's time, Week 52
+ * (Dec 21–27) read 2026-12-21/2026-12-28, the same dates as the last 7 days' page of that evening, and an AI answer took
+ * the one for the other.
+ */
+export function dayInterval(start: string, end: string): string {
+  const last = new Date(new Date(end).getTime() - 1)
+  return `${start.slice(0, 10)}/${Number.isNaN(last.getTime()) ? end.slice(0, 10) : last.toISOString().slice(0, 10)}`
+}
+
 /** "Oct 12–18, 2026" for a week's Monday */
 export function weekSpan(start: Date): string {
   const sunday = new Date(start.getTime() + 6 * DAY_MS)

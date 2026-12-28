@@ -452,6 +452,8 @@ const round3 = (x: number) => Math.round(x * 1000) / 1000
  */
 export async function joinStoriesByMeaning(options: {
   hours?: number; members?: StoryMember[]; source?: MeaningSource; live?: boolean; min?: number
+  /** where the run's record goes (the hourly light pass keeps its own, join-light.ts) */
+  recordKey?: string
   /** which of a join's stories go into its target (keepToTarget; tests give their own) */
   fit?: (merge: MeaningMerge) => Promise<MeaningMerge>
 } = {}): Promise<MeaningPassResult> {
@@ -518,7 +520,7 @@ export async function joinStoriesByMeaning(options: {
       .map(p => ({ a: p.a, b: p.b, score: round3(p.score), langs: p.langs, sizes: p.sizes, verdict: p.verdict })),
     ms: Date.now() - started,
   }
-  await redis.setex(MEANING_RECORD_KEY, 7 * 24 * 60 * 60, JSON.stringify(record)).catch(() => undefined)
+  await redis.setex(options.recordKey ?? MEANING_RECORD_KEY, 7 * 24 * 60 * 60, JSON.stringify(record)).catch(() => undefined)
   logger.info({ ...record, joins: record.joins.length, near: record.near.length, verdicts: undefined }, isLive
     ? 'Stories across languages: joining by meaning done'
     : 'Stories across languages: joins by meaning recorded (not made)')

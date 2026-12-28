@@ -2,12 +2,13 @@ import Link from 'next/link'
 import { jsonLdText } from '@/lib/page-metadata'
 import { isoWeekName, weekStart, weeksBefore } from '@/lib/week'
 import {
-  API_ORIGIN, UNHCR_DATA_URL, gapJsonLd, gapPath, gapSpan, gapTitle, people, plural,
+  API_ORIGIN, UNHCR_DATA_URL, gapJsonLd, gapPath, gapSpan, gapTitle, outletBases, people, plural,
   type CoverageGapData, type GapCitation, type GapCrisis,
 } from '@/lib/coverage-gap'
 import { ShareMenu } from '@/components/signals/ShareMenu'
 import { gapPost } from '@/lib/post-text'
 import { nearTie, tieGap } from '@/lib/near-tie'
+import { recountNote } from '@/lib/recount'
 
 // Under-reported crises (the coverage gap, Oct 21, 2026; Devon: "Let's get
 // after it"): the countries with at least a million people displaced, ranked
@@ -17,6 +18,7 @@ const weekNumber = (name: string) => Number(name.slice(-2))
 
 function Crisis({ c, week }: { c: GapCrisis; week: boolean }) {
   const lead = c.stories[0]
+  const bases = outletBases(c)
   return (
     <li className="flex gap-3">
       <span className="font-mono text-[13px] text-wp-text3 w-6 flex-none text-right pt-0.5">{c.rank}</span>
@@ -27,7 +29,7 @@ function Crisis({ c, week }: { c: GapCrisis; week: boolean }) {
           <div><Link href={`/countries/${c.code}`} className="text-[16px] font-semibold text-wp-text hover:text-wp-amber">{c.name}</Link></div>
           <div className="mt-0.5 sm:mt-0 text-[13px] text-wp-text2 tabular-nums">
             {people(c.displaced)} displaced · <span className={c.outlets <= 2 ? 'text-wp-amber' : ''}>{plural(c.outlets, 'outlet')}</span>
-            {(c.outletsAbroad ?? 0) > 0 && <span className="text-wp-text3"> ({c.outletsAbroad} based abroad)</span>}
+            {bases && <span className="text-wp-text3"> ({bases})</span>}
             {c.outlets > 0 && <span className="text-wp-text3"> · {people(c.peoplePerOutlet)} people per outlet</span>}
           </div>
         </div>
@@ -110,6 +112,10 @@ export function CoverageGapView({ data, sourcesRead = null }: { data: CoverageGa
         </p>
 
         {data.citation && <CiteLine c={data.citation} />}
+        {/* when a finished week was counted, and why it can change (Dec 28, 2026: lib/recount.ts) */}
+        {week && recountNote(data.generatedAt) && (
+          <p className="mt-2 text-[12px] text-wp-text3 leading-relaxed" data-recounted>{recountNote(data.generatedAt)}</p>
+        )}
 
         {/* the first two nearly tied: a few outlets either way swap them (Nov 29, 2026: lib/near-tie.ts) */}
         {tie && (
@@ -152,8 +158,9 @@ export function CoverageGapView({ data, sourcesRead = null }: { data: CoverageGa
             <span className="text-wp-text">The coverage</span> is the news websites (outlets) WorldPulse placed in each country:
             the sites of the articles in its news reports, from the news sources it reads{sourcesRead ? <> ({sourcesRead.toLocaleString('en-US')} today)</> : null} and the articles GDELT points it to. Data feeds and official press offices don&apos;t count, and neither do reports on sports, culture,
             technology, science or space. {data.totals.outlets > 0 && <>This {week ? 'week' : 'time'}: {plural(data.totals.articles, 'article')} from {plural(data.totals.outlets, 'outlet')} in {plural(data.totals.countries, 'country', 'countries')}.</>}
-            {' '}&ldquo;Based abroad&rdquo; counts the outlets in WorldPulse&apos;s outlet list whose home country isn&apos;t the crisis&apos;s own;
-            the other websites GDELT points to count as outlets, but not there.
+            {' '}&ldquo;Based there&rdquo; and &ldquo;abroad&rdquo; place the outlets in WorldPulse&apos;s outlet list by their home country, the crisis&apos;s
+            own or another; the other websites GDELT points to count as outlets of unknown base, so a crisis&apos;s outlets minus those
+            abroad aren&apos;t the ones based there.
           </p>
           <p>
             <span className="text-wp-text">What it can&apos;t tell you:</span> it counts the outlets WorldPulse reads, not all the world&apos;s

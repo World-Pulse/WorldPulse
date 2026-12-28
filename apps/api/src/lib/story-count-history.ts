@@ -9,6 +9,12 @@
  * up to it, as GET /stories/:id counts them, and how many countries they are from (the outlet directory's, as
  * lib/outlets.ts outletReach counts them). Recounted from the reports WorldPulse holds now, so a report that joined
  * the story later counts from its own time. The last point is the count the story's page gives now.
+ *
+ * Dec 27, 2026: an article counts from when its own report came in (linkTime). A report that joins a story is given
+ * the story's links, and the story's reports are given its link, so the first report carries every later outlet's
+ * article: counted from the time of the report it was added to, Sudan's polio story (97752cb8) had 2 outlets from
+ * Sudan Tribune's report on Dec 24 at 20:39 UTC, 11 hours before Sudanese Net's own came in. The last point stays the
+ * count the page gives: an outlet in the page's two days is in the history's last two days, and the other way round.
  */
 
 import { STORY_COUNT_HOURS } from './story-window'
@@ -18,6 +24,15 @@ export interface CountLink { host: string; at: number }
 
 /** The count from `at` on, until the next point */
 export interface CountPoint { at: string; outlets: number; countries: number }
+
+/**
+ * When a link counts from (Dec 27, 2026): the later of its report's time and the time of the story's report whose own
+ * article it is (its first link), so an article added to an earlier report counts from when its own report came in.
+ * A link that no report of the story has as its own (a copy or a second outlet found for a report) keeps its report's.
+ */
+export function linkTime(reportAt: number, ownAt: number | null | undefined): number {
+  return typeof ownAt === 'number' && Number.isFinite(ownAt) && ownAt > reportAt ? ownAt : reportAt
+}
 
 /** Points kept, the newest (a story that ran for weeks changes its count hundreds of times) */
 export const MAX_HISTORY_POINTS = 300

@@ -138,6 +138,10 @@ export function startIndexNow(): void {
       .then(() => import('./indexnow-reports.js'))
       .then(m => m.runReportIndexNow())
       .catch(err => logger.warn({ err }, 'IndexNow reports pass failed (non-fatal)'))
+      // then the country pages and the Daily Briefing (Dec 24, 2026; lib/indexnow-pages.ts)
+      .then(() => import('./indexnow-pages.js'))
+      .then(m => m.runPagesIndexNow())
+      .catch(err => logger.warn({ err }, 'IndexNow country pages and briefing pass failed (non-fatal)'))
   }
   firstPass = setTimeout(() => { firstPass = null; pass(); timer = setInterval(pass, TICK_MS) }, FIRST_PASS_MS)
 }

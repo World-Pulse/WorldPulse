@@ -222,6 +222,19 @@ const DOCUMENT_AFTER = new Set([
  * lower case says nothing: false. `surname`: the place is also a surname, like those of SURNAME_PLACES
  * (world-gazetteer.ts's home towns: "Armando León", "Dion George's").
  */
+/**
+ * The other things called Blue Nile (Dec 24, 2026): the Scottish band The Blue Nile (its trade, its members and its home) and
+ * Maersk's India-Red Sea shipping service named Blue Nile
+ */
+const BLUE_NILE_NAMES = /\b(?:bands?|albums?|singers?|songwriters?|co-songwriter|frontman|guitarist|bassist|drummer|keyboardist|musicians?|founding[ \t]+member|Paul[ \t]+Buchanan|Robert[ \t]+Bell|P\.?[ \t]?J\.?[ \t]+Moore|Glasgow|Scottish|Maersk|CMA[ \t]+CGM|Hapag-Lloyd|COSCO|sailings?|liner[ \t]+service)\b/i
+/** Words of the Sudanese state, the river or the region, which keep a Blue Nile pin whatever else the text says */
+const BLUE_NILE_PLACE = /\b(?:Sudan|Sudanese|state|region|river|dam|GERD|Ethiopia|Ethiopian|Damazin|Roseires|Kurmuk|Khartoum|Sennar|RSF|SAF|SPLM(?:-N)?|refugees?|displaced|fighting|clashes|militia|army)\b/i
+
+/** A text whose "Blue Nile" is the band or the shipping service, not the place (Dec 24, 2026; also repairs.ts repinBlueNileNames) */
+export function blueNileIsAName(text: string): boolean {
+  return BLUE_NILE_NAMES.test(text) && !BLUE_NILE_PLACE.test(text)
+}
+
 export function partOfAName(text: string, at: number, end: number, surname?: boolean): boolean {
   const hit = text.slice(at, end)
   // Paraguay's and Uruguay's Colorado party (ANR), not the US state (Oct 30, 2026: a Paraguayan
@@ -254,6 +267,17 @@ export function partOfAName(text: string, at: number, end: number, surname?: boo
   // India's national song "Vande Mataram", not Lombok's Mataram (Dec 11, 2026: Nagaland Post's "NSF peaceful protest against
   // 'Vande Mataram'", a Kohima story, was pinned in Indonesia)
   if (hit === 'Mataram' && /\bVande[ \t]+$/i.test(text.slice(Math.max(0, at - 8), at))) return true
+  // Portuguese "Natal" is Christmas, not the city in Rio Grande do Norte (Dec 25, 2026: Metrópoles' "Campinas chega a 38,2 °C e tem
+  // Natal mais quente desde 2010" and "Filha do cantor Rick lamenta primeiro Natal sem a presença do sertanejo" were pinned at the
+  // city): the state's words, or "em Natal", keep the pin; otherwise an article or "primeiro/feliz" before it, "noite/véspera/ceia
+  // de" before it, or "sem/mais/solidário" after it make it the holiday
+  if (hit === 'Natal' && !/\b(?:RN|Rio[ \t]+Grande[ \t]+do[ \t]+Norte|potiguar(?:es)?)\b|\bem[ \t]+Natal\b/.test(text)) {
+    const before = wordBefore(text, at)?.toLowerCase()
+    const after = wordAfter(text, end)?.toLowerCase()
+    if ((before && /^(?:o|no|do|ao|pelo|um|este|esse|nosso|seu|primeiro|último|ultimo|próximo|proximo|feliz|bom)$/.test(before))
+      || (after && /^(?:sem|mais|menos|solid[aá]rio|passado|deste|desse|com)$/.test(after))
+      || (before === 'de' && /\b(?:noite|v[eé]spera|ceia|dia|[aá]rvore|mensagem|cart[aã]o|presente|clima|festa|compras|decora[cç][aã]o|vendas|promo[cç][aã]o)[ \t]+de[ \t]+$/i.test(text.slice(Math.max(0, at - 30), at)))) return true
+  }
   // Spanish "asunción" written small is the taking of office, not Paraguay's capital (Dec 14, 2026: La Capital's "Guiño de Lula:
   // invitó a Cristina Kirchner a su asunción en Brasilia" was pinned at Asunción); the city is written with its capital
   if (/^asunci[oó]n$/.test(hit)) return true
@@ -271,6 +295,12 @@ export function partOfAName(text: string, at: number, end: number, surname?: boo
   // Chile's Justice Minister Fernando Rabat, not Morocco's capital (Nov 14, 2026: Radio Cooperativa's "decretos ... firmados por
   // el ministro Fernando Rabat" was pinned at Rabat, Morocco): his given name or a minister's title right before the surname
   if (hit === 'Rabat' && /\b(?:Fernando|ministro|ministra|minister|ministerio)[ \t]+(?:de[ \t]+Justicia[ \t]+)?$/i.test(text.slice(Math.max(0, at - 30), at))) return true
+  // The Scottish band The Blue Nile and Maersk's Blue Nile shipping service, not Sudan's Blue Nile state (Dec 24, 2026: NME's and
+  // Billboard's obituaries of the band's bassist Robert Bell, and Container News' "Maersk to launch weekly Blue Nile service
+  // between India and Saudi Arabia", were pinned in Sudan, so they counted as Sudan reports; Dot's AI-answer checks found one on
+  // Sudan's page; Devon, 10:11 AM ET: "Yes"): the band's or the service's words in the same text, unless the text also speaks of
+  // Sudan, the river or the state ("a Glasgow charity in Sudan's Blue Nile" keeps its pin)
+  if (/^blue[ \t]+nile$/i.test(hit) && blueNileIsAName(text)) return true
   if (!startsUpper(hit)) return false
   // A ship named after a place, not the place (Nov 6, 2026: Antara's "Indonesia, US navies honor USS Houston in joint
   // dive"): "USS Houston", "HMS Belfast", "INS Mumbai", "the MV Ruby"

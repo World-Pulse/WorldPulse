@@ -14,12 +14,15 @@ import { hostOf } from './signal-columns'
 import { decodeEntities, cleanUrl, cleanTitle, ENCODED_TEXT_RE, FEED_FOOTER_SQL, OUTLET_NOTE_SQL, OUTLET_SUFFIX_SQL, summaryWithoutNotes, feedText, HTML_TAG_RE, withoutOutletName, saysMore, articleSummary, storyPostText } from './text'
 import { liftedSeverity, readLoweredSql, type SeverityRow } from './severity-lift'
 import { tidyGeoName } from '../sources/gdelt'
-import { NEWS_SOURCE_REGISTRY, detectNewsCategory, isShoppingItem } from '../sources/news-rss'
+import { NEWS_SOURCE_REGISTRY, FEED_FILE, detectNewsCategory, isShoppingItem, inferGeo, type NewsSource } from '../sources/news-rss'
+import { blueNileIsAName } from './place-words'
 import { categorizeArticle, categorizeText, isAccident } from './categories'
-import { corroboratedReliability, RELIABILITY_CEILING } from './correlate'
+import { corroboratedReliability, RELIABILITY_CEILING, isRoutinePrice, outletHome, priceMarket } from './correlate'
+import { siteCountry, siteOfUrl } from './outlets-country'
 import { FIPS_TO_ISO, isoForStoredFips } from './fips-countries'
 import { countryNameOf } from './world-countries'
 import { queueReindex } from './reindex'
+import { commonPlaceWords } from './geo'
 
 /** Where nginx serves uploaded post media (the uploads volume, under /uploads/) */
 const PUBLIC_SITE = 'https://world-pulse.io'
@@ -789,6 +792,30 @@ export async function splitHelicopterCrashStories(): Promise<number> {
 }
 
 /**
+ * Syria's national polio campaign (SANA, Dec 24, 2026: 3.5 million children from Jan 3) and Sudan's (Sudan Tribune and
+ * Sudanese Net: 5 million children in 3 days) became one story, 43347d5f: a Sudanese report shared the counts 3 and 5 read
+ * from "3.5" (correlate.ts DECIMAL now reads it as one count), and the Syrian story sat on Sudan's list (Dot's check, Dec 25;
+ * Devon, 12:06 PM ET: "Yes" to the fix). Sudan's reports get a story of their own again, under the oldest of them: the
+ * story's members placed in Sudan or naming it, never its first report, SANA's. Syria's keep the story and its id; a later
+ * start finds none to move, so changes nothing.
+ */
+export const POLIO_STORY = '43347d5f-5b06-431a-9905-376a65192be6'
+
+export async function splitSudanPolioFromSyria(): Promise<number> {
+  const result = await db.raw(
+    `WITH part AS (
+        SELECT id, created_at FROM signals
+         WHERE story_id = ?::uuid AND id <> ?::uuid AND (country_code = 'SD' OR title ~ ?)
+      ),
+      root AS (SELECT id FROM part ORDER BY created_at ASC, id ASC LIMIT 1)
+      UPDATE signals SET story_id = (SELECT id FROM root)
+       WHERE id IN (SELECT id FROM part)`,
+    [POLIO_STORY, POLIO_STORY, 'السودان'],
+  )
+  return rowCount(result)
+}
+
+/**
  * Reports of the coal mine blast at Chinakuri, Asansol, in India's West Bengal (Dec 13 to 16, 2026), read as China: the
  * mine's name held the hint "china", so 24 of them (15 English, 7 Bengali, 2 Hindi, all verified; counted Dec 16, 5:29 PM
  * ET with GET /api/v1/search?q=chinakuri&type=signals&country=CN) sat at "Beijing, China" after the hint stopped matching
@@ -828,4 +855,395 @@ export async function moveChinakuriReports(reports: readonly string[] = CHINAKUR
   const ids = ((result as { rows?: Array<{ id: string }> })?.rows ?? []).map(row => String(row.id))
   if (ids.length) await queueReindex(ids)
   return ids.length
+}
+
+/**
+ * Dec 24, 2026 (Dot's AI-answer checks; Devon, 10:11 AM ET: "Yes"): feed reports pinned at Sudan's Blue Nile state that are
+ * about the Scottish band The Blue Nile (NME's and Billboard's obituaries of its bassist Robert Bell) or Maersk's Blue Nile
+ * shipping service. Each feed report of the last 60 days pinned at Blue Nile whose words make "Blue Nile" a name
+ * (place-words.ts blueNileIsAName) is read again with today's reader and its own outlet, and gets the reader's answer: a place,
+ * or none. Reports of the state itself don't match, so they keep their pins. Bounded and idempotent: a moved report no longer
+ * sits at Blue Nile.
+ */
+export async function repinBlueNileNames(): Promise<{ moved: number; cleared: number; ids: string[] }> {
+  const found = await db.raw(
+    `SELECT id, title, summary, tags
+       FROM signals
+      WHERE created_at > NOW() - INTERVAL '60 days'
+        AND country_code = 'SD'
+        AND location_name = 'Blue Nile'
+        AND tags @> ARRAY['rss']::text[]
+      ORDER BY created_at DESC
+      LIMIT 500`,
+  )
+  const rows = ((found as { rows?: Array<{ id: string; title: string | null; summary: string | null; tags: unknown }> })?.rows ?? [])
+  // The outlets of the feed file (config/feeds/news-feeds.json: NME, Billboard and most others) join the list when the
+  // news poller starts, after this runs at the collector's start: lay the file over the list first, as the poller does
+  // (the first run, 12:43 PM ET Dec 24, found only built-in outlets, so it moved Container News' report and skipped the
+  // two obituaries)
+  FEED_FILE.refresh()
+  const byId = new Map(NEWS_SOURCE_REGISTRY.map(src => [src.id, src]))
+  const totals = { moved: 0, cleared: 0, ids: [] as string[] }
+  for (const row of rows) {
+    if (typeof row.title !== 'string') continue
+    const summary = (row.summary ?? '').split(/\s+Source: /)[0] ?? ''
+    if (!blueNileIsAName(`${row.title} ${summary}`)) continue
+    const tags = Array.isArray(row.tags) ? row.tags.map(String) : []
+    const source = tags.map(t => byId.get(t)).find((src): src is NewsSource => src !== undefined)
+    if (!source) continue
+    const geo = inferGeo(row.title, summary, source)
+    if (geo.locationName === 'Blue Nile') continue
+    await db('signals').where('id', row.id).update({
+      location:      geo.lat !== null && geo.lng !== null ? db.raw('ST_MakePoint(?, ?)', [geo.lng, geo.lat]) : null,
+      location_name: geo.locationName,
+      country_code:  geo.countryCode,
+    })
+    totals.ids.push(row.id)
+    if (geo.lat === null) totals.cleared++
+    else totals.moved++
+  }
+  if (totals.ids.length) await queueReindex(totals.ids)
+  return totals
+}
+
+/**
+ * Nepal's Home Minister Sudan Gurung read as the country (Dec 24, 2026; Dot's check of Sudan's page, where a Kathmandu story
+ * came in through one of them; Devon, 3:07 PM ET: "Yes"): the reports naming him that were placed in Sudan get today's reading
+ * (Sudan's own pattern in world-countries.ts, and the hint list's "sudan" in news-rss.ts), once. Five by Dec 24, 3 PM ET (the
+ * site's search for "Sudan Gurung", all placed in Sudan). A report whose text names no other place loses its pin
+ */
+export async function repinSudanGurung(): Promise<{ moved: number; cleared: number; ids: string[] }> {
+  const found = await db.raw(
+    `SELECT id, title, summary, tags
+       FROM signals
+      WHERE created_at > NOW() - INTERVAL '60 days'
+        AND country_code = 'SD'
+        AND (title ILIKE '%Sudan Gurung%' OR summary ILIKE '%Sudan Gurung%')
+        AND tags @> ARRAY['rss']::text[]
+      ORDER BY created_at DESC
+      LIMIT 500`,
+  )
+  const rows = ((found as { rows?: Array<{ id: string; title: string | null; summary: string | null; tags: unknown }> })?.rows ?? [])
+  // the feed file's outlets join the list when the news poller starts, after this runs: lay the file over it first (as
+  // repinBlueNileNames does, for the same reason)
+  FEED_FILE.refresh()
+  const byId = new Map(NEWS_SOURCE_REGISTRY.map(src => [src.id, src]))
+  const totals = { moved: 0, cleared: 0, ids: [] as string[] }
+  for (const row of rows) {
+    if (typeof row.title !== 'string') continue
+    const summary = (row.summary ?? '').split(/\s+Source: /)[0] ?? ''
+    const tags = Array.isArray(row.tags) ? row.tags.map(String) : []
+    const source = tags.map(t => byId.get(t)).find((src): src is NewsSource => src !== undefined)
+    if (!source) continue
+    const geo = inferGeo(row.title, summary, source)
+    // still Sudan: the text names the country too
+    if (geo.countryCode === 'SD') continue
+    await db('signals').where('id', row.id).update({
+      location:      geo.lat !== null && geo.lng !== null ? db.raw('ST_MakePoint(?, ?)', [geo.lng, geo.lat]) : null,
+      location_name: geo.locationName,
+      country_code:  geo.countryCode,
+    })
+    totals.ids.push(row.id)
+    if (geo.lat === null) totals.cleared++
+    else totals.moved++
+  }
+  if (totals.ids.length) await queueReindex(totals.ids)
+  return totals
+}
+
+/**
+ * Words that look like a country's name, read as it (a check of the map's pins, Dec 25, 2026; Devon, 6:40 PM ET: "Yes"): Malay
+ * and Indonesian "cuba" (try), Croatian, Bosnian, Serbian and Montenegrin "mališani" (little kids) and other words that
+ * begin with "mali" before a letter outside a-z, guinea fowl and Romanian "Papua Noua Guinee", Spanish "el ecuador de"
+ * (halfway). The reports of the last 60 days placed
+ * in Cuba, Mali, Guinea or Ecuador that have such words get today's reading (geo.ts anyLetterWords and HOME_NAMES,
+ * world-countries.ts, country-names-intl.ts), once; a report still in the same country is left, and one whose text names no
+ * other place loses its pin. By the check, 37 in Cuba and 44 in Mali from Nov 16 to Dec 20.
+ */
+export async function repinLookalikeCountryWords(): Promise<{ moved: number; cleared: number; ids: string[]; byCountry: Record<string, number> }> {
+  const found = await db.raw(
+    `SELECT id, title, summary, tags, country_code
+       FROM signals
+      WHERE created_at > NOW() - INTERVAL '60 days'
+        AND tags @> ARRAY['rss']::text[]
+        AND country_code IN ('CU', 'ML', 'GN', 'EC')
+        AND CASE country_code
+              WHEN 'CU' THEN tags && ARRAY['my', 'id']::text[]
+                             AND (title ~* 'cuba' OR summary ~* 'cuba')
+              WHEN 'ML' THEN title ~* 'mali[šđčćž]' OR summary ~* 'mali[šđčćž]'
+              WHEN 'GN' THEN title ~* 'guinea[- ]+fowl|(noua|nueva)[- ]+guine' OR summary ~* 'guinea[- ]+fowl|(noua|nueva)[- ]+guine'
+              ELSE title ~* '(el|al)[[:space:]]+ecuador[[:space:]]+de[[:space:]]|l[ií]nea[[:space:]]+del[[:space:]]+ecuador'
+                OR summary ~* '(el|al)[[:space:]]+ecuador[[:space:]]+de[[:space:]]|l[ií]nea[[:space:]]+del[[:space:]]+ecuador'
+            END
+      ORDER BY created_at DESC
+      LIMIT 2000`,
+  )
+  const rows = ((found as { rows?: Array<{ id: string; title: string | null; summary: string | null; tags: unknown; country_code: string | null }> })?.rows ?? [])
+  // the feed file's outlets join the list when the news poller starts, after this runs: lay the file over it first
+  FEED_FILE.refresh()
+  const byId = new Map(NEWS_SOURCE_REGISTRY.map(src => [src.id, src]))
+  const totals = { moved: 0, cleared: 0, ids: [] as string[], byCountry: {} as Record<string, number> }
+  for (const row of rows) {
+    if (typeof row.title !== 'string') continue
+    const summary = (row.summary ?? '').split(/\s+Source: /)[0] ?? ''
+    const tags = Array.isArray(row.tags) ? row.tags.map(String) : []
+    const source = tags.map(t => byId.get(t)).find((src): src is NewsSource => src !== undefined)
+    if (!source) continue
+    const geo = inferGeo(row.title, summary, source)
+    // still in the same country: the text names it too
+    if (geo.countryCode === row.country_code) continue
+    await db('signals').where('id', row.id).update({
+      location:      geo.lat !== null && geo.lng !== null ? db.raw('ST_MakePoint(?, ?)', [geo.lng, geo.lat]) : null,
+      location_name: geo.locationName,
+      country_code:  geo.countryCode,
+    })
+    totals.ids.push(row.id)
+    totals.byCountry[row.country_code ?? '?'] = (totals.byCountry[row.country_code ?? '?'] ?? 0) + 1
+    if (geo.lat === null) totals.cleared++
+    else totals.moved++
+  }
+  if (totals.ids.length) await queueReindex(totals.ids)
+  return totals
+}
+
+/**
+ * The Dec 27, 2026 mis-pin sweep (the stats chat, claude/mispin-sweep-dec27.md; Devon passed it on at 12:14 AM ET): Indonesian and
+ * Malay "asmara" (romance) in Eritrea and "lima" (five) in Peru, Penang's George Town in the Cayman Islands, Nigeria's Niger State
+ * in Niger, Brazilian towns and people in Portugal, Turkish "mali" (financial) and Slovak "mali" (had) in Mali, Guatemala's
+ * Antigua in Antigua and Barbuda, Romania's Moldova region in Moldova. The reports of the last 60 days placed there by an outlet of
+ * that home country get today's reading (geo.ts HOME_NAMES), once; a report still in the same country is left.
+ */
+export async function repinLookalikeCountryWordsDec27(): Promise<{ moved: number; cleared: number; ids: string[]; byCountry: Record<string, number> }> {
+  const found = await db.raw(
+    `SELECT id, title, summary, tags, country_code
+       FROM signals
+      WHERE created_at > NOW() - INTERVAL '60 days'
+        AND tags @> ARRAY['rss']::text[]
+        AND country_code IN ('ER', 'PE', 'KY', 'NE', 'PT', 'ML', 'AG', 'MD')
+        AND CASE country_code
+              WHEN 'ER' THEN tags && ARRAY['my', 'id']::text[] AND (title ~* 'asmara' OR summary ~* 'asmara')
+              WHEN 'PE' THEN tags && ARRAY['my', 'id']::text[] AND (title ~* 'lima' OR summary ~* 'lima')
+              WHEN 'KY' THEN tags && ARRAY['my']::text[] AND (title ~* 'george[[:space:]]*town' OR summary ~* 'george[[:space:]]*town')
+              WHEN 'NE' THEN tags && ARRAY['ng']::text[]
+              WHEN 'PT' THEN tags && ARRAY['br']::text[]
+              WHEN 'ML' THEN tags && ARRAY['tr', 'sk']::text[] AND (title ~* 'mali' OR summary ~* 'mali')
+              WHEN 'AG' THEN tags && ARRAY['gt']::text[]
+              ELSE tags && ARRAY['ro']::text[]
+            END
+      ORDER BY created_at DESC
+      LIMIT 3000`,
+  )
+  const rows = ((found as { rows?: Array<{ id: string; title: string | null; summary: string | null; tags: unknown; country_code: string | null }> })?.rows ?? [])
+  // the feed file's outlets join the list when the news poller starts, after this runs: lay the file over it first
+  FEED_FILE.refresh()
+  const byId = new Map(NEWS_SOURCE_REGISTRY.map(src => [src.id, src]))
+  const totals = { moved: 0, cleared: 0, ids: [] as string[], byCountry: {} as Record<string, number> }
+  for (const row of rows) {
+    if (typeof row.title !== 'string') continue
+    const summary = (row.summary ?? '').split(/\s+Source: /)[0] ?? ''
+    const tags = Array.isArray(row.tags) ? row.tags.map(String) : []
+    const source = tags.map(t => byId.get(t)).find((src): src is NewsSource => src !== undefined)
+    if (!source) continue
+    const geo = inferGeo(row.title, summary, source)
+    // still in the same country: the text names it too
+    if (geo.countryCode === row.country_code) continue
+    await db('signals').where('id', row.id).update({
+      location:      geo.lat !== null && geo.lng !== null ? db.raw('ST_MakePoint(?, ?)', [geo.lng, geo.lat]) : null,
+      location_name: geo.locationName,
+      country_code:  geo.countryCode,
+    })
+    totals.ids.push(row.id)
+    totals.byCountry[row.country_code ?? '?'] = (totals.byCountry[row.country_code ?? '?'] ?? 0) + 1
+    if (geo.lat === null) totals.cleared++
+    else totals.moved++
+  }
+  if (totals.ids.length) await queueReindex(totals.ids)
+  return totals
+}
+
+/**
+ * A national team's matches are placed in its own country (Devon, Dec 28, 2026, 12:26 AM ET; geo.ts CRICKET_SIDES): the
+ * last 14 days' cricket reports from an outlet in a cricket country that were placed in another cricket country (Indian
+ * outlets' India–Sri Lanka T20 series in Sri Lanka) get today's reading, once; a report still in the same country is left.
+ */
+export async function repinNationalTeamCricketDec28(): Promise<{ moved: number; cleared: number; ids: string[]; byCountry: Record<string, number> }> {
+  const found = await db.raw(
+    `SELECT id, title, summary, tags, country_code
+       FROM signals
+      WHERE created_at > NOW() - INTERVAL '14 days'
+        AND tags @> ARRAY['rss']::text[]
+        AND country_code IN ('IN', 'PK', 'BD', 'LK', 'AF', 'AU', 'NZ', 'ZA', 'ZW')
+        AND tags && ARRAY['in', 'pk', 'bd', 'lk', 'af', 'au', 'nz', 'za', 'zw']::text[]
+        AND NOT (tags @> ARRAY[lower(country_code)]::text[])
+        AND (title ~* '(cricket|t20|odi|wicket|innings|bowler|batter|batsm|test (match|series)|क्रिकेट|टी20|विकेट|ক্রিকেট|উইকেট|کرکٹ)'
+             OR summary ~* '(cricket|t20|odi|wicket|innings|bowler|batter|batsm|test (match|series)|क्रिकेट|टी20|विकेट|ক্রিকেট|উইকেট|کرکٹ)')
+      ORDER BY created_at DESC
+      LIMIT 4000`,
+  )
+  const rows = ((found as { rows?: Array<{ id: string; title: string | null; summary: string | null; tags: unknown; country_code: string | null }> })?.rows ?? [])
+  FEED_FILE.refresh()
+  const byId = new Map(NEWS_SOURCE_REGISTRY.map(src => [src.id, src]))
+  const totals = { moved: 0, cleared: 0, ids: [] as string[], byCountry: {} as Record<string, number> }
+  for (const row of rows) {
+    if (typeof row.title !== 'string') continue
+    const summary = (row.summary ?? '').split(/\s+Source: /)[0] ?? ''
+    const tags = Array.isArray(row.tags) ? row.tags.map(String) : []
+    const source = tags.map(t => byId.get(t)).find((src): src is NewsSource => src !== undefined)
+    if (!source) continue
+    const geo = inferGeo(row.title, summary, source)
+    if (geo.countryCode === row.country_code) continue
+    await db('signals').where('id', row.id).update({
+      location:      geo.lat !== null && geo.lng !== null ? db.raw('ST_MakePoint(?, ?)', [geo.lng, geo.lat]) : null,
+      location_name: geo.locationName,
+      country_code:  geo.countryCode,
+    })
+    totals.ids.push(row.id)
+    totals.byCountry[row.country_code ?? '?'] = (totals.byCountry[row.country_code ?? '?'] ?? 0) + 1
+    if (geo.lat === null) totals.cleared++
+    else totals.moved++
+  }
+  if (totals.ids.length) await queueReindex(totals.ids)
+  return totals
+}
+
+/** Syria's polio story and the story of Sudan's reports split from it (splitSudanPolioFromSyria), for cleanSplitLinks */
+export const POLIO_STORIES = [POLIO_STORY, '97752cb8-0da0-4b7f-bc9a-5e7b0f6af8d8']
+
+/** Reports re-read per pass over one window of days (a window with more is read again) */
+const MAX_COMMON_WORD_PINS = 2000
+/** The days one query reads (the times index, idx_signals_created), newest first, with a pause after each */
+const COMMON_WORD_WINDOW_DAYS = 14
+
+/**
+ * The map pins the geocoder made from a word that only joins a sentence, or another word it is never asked about now
+ * (geo.ts COMMON_WORDS and GENERIC_PLACE_WORDS: "under", "council", "batman"...), read again once with today's place
+ * reader and no geocoder (`fromText`: a known place, else the capital of a country the text names), or no pin (Dec 25,
+ * 2026: GDELT's "Under-fire Nepal minister quits after weeks in office" of Apr 22 sat at "under", Norway; Dot's check;
+ * Devon, 12:06 PM ET: "Yes" to building it). Such pins are lowercase (the geocoder's names before Oct 11, 2026;
+ * recheckGeocodedPlaces only ever read the last 7 days), so a gazetteer place of the same name, capitalised, is left.
+ * Every report from before `before` (the repair's first attempt), read 14 days at a time from the newest with a pause
+ * between, so the live pipeline keeps the database; changed reports are reindexed.
+ */
+export async function repinCommonWordPins(
+  fromText: (text: string) => Place,
+  before: Date = new Date(),
+  pauseMs = 3_000,
+): Promise<{ repinned: number; cleared: number; windows: number; ids: string[] }> {
+  const words = commonPlaceWords()
+  const first = (await db.raw('SELECT MIN(created_at) AS first FROM signals') as { rows?: Array<{ first: Date | string | null }> })?.rows?.[0]?.first
+  const totals = { repinned: 0, cleared: 0, windows: 0, ids: [] as string[] }
+  if (!first) return totals
+  const oldest = new Date(first).getTime()
+  for (let to = before.getTime(); to > oldest; to -= COMMON_WORD_WINDOW_DAYS * 86_400_000) {
+    const from = new Date(Math.max(oldest, to - COMMON_WORD_WINDOW_DAYS * 86_400_000))
+    totals.windows++
+    // a pass changes every row it reads (a new place, or none), so the next pass reads only what's left
+    for (let pass = 0; pass < 5; pass++) {
+      const found = await db.raw(
+        `SELECT id::text AS id, title, summary, location_name
+           FROM signals
+          WHERE created_at >= ? AND created_at < ?
+            AND location_name ~ '^[a-z]' AND lower(location_name) = ANY(?::text[])
+          ORDER BY created_at DESC
+          LIMIT ${MAX_COMMON_WORD_PINS}`,
+        [from.toISOString(), new Date(to).toISOString(), words],
+      )
+      const rows = ((found as { rows?: Array<{ id: string; title: string | null; summary: string | null }> })?.rows ?? [])
+      const ids: string[] = []
+      for (const row of rows) {
+        // (not the "Source: <outlet>" line a summary may end with)
+        const own = fromText(`${row.title ?? ''} ${(row.summary ?? '').replace(/\s*Source:[\s\S]*$/, '')}`)
+        const changed = own.point && own.lat != null && own.lng != null
+          ? rowCount(await db.raw(
+            'UPDATE signals SET location_name = ?, location = ST_MakePoint(?, ?), country_code = ?, region = ? WHERE id = ?::uuid',
+            [own.name ?? null, own.lng, own.lat, own.countryCode ?? null, own.region ?? null, row.id],
+          ))
+          : rowCount(await db.raw(
+            'UPDATE signals SET location_name = NULL, location = NULL, country_code = ?, region = NULL WHERE id = ?::uuid',
+            [own.countryCode ?? null, row.id],
+          ))
+        if (changed === 0) continue
+        if (own.point) totals.repinned++
+        else totals.cleared++
+        ids.push(row.id)
+      }
+      if (ids.length) await queueReindex(ids)
+      totals.ids.push(...ids)
+      if (rows.length < MAX_COMMON_WORD_PINS) break
+    }
+    if (pauseMs > 0) await new Promise(r => setTimeout(r, pauseMs))
+  }
+  return totals
+}
+
+/**
+ * Price posts' links from another market's websites (Dec 26, 2026; Devon, 12:49 AM ET: "Yes" to finding why Pakistani
+ * gold-price articles sat with Nepal's gold reports and building a fix). Nepal's gold story of Dec 20 (8e633da5) counted
+ * app.com.pk and brecorder.com, and Egypt's dollar story of Dec 24 (d991d4d9) a Yemeni website, sa24.co: links the
+ * second-outlet finder added before it told markets apart (second-outlet.ts otherOutlets), or left by the price stories
+ * that ran across markets before Dec 24 and were split since (story-split.ts). A routine price post (correlate.ts
+ * isRoutinePrice) whose headline names no country is its outlet's market's, as the joining rule reads it (priceMarket);
+ * it keeps its own link and the links of websites of that country or of no known country (outlets-country.ts
+ * siteCountry), and drops the others. A post whose headline names its market keeps them all: there a website's country
+ * doesn't tell its article's market (a Gulf paper's "Gold price in Pakistan today"). Null when it keeps every link.
+ */
+export function linksOfMarket(row: { title: string | null; tags: unknown; original_urls: unknown },
+  homeOf: (site: string) => string | null = siteCountry): string[] | null {
+  const title = row.title ?? ''
+  if (!isRoutinePrice(title)) return null
+  if (priceMarket({ title, tags: [] })) return null
+  const market = outletHome({ tags: Array.isArray(row.tags) ? row.tags.map(String) : [] })
+  if (!market) return null
+  const urls = Array.isArray(row.original_urls) ? row.original_urls.map(String) : []
+  const own = siteOfUrl(urls[0])
+  const keep = urls.filter((url, i) => {
+    if (i === 0) return true
+    const site = siteOfUrl(url)
+    if (!site || site === own) return true
+    const home = homeOf(site)
+    return !home || home === market
+  })
+  return keep.length < urls.length ? keep : null
+}
+
+/** The database's cheap look for a price headline (linksOfMarket decides): a price, a good or a currency, as words */
+const PRICE_WORDS_SQL = String.raw`\m(prices?|rates?|gold|silver|tola|dollar|fuel|petrol|diesel)\M|سعر|أسعار|اسعار|عيار|ذهب|دولار|भाउ|मूल्य|दाम|कीमत|सुन|দাম|قیمت|\mfiyat|\mharga\M|\mgiá\M|\mprecios?\M|\mpreços?\M|\mprix\M|\mcours\M`
+
+/**
+ * The news feeds' price posts of the last `days` with more than one link lose the links of another market's websites
+ * (linksOfMarket), each only if its links haven't changed since they were read; its source count is cut to the websites
+ * it keeps, and its status is left as it is. A daily repair (index.ts), so a link that comes in by another way goes too.
+ * The feed file is laid over the feed list first (Dec 26, 2026): the repair runs at the collector's start, before the
+ * news reader lays it, and the websites only the feed file has (sa24.co among them) had no known country at its first run.
+ */
+export async function dropOtherMarketPriceLinks(days = 30, homeOf: (site: string) => string | null = siteCountry):
+  Promise<{ read: number; reports: number; links: number; ids: string[] }> {
+  FEED_FILE.refresh()
+  const since = new Date(Date.now() - days * 86_400_000)
+  const { rows } = await db.raw(
+    `SELECT id, title, tags, original_urls FROM signals
+      WHERE created_at >= ? AND tags @> ARRAY['rss'] AND cardinality(original_urls) > 1 AND title ~* ?`,
+    [since, PRICE_WORDS_SQL],
+  ) as { rows: Array<{ id: string; title: string | null; tags: unknown; original_urls: unknown }> }
+  const totals = { read: rows.length, reports: 0, links: 0, ids: [] as string[] }
+  for (const [i, row] of rows.entries()) {
+    if (i > 0 && i % 500 === 0) await new Promise(resolve => setImmediate(resolve))
+    const keep = linksOfMarket(row, homeOf)
+    if (!keep) continue
+    const before = (row.original_urls as unknown[]).map(String)
+    const sites = new Set(keep.map(siteOfUrl).filter(Boolean)).size || 1
+    const changed = await db('signals')
+      .where('id', row.id)
+      .whereRaw('original_urls = ?::text[]', [before])
+      .update({
+        original_urls: db.raw('?::text[]', [keep]),
+        source_count: db.raw('LEAST(COALESCE(source_count, 1), ?)', [sites]),
+      })
+    if (!changed) continue
+    totals.reports++
+    totals.links += before.length - keep.length
+    totals.ids.push(row.id)
+  }
+  if (totals.ids.length) await queueReindex(totals.ids).catch(() => {})
+  return totals
 }

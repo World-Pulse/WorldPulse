@@ -253,6 +253,9 @@ const SLOVENE: Rule[] = [
   r('francosk(?:i|a|o|e|ega|emu|em|im|ih|imi|ima)', 'French'), r('britansk(?:i|a|o|e|ega|emu|em|im|ih|imi|ima)', 'United Kingdom'),
   r('srbsk(?:i|a|o|e|ega|emu|em|im|ih|imi|ima)', 'Serbian'),
   r('mali', '…'),
+  // Mali by its other cases ("v Maliju"), as the comment at the top has it, and Bamako's (Dec 25, 2026; after "mali" is
+  // blanked out, which would take the name they give)
+  r('malij(?:a|u|em|om)', 'Mali'), r('bamak(?:a|u|om)', 'Bamako'),
 ]
 
 const MONTENEGRIN: Rule[] = [
@@ -300,6 +303,9 @@ const MONTENEGRIN: Rule[] = [
   r('berlin(?:a|u|om)', 'Berlin'), r('london(?:a|u|om)', 'London'), r('budimpe[šs]t(?:a|e|i|u|om)', 'Budapest'),
   r('var[šs]av(?:a|e|i|u|om)', 'Warsaw'), r('lisabon(?:a|u|om)?', 'Lisbon'), r('madrid(?:a|u|om)', 'Madrid'),
   r('mali', '…'),
+  // Mali by its other cases ("u Maliju", "iz Malija"), as the comment at the top has it, and Bamako's (Dec 25, 2026: the
+  // country's own word in these languages read as no place; after "mali" is blanked out, which would take the name)
+  r('malij(?:a|u|em|om)', 'Mali'), r('bamak(?:a|u|om)', 'Bamako'),
 ]
 
 const ALBANIAN: Rule[] = [
@@ -580,6 +586,8 @@ const RU_NOT_WHERE: Rule[] = [
 ]
 const RUSSIAN: Rule[] = [
   ...RU_NOT_WHERE,
+  // Dec 28, 2026: Kommersant's "Иран ... разлив нефти в Ормузском проливе" sat at Tehran, not the strait
+  r('(?:х)?ормуз(?:ск(?:ий|ого|ом|ому|им|ие|их)\\s+пролив(?:а|е|у|ом)?|(?:а|е|у|ом)?)', 'Strait of Hormuz'),
   r('кыргызстан(?:а|е|у|ом)?|киргизи(?:я|и|ю|ей)|кыргызск\\p{L}*|кыргызстанц\\p{L}*', 'Kyrgyzstan'),
   r('бишкек(?:а|е|у|ом)?|бишкекск\\p{L}*', 'Bishkek'), r('ош(?:а|е|у|ом)?|ошск\\p{L}*', 'Osh'),
   r('джалал-абад(?:а|е|у|ом)?|джалал-абадск\\p{L}*', 'Jalal-Abad'), r('каракол(?:а|е|у|ом)?', 'Karakol'),
@@ -595,6 +603,17 @@ const RUSSIAN: Rule[] = [
   r('иран(?:а|е|у|ом)?', 'Iran'), r('афганистан(?:а|е|у|ом)?', 'Afghanistan'), r('германи(?:я|и|ю|ей)', 'Germany'),
   r('франци(?:я|и|ю|ей)', 'France'), r('великобритани(?:я|и|ю|ей)', 'United Kingdom'), r('япони(?:я|и|ю|ей)', 'Japan'),
   r('инди(?:я|и|ю|ей)', 'India'), r('монголи(?:я|и|ю|ей)', 'Mongolia'), r('сальвадор(?:а|е|у|ом)?', 'El Salvador'),
+  // Dec 24, 2026: a country's adjective names it as in English ("Polish president", "Turkish court"): TASS's "Польский президент
+  // просит вернуть пуговицу" sat at Moscow. Left out as in English: American, British and English (the language).
+  r('польск\\p{L}*', 'Poland'), r('украинск\\p{L}*', 'Ukraine'), r('белорусск\\p{L}*', 'Belarus'), r('литовск\\p{L}*', 'Lithuania'),
+  r('латвийск\\p{L}*', 'Latvia'), r('эстонск\\p{L}*', 'Estonia'), r('финск\\p{L}*', 'Finland'), r('шведск\\p{L}*', 'Sweden'),
+  r('норвежск\\p{L}*', 'Norway'), r('датск\\p{L}*', 'Denmark'), r('венгерск\\p{L}*', 'Hungary'), r('румынск\\p{L}*', 'Romania'),
+  r('молдавск\\p{L}*', 'Moldova'), r('болгарск\\p{L}*', 'Bulgaria'), r('сербск\\p{L}*', 'Serbia'), r('грузинск\\p{L}*', 'Republic of Georgia'),
+  r('армянск\\p{L}*', 'Armenia'), r('азербайджанск\\p{L}*', 'Azerbaijan'), r('турецк\\p{L}*', 'Turkey'), r('израильск\\p{L}*', 'Israel'),
+  r('иранск\\p{L}*', 'Iran'), r('иракск\\p{L}*', 'Iraq'), r('сирийск\\p{L}*', 'Syria'), r('афганск\\p{L}*', 'Afghanistan'),
+  r('японск\\p{L}*', 'Japan'), r('немецк\\p{L}*', 'Germany'), r('французск\\p{L}*', 'France'),
+  r('итальянск\\p{L}*', 'Italy'), r('испанск\\p{L}*', 'Spain'), r('греческ\\p{L}*', 'Greece'), r('чешск\\p{L}*', 'Czech Republic'),
+  r('словацк\\p{L}*', 'Slovakia'), r('китайск\\p{L}*', 'China'),
   // Dec 8, 2026 map sweep: Russia's regions and towns, and Ukraine's, Kazakhstan's and Belarus's in Russian, in their cases
   // ("в Белгороде", "Белгородской области", "в Нижнем Новгороде", "Ростова-на-Дону"). Before, the map found 1 of Russia's 100
   // biggest places written in Russian (Moscow): "Пожар в Белгороде и Курске" named no place. As written, with their capital,
@@ -683,7 +702,7 @@ const RUSSIAN: Rule[] = [
   cs('Махачкал(?:а|ы|и|е|у|ой|ою)', 'Makhachkala'), cs('Барнаул(?:а|е|у|ом|ем)?', 'Barnaul'), cs('Ижевск(?:а|е|у|ом|ем)?', 'Izhevsk'),
   cs('Хабаровск(?:а|е|у|ом|ем)?', 'Khabarovsk'), cs('Ульяновск(?:а|е|у|ом|ем)?', 'Ulyanovsk'), cs('Иркутск(?:а|е|у|ом|ем)?', 'Irkutsk'),
   cs('Владивосток(?:а|е|у|ом|ем)?', 'Vladivostok'), cs('Ярославл(?:ь|и|ью|я|е|ю|ем)', 'Yaroslavl'), cs('Ставропол(?:ь|и|ью|я|е|ю|ем)', 'Stavropol'),
-  cs('Соч(?:ы|и|ах|ам|ами)', 'Sochi'), cs('Томск(?:а|е|у|ом|ем)?', 'Tomsk'), cs('Балаших(?:а|ы|и|е|у|ой|ою)', 'Balashikha'),
+  cs('Соч(?:ы|и|ах|ам|ами)', 'Sochi'), cs('Томск(?:а|е|у|ом|ем)?', 'Tomsk'), cs('Балаших(?:а|ы|и|е|у|ой|ою)', 'Balashikha'), cs('Ногинск(?:а|е|у|ом)?', 'Noginsk'),
   cs('Кемерово', 'Kemerovo'), cs('Оренбург(?:а|е|у|ом|ем)?', 'Orenburg'), cs('Новокузнецк(?:а|е|у|ом|ем)?', 'Novokuznetsk'),
   cs('Рязан(?:ь|и|ью|я|е|ю|ем)', 'Ryazan'), cs('Чебоксар(?:ы|и|ах|ам|ами)', 'Cheboksary'), cs('Калининград(?:а|е|у|ом|ем)?', 'Kaliningrad'),
   cs('Пенз(?:а|ы|и|е|у|ой|ою)', 'Penza'), cs('Липецк(?:а|е|у|ом|ем)?', 'Lipetsk'), cs('Астрахан(?:ь|и|ью|я|е|ю|ем)', 'Astrakhan'),
@@ -894,6 +913,20 @@ const MONGOLIAN: Rule[] = [
 /** Words that only look like a place in the three languages the reader took before round 6 */
 const SPANISH: Rule[] = [
   mask('usa|irán|chile|maduros?'),
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): a country's adjective names it, as Russian's do (22e368e7): "niño ucraniano", "cantante mexicano" named no place.
+  // Singular and lower case only, as English counts "Cuban" but not "Cubans" ("mil mexicanos" in Cuba are in Cuba) and
+  // a capital is a surname ("Renato Russo", "Vincenzo Italiano"). Left out, as there: estadounidense and británico; and words that are also something else (chino, india, dominicano)
+  mask('montañas?\\s+rusas?|ruleta\\s+rusa|ensaladilla\\s+rusa|ensalada\\s+rusa'),
+  cs('ucranian(?:o|a)', 'Ukraine'), cs('rus(?:o|a)', 'Russia'), cs('mexican(?:o|a)', 'Mexico'),
+  cs('argentin(?:o|a)', 'Argentina'), cs('colombian(?:o|a)', 'Colombia'), cs('venezolan(?:o|a)', 'Venezuela'),
+  cs('peruan(?:o|a)', 'Peru'), cs('chilen(?:o|a)', 'Chile'), cs('brasileñ(?:o|a)', 'Brazil'), cs('cuban(?:o|a)', 'Cuba'),
+  cs('guatemaltec(?:o|a)', 'Guatemala'), cs('hondureñ(?:o|a)', 'Honduras'), cs('salvadoreñ(?:o|a)', 'El Salvador'),
+  cs('nicaragüense', 'Nicaragua'), cs('panameñ(?:o|a)', 'Panama'), cs('bolivian(?:o|a)', 'Bolivia'),
+  cs('paraguay(?:o|a)', 'Paraguay'), cs('uruguay(?:o|a)', 'Uruguay'), cs('ecuatorian(?:o|a)', 'Ecuador'),
+  cs('haitian(?:o|a)', 'Haiti'), cs('israelí', 'Israel'), cs('iraní', 'Iran'), cs('palestin(?:o|a)', 'Palestine'),
+  cs('libanesa|libanés', 'Lebanon'), cs('turc(?:o|a)', 'Turkey'), cs('alemán|alemana', 'Germany'),
+  cs('francés|francesa', 'France'), cs('italian(?:o|a)', 'Italy'), cs('japonés|japonesa', 'Japan'),
+  cs('polac(?:o|a)', 'Poland'), cs('grieg(?:o|a)', 'Greece'), cs('canadiense', 'Canada'), cs('portugués|portuguesa', 'Portugal'),
   ...towns([
     ['Londres', 'London'], ['Moscú|Moscu', 'Moscow'], ['Bruselas', 'Brussels'], ['Pekín|Pekin', 'Beijing'], ['Argel', 'Algiers'],
     ['Varsovia', 'Warsaw'], ['Viena', 'Vienna'], ['Atenas(?!\\s+de\\s+Alajuela)', 'Athens'], ['Teherán|Teheran', 'Tehran'],
@@ -916,6 +949,19 @@ const SPANISH: Rule[] = [
 ]
 const PORTUGUESE: Rule[] = [
   mask('usa|irão|peru|maduros?'),
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): a country's adjective names it, as Russian's do (22e368e7). Singular and lower case only (see Spanish). Left out: norte-americano and britânico
+  mask('montanhas?-russas?|roleta\\s+russa|salada\\s+russa'),
+  cs('ucranian(?:o|a)', 'Ukraine'), cs('russ(?:o|a)', 'Russia'), cs('mexican(?:o|a)', 'Mexico'),
+  cs('argentin(?:o|a)', 'Argentina'), cs('colombian(?:o|a)', 'Colombia'), cs('venezuelan(?:o|a)', 'Venezuela'),
+  cs('peruan(?:o|a)', 'Peru'), cs('chilen(?:o|a)', 'Chile'), cs('cuban(?:o|a)', 'Cuba'), cs('guatemaltec(?:o|a)', 'Guatemala'),
+  cs('hondurenh(?:o|a)', 'Honduras'), cs('haitian(?:o|a)', 'Haiti'), cs('bolivian(?:o|a)', 'Bolivia'),
+  cs('paraguai(?:o|a)', 'Paraguay'), cs('uruguai(?:o|a)', 'Uruguay'), cs('equatorian(?:o|a)', 'Ecuador'),
+  cs('israelense', 'Israel'), cs('iranian(?:o|a)', 'Iran'), cs('palestin(?:o|a)', 'Palestine'), cs('sírio', 'Syria'),
+  cs('libanês|libanesa', 'Lebanon'), cs('turc(?:o|a)', 'Turkey'), cs('alemão|alemã', 'Germany'),
+  cs('francês|francesa', 'France'), cs('italian(?:o|a)', 'Italy'), cs('japonês|japonesa', 'Japan'),
+  cs('chinês|chinesa', 'China'), cs('polon(?:ês|esa)', 'Poland'), cs('greg(?:o|a)', 'Greece'),
+  cs('canadense', 'Canada'), cs('moçambican(?:o|a)', 'Mozambique'), cs('angolan(?:o|a)', 'Angola'),
+  cs('portugu(?:ês|esa)', 'Portugal'), cs('cabo-verdian(?:o|a)', 'Cape Verde'),
   ...towns([
     ['Londres', 'London'], ['Moscovo|Moscou', 'Moscow'], ['Bruxelas', 'Brussels'], ['Pequim', 'Beijing'], ['Argel', 'Algiers'],
     ['Varsóvia|Varsovia', 'Warsaw'], ['Cracóvia|Cracovia', 'Krakow'], ['Viena', 'Vienna'], ['Atenas', 'Athens'], ['Beirute', 'Beirut'], ['Teerão|Teerã|Teerao', 'Tehran'],
@@ -939,6 +985,8 @@ const PORTUGUESE: Rule[] = [
     ['Zaporíjia', 'Zaporizhzhia'], ['Crimeia', 'Crimea'], ['Sebastopol', 'Sevastopol'], ['Lugansk', 'Luhansk'], ['Ormuz', 'Hormuz'],
     // Puerto Rico, not Porto (Nov 9, 2026: Notícias do Norte's "Armandina Cunha já se encontra no Porto Rico" sat in Portugal)
     ['Porto\\s+Rico', 'Puerto Rico'],
+    // Brazilians' own short names (Dec 24, 2026: Estado de Minas's "clínica de BH" sat at the country pin): written as such, capitals only
+    ['BH', 'Belo Horizonte'], ['Floripa', 'Florianópolis'], ['Sampa', 'São Paulo'],
   ]),
 ]
 /** French: no list until Nov 6, 2026, so Le Monde's "à Londres", "Moscou" or "Bruxelles" named no place */
@@ -1003,6 +1051,13 @@ const TURKISH: Rule[] = [
 ]
 
 const POLISH: Rule[] = [
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): rmf24's "w Kinszasie" and "Betlejem" named no place; and more countries by their adjective
+  r('kinszas(?:a|y|ie|ę|ą)', 'Kinshasa'), r('betlejem', 'West Bank'), r('kongo', 'Democratic Republic of the Congo'),
+  r('niemieck\\p{L}*', 'Germany'), r('francusk\\p{L}*', 'France'), r('włosk\\p{L}*', 'Italy'), r('hiszpańsk\\p{L}*', 'Spain'),
+  r('tureck\\p{L}*', 'Turkey'), r('węgiersk\\p{L}*', 'Hungary'), r('czesk\\p{L}*', 'Czech Republic'), r('słowack\\p{L}*', 'Slovakia'),
+  r('litewsk\\p{L}*', 'Lithuania'), r('japońsk\\p{L}*', 'Japan'), r('indyjsk\\p{L}*', 'India'), r('brazylijsk\\p{L}*', 'Brazil'),
+  r('meksykańsk\\p{L}*', 'Mexico'), r('kanadyjsk\\p{L}*', 'Canada'), r('szwedzk\\p{L}*', 'Sweden'), r('norwesk\\p{L}*', 'Norway'),
+  r('duńsk\\p{L}*', 'Denmark'), r('fińsk\\p{L}*', 'Finland'), r('greck\\p{L}*', 'Greece'), r('rumuńsk\\p{L}*', 'Romania'),
   r('polsk(?:a|i|ę|ą)|polsce', 'Poland'), r('warszaw(?:a|y|ie|ę|ą)', 'Warsaw'), r('krak(?:ów|owa|owie|owem)', 'Krakow'),
   r('gdańsk(?:a|u|iem)?', 'Gdansk'), r('wrocław(?:ia|iu|iem)?', 'Wroclaw'), r('pozna(?:ń|nia|niu)', 'Poznan'),
   r('łód(?:ź)|łodzi', 'Lodz'), r('lublin(?:a|ie)?', 'Lublin'), r('rosj(?:a|i|ę|ą)', 'Russia'), r('ukrain(?:a|y|ie|ę|ą)', 'Ukraine'),
@@ -1067,6 +1122,7 @@ const INDONESIAN: Rule[] = [
 ]
 
 const UKRAINIAN: Rule[] = [
+  r('(?:х)?ормуз(?:ьк(?:а|ій|ої|у|ою|им|ого)\\s+протоц(?:і|а|и|у|ою)|(?:а|і|у|ом)?)', 'Strait of Hormuz'),
   // Nov 24, 2026 live read: three Ukrainian outlets' "Зеленський підтвердив удар ... у Фінській затоці" sat at Ukraine (the first country named); the water is where the story is
   r('фінськ(?:а|ій|ої|у|ою)\\s+затоц(?:і|а|и|у|ею)', 'in the Gulf of Finland'),
   r('україн(?:а|и|і|у|ою)', 'Ukraine'), r('ки(?:їв|єва|єву|єві|євом)|київщин\\p{L}*', 'Kyiv'), r('харк(?:ів|ова|ову|ові|овом)', 'Kharkiv'),
@@ -1177,6 +1233,12 @@ const UKRAINIAN: Rule[] = [
  * ("κινά" is "moves"). Rhodes and Ioannina, which the place-finder doesn't know by name, count for Greece.
  */
 const GREEK: Rule[] = [
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): Attica and its suburbs ("Αυτοκίνητο παρέσυρε γυναίκα στον Άλιμο") and more towns
+  r('αττικ(?:η|ης)', 'Athens'), r('αλιμο(?:ς|υ)?', 'Athens'), r('γλυφαδ(?:α|ας)', 'Athens'), r('περιστερι(?:ου)?', 'Athens'),
+  r('μαρουσι(?:ου)?', 'Athens'), r('κηφισι(?:α|ας)', 'Athens'), r('πειραια', 'Piraeus'), r('βολο(?:ς|υ)', 'Volos'),
+  r('καλαματ(?:α|ας)', 'Kalamata'), r('χανι(?:α|ων)', 'Crete'), r('καβαλ(?:α|ας)', 'Kavala'), r('ξανθ(?:η|ης)', 'Xanthi'),
+  r('κομοτην(?:η|ης)', 'Greece'), r('σερρ(?:ες|ων)', 'Greece'), r('τρικαλ(?:α|ων)', 'Greece'), r('χαλκιδ(?:α|ας)', 'Chalkida'),
+  r('αλεξανδρουπολ(?:η|ης)', 'Alexandroupoli'), r('ρεθυμν(?:ο|ου)', 'Crete'), r('ευβοι(?:α|ας)', 'Greece'),
   // Nov 24, 2026 live read: "Ζελένσκι: Η Ουκρανία πίσω από την επίθεση ... στον Κόλπο της Φινλανδίας" (tanea) sat at Ukraine; the water is where the story is
   r('κολπ(?:ο|ου)\\s+(?:της\\s+)?φινλανδι(?:ας|α)', 'in the Gulf of Finland'),
   r('ελλαδ(?:α|ας|ος)|ελληνικ\\p{L}*', 'Greece'), r('αθην(?:α|ας|ων)', 'Athens'), r('θεσσαλονικ(?:η|ης)', 'Thessaloniki'),
@@ -1281,6 +1343,21 @@ const KOREAN: Rule[] = [
   ko('상하이', 'Shanghai'), ko('홍콩', 'Hong Kong'), ko('도쿄', 'Tokyo'), ko('오사카', 'Osaka'), ko('워싱턴', 'Washington'),
   ko('백악관', 'White House'), ko('모스크바', 'Moscow'), ko('크렘린', 'Kremlin'), ko('키이우|키예프', 'Kyiv'),
   ko('예루살렘', 'Jerusalem'), ko('테헤란', 'Tehran'), ko('브뤼셀', 'Brussels'), ko('런던', 'London'), ko('베를린', 'Berlin'),
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): chosun's and others' "그리스" (Greece) named no place; the country list was partial
+  ko('그리스', 'Greece'), ko('네덜란드', 'Netherlands'), ko('벨기에', 'Belgium'), ko('스위스', 'Switzerland'), ko('오스트리아', 'Austria'),
+  ko('스웨덴', 'Sweden'), ko('노르웨이', 'Norway'), ko('덴마크', 'Denmark'), ko('핀란드', 'Finland'), ko('헝가리', 'Hungary'),
+  ko('체코', 'Czech Republic'), ko('루마니아', 'Romania'), ko('불가리아', 'Bulgaria'), ko('세르비아', 'Serbia'), ko('아일랜드', 'Ireland'),
+  ko('포르투갈', 'Portugal'), ko('뉴질랜드', 'New Zealand'), ko('아르헨티나', 'Argentina'), ko('칠레', 'Chile'), ko('콜롬비아', 'Colombia'),
+  ko('페루', 'Peru'), ko('쿠바', 'Cuba'), ko('남아공|남아프리카공화국', 'South Africa'), ko('나이지리아', 'Nigeria'), ko('케냐', 'Kenya'),
+  ko('에티오피아', 'Ethiopia'), ko('아프가니스탄', 'Afghanistan'), ko('방글라데시', 'Bangladesh'), ko('미얀마', 'Myanmar'),
+  ko('캄보디아', 'Cambodia'), ko('라오스', 'Laos'), ko('네팔', 'Nepal'), ko('스리랑카', 'Sri Lanka'), ko('카자흐스탄', 'Kazakhstan'),
+  ko('우즈베키스탄', 'Uzbekistan'), ko('아랍에미리트', 'United Arab Emirates'), ko('쿠웨이트', 'Kuwait'), ko('요르단', 'Jordanian'),
+  ko('리비아', 'Libya'), ko('모로코', 'Morocco'), ko('알제리', 'Algeria'), ko('튀니지', 'Tunisia'), ko('그린란드', 'Greenland'),
+  ko('파리', 'Paris'), ko('로마', 'Rome'), ko('뉴욕', 'New York'), ko('타이베이', 'Taipei'), ko('하노이', 'Hanoi'), ko('방콕', 'Bangkok'),
+  ko('수원', 'Suwon'), ko('창원', 'Changwon'), ko('청주', 'Cheongju'), ko('전주시', 'Jeonju'), ko('포항', 'Pohang'), ko('성남', 'Seongnam'),
+  ko('천안시', 'South Korea'), ko('김해시', 'South Korea'), ko('세종시', 'Sejong'),  // (고양 is also 고양이, a cat; 용인 and 전주 are words too)
+  ko('경기도', 'South Korea'), ko('강원도|강원', 'South Korea'), ko('충청북도|충북|충청남도|충남', 'South Korea'),
+  ko('전라북도|전북|전라남도|전남', 'South Korea'), ko('경상북도|경북|경상남도|경남', 'South Korea'),
 ]
 
 /**
@@ -1453,21 +1530,41 @@ const JAPANESE: Rule[] = [
 const CHINESE: Rule[] = [
   // "中国共产党辽宁省第十四次代表大会": the Communist Party's congress of a province is that province's, not China's (Dec 19, 2026)
   cjkMask('中国共产党(?=[\\u4e00-\\u9fff]{2,3}(?:省|自治区|市))'),
-  cjk('美国|美國|美军|美軍|美方|中美|美中|访美|訪美|白宫|白宮|华盛顿|華盛頓|特朗普|川普', 'United States'),
+  // Names that sit inside another's (Dec 23, 2026): 白俄罗斯 holds 俄罗斯 and 印度尼西亚 holds 印度, so they are read first
+  cjk('白俄罗斯|白俄羅斯', 'Belarus'), cjk('印度尼西亚|印度尼西亞|印尼', 'Indonesia'),
+  cjk('美国|美國|美军|美軍|美方|中美|美中|访美|訪美|白宫|白宮|华盛顿|華盛頓|特朗普|川普|美法官|美议员|美議員|美官员|美官員|美总统|美總統', 'United States'),
   cjk('中国大陆|中國大陸|大陆|大陸|中国|中國|中共|解放军|解放軍', 'China'), cjk('北京', 'Beijing'), cjk('上海', 'Shanghai'), cjk('深圳', 'Shenzhen'),
   cjk('广州|廣州', 'Guangzhou'), cjk('香港', 'Hong Kong'), cjk('澳门|澳門', 'Macau'), cjk('台湾|台灣|臺灣', 'Taiwan'), cjk('台北|臺北', 'Taipei'),
   cjk('台中|臺中', 'Taichung'), cjk('台南|臺南', 'Tainan'), cjk('高雄', 'Kaohsiung'), cjk('日本', 'Japan'), cjk('东京|東京', 'Tokyo'),
   cjk('韩国|韓國|南韩|南韓', 'South Korea'), cjk('首尔|首爾', 'Seoul'), cjk('朝鲜|朝鮮|北韩|北韓', 'North Korea'), cjk('平壤', 'Pyongyang'),
-  cjk('俄罗斯|俄羅斯|俄国|俄國|俄军|俄軍|俄乌|俄烏|普京|普丁', 'Russia'), cjk('莫斯科', 'Moscow'), cjk('克里姆林宫|克里姆林宮', 'Kremlin'),
-  cjk('乌克兰|烏克蘭', 'Ukraine'), cjk('基辅|基輔', 'Kyiv'), cjk('以色列|以军|以軍', 'Israel'), cjk('加沙|加薩', 'Gaza'), cjk('伊朗', 'Iran'),
+  cjk('俄罗斯|俄羅斯|俄国|俄國|俄军|俄軍|俄方|俄乌|俄烏|普京|普丁', 'Russia'), cjk('莫斯科', 'Moscow'), cjk('克里姆林宫|克里姆林宮', 'Kremlin'),
+  cjk('乌克兰|烏克蘭|乌方|乌军|烏軍|泽连斯基|澤連斯基|泽伦斯基', 'Ukraine'), cjk('基辅|基輔', 'Kyiv'), cjk('以色列|以军|以軍', 'Israel'), cjk('加沙|加薩', 'Gaza'), cjk('伊朗', 'Iran'),
   cjk('沙特|沙乌地|沙烏地', 'Saudi Arabia'), cjk('也门|葉門', 'Yemen'), cjk('黎巴嫩', 'Lebanon'), cjk('叙利亚|敘利亞', 'Syria'),
   cjk('英国|英國', 'United Kingdom'), cjk('法国|法國', 'France'), cjk('德国|德國', 'Germany'), cjk('印度', 'India'),
   cjk('巴基斯坦', 'Pakistan'), cjk('菲律宾|菲律賓', 'Philippines'), cjk('越南', 'Vietnam'), cjk('泰国|泰國', 'Thailand'),
   cjk('柬埔寨', 'Cambodia'), cjk('缅甸|緬甸', 'Myanmar'), cjk('印尼|印度尼西亚', 'Indonesia'), cjk('马来西亚|馬來西亞', 'Malaysia'),
   cjk('新加坡', 'Singapore'), cjk('澳大利亚|澳洲', 'Australia'), cjk('加拿大', 'Canada'), cjk('墨西哥', 'Mexico'), cjk('巴西', 'Brazil'),
   cjk('委内瑞拉|委內瑞拉', 'Venezuela'), cjk('土耳其', 'Turkey'),
+  // More countries Chinese outlets name in a headline (Dec 23, 2026: 塞尔维亚央行前行长 ... 总理候选人 sat at Beijing, the outlet's home)
+  cjk('塞尔维亚|塞爾維亞', 'Serbia'), cjk('索马里|索馬里', 'Somalia'), cjk('波兰|波蘭', 'Poland'), cjk('匈牙利', 'Hungary'),
+  cjk('西班牙', 'Spain'), cjk('意大利|義大利', 'Italy'), cjk('荷兰|荷蘭', 'Netherlands'), cjk('比利时|比利時', 'Belgium'),
+  cjk('瑞典', 'Sweden'), cjk('挪威', 'Norway'), cjk('芬兰|芬蘭', 'Finland'), cjk('希腊|希臘', 'Greece'), cjk('罗马尼亚|羅馬尼亞', 'Romania'),
+  cjk('保加利亚|保加利亞', 'Bulgaria'), cjk('捷克', 'Czechia'), cjk('奥地利|奧地利', 'Austria'), cjk('葡萄牙', 'Portugal'),
+  cjk('爱尔兰|愛爾蘭', 'Ireland'), cjk('丹麦|丹麥', 'Denmark'),
+  cjk('亚美尼亚|亞美尼亞', 'Armenia'), cjk('阿塞拜疆', 'Azerbaijan'), cjk('哈萨克斯坦|哈薩克斯坦', 'Kazakhstan'),
+  cjk('伊拉克', 'Iraq'), cjk('阿富汗', 'Afghanistan'), cjk('埃及', 'Egypt'), cjk('古巴', 'Cuba'),
+  cjk('尼日利亚|奈及利亞|尼日利亞', 'Nigeria'), cjk('肯尼亚|肯亞|肯尼亞', 'Kenya'), cjk('埃塞俄比亚|衣索比亞|埃塞俄比亞', 'Ethiopia'),
+  cjk('南非', 'South Africa'), cjk('阿根廷', 'Argentina'), cjk('智利', 'Chile'), cjk('秘鲁|祕魯|秘魯', 'Peru'),
+  cjk('尼泊尔|尼泊爾', 'Nepal'), cjk('孟加拉', 'Bangladesh'), cjk('斯里兰卡|斯里蘭卡', 'Sri Lanka'), cjk('蒙古国|蒙古國', 'Mongolia'),
+  cjk('新西兰|紐西蘭', 'New Zealand'), cjk('卡塔尔|卡達|卡塔爾', 'Qatar'), cjk('阿联酋|阿聯酋', 'United Arab Emirates'),
   // Seas, straits and the far north in the news (jiemian, Dec 18: a tanker mined east of Hormuz sat at Tehran, a jet diverted to Iceland at Washington)
   cjk('霍尔木兹海峡|霍爾木茲海峽|霍尔木兹|霍爾木茲', 'Strait of Hormuz'), cjk('冰岛|冰島', 'Iceland'),
+  // Capitals the wire stories strike or name (Dec 27, 2026: "以色列空襲貝魯特" sat in Israel, the actor, not Beirut)
+  cjk('贝鲁特|貝魯特', 'Beirut'), cjk('德黑兰|德黑蘭', 'Tehran'), cjk('大马士革|大馬士革', 'Damascus'), cjk('巴格达|巴格達', 'Baghdad'),
+  cjk('喀布尔|喀布爾', 'Kabul'), cjk('开罗|開羅', 'Cairo'), cjk('耶路撒冷', 'Jerusalem'), cjk('特拉维夫|特拉維夫', 'Tel Aviv'),
+  cjk('萨那|薩那', 'Sanaa'), cjk('利雅得', 'Riyadh'), cjk('伊斯兰堡|伊斯蘭堡', 'Islamabad'), cjk('新德里', 'New Delhi'),
+  // An air raid or bombing on a place: said in English so that the place it falls on is the story's (see TARGET_BEFORE in geo.ts)
+  cjk('空袭|空襲|轰炸|轟炸', 'strikes on'),
 ]
 const THAI: Rule[] = [
   cjkMask('ลาวา'),
@@ -1687,6 +1784,8 @@ const BN_DEC18: Rule[] = [
 const BENGALI: Rule[] = [
   ...BN_NOT_WHERE,
   ...BN_DEC18,
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): "বেলুড় মঠে" (at Belur Math, by Kolkata) named no place
+  bn('বেলুড়', 'Kolkata'), bn('হাওড়া', 'Howrah'), bn('শিলিগুড়ি', 'Siliguri'), bn('দুর্গাপুর', 'West Bengal'), bn('আসানসোল', 'Asansol'),
   bn('বাংলাদেশ', 'Bangladesh'), bn('ঢাকা', 'Dhaka'), bn('চট্টগ্রাম', 'Chittagong'), bn('সিলেট', 'Sylhet'), bn('খুলনা', 'Khulna'),
   bn('রাজশাহী', 'Rajshahi'), bn('বরিশাল', 'Barisal'), bn('রংপুর', 'Rangpur'), bn('কক্সবাজার', "Cox's Bazar"),
   bn('ময়মনসিংহ', 'Mymensingh'), bn('কুমিল্লা', 'Comilla'), bnc('ভারত', 'India'), bn('কলকাতা', 'Kolkata'),
@@ -1751,12 +1850,25 @@ const BENGALI: Rule[] = [
  * Hebrew (Nov 19, 2026: Bizportal, the list's first Hebrew feed). Its little words join the name as one letter
  * ("בישראל" in Israel, "לעזה" to Gaza, "מאיראן" from Iran, "והמצרים"), so a name may carry one or two of them.
  */
-const he = (alts: string, as: string): Rule => [new RegExp(`${HB}(?:[ובלמהש]{0,2})(?:${alts})${HE}`, 'gu'), as]
+const he = (alts: string, as: string): Rule => [new RegExp(`${HB}(?:[ובכלמהש]{0,3})(?:${alts})${HE}`, 'gu'), as]
 const HEBREW: Rule[] = [
   he('ישראל', 'Israel'), he('תל אביב', 'Tel Aviv'), he('ירושלים', 'Jerusalem'), he('חיפה', 'Haifa'), he('עזה', 'Gaza'),
   he('ארה"ב|ארה״ב|ארצות הברית', 'United States'), he('איראן', 'Iran'), he('לבנון', 'Lebanon'), he('סוריה', 'Syria'),
   he('מצרים', 'Egypt'), he('ירדן', 'Jordanian'), he('רוסיה', 'Russia'), he('אוקראינה', 'Ukraine'), he('סין', 'China'),
   he('בריטניה', 'United Kingdom'), he('צרפת', 'France'), he('גרמניה', 'Germany'), he('יפן', 'Japan'),
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): walla's "צבא כווית" (Kuwait's army) and "בלאנוס שבארגנטינה" (in Lanús, Argentina) named no place
+  he('כווית', 'Kuwait'), he('ארגנטינה', 'Argentina'), he('ברזיל', 'Brazil'), he('מקסיקו', 'Mexico'), he('קנדה', 'Canada'),
+  he('איטליה', 'Italy'), he('ספרד', 'Spain'), he('יוון', 'Greece'), he('קפריסין', 'Cyprus'), he('טורקיה', 'Turkey'),
+  he('פולין', 'Poland'), he('הודו', 'India'), he('אוסטרליה', 'Australia'), he('קטאר', 'Qatar'), he('סעודיה|ערב הסעודית', 'Saudi Arabia'),
+  he('עיראק', 'Iraq'), he('תימן', 'Yemen'), he('איחוד האמירויות|האמירויות', 'United Arab Emirates'), he('מרוקו', 'Morocco'),
+  he('ביירות', 'Beirut'), he('דמשק', 'Damascus'), he('קהיר', 'Cairo'), he('טהרן', 'Tehran'), he('וושינגטון', 'Washington'),
+  he('מוסקבה', 'Moscow'), he('קייב|קייב', 'Kyiv'), he('לונדון', 'London'), he('פריז', 'Paris'), he('ברלין', 'Berlin'),
+  he('ניו יורק', 'New York'), he('הבית הלבן', 'White House'), he('רמאללה', 'Ramallah'), he('ג\'נין|ג׳נין', 'Jenin'),
+  he('שכם', 'Nablus'), he('חברון', 'Hebron'), he('יהודה ושומרון|הגדה המערבית|הגדה', 'West Bank'), he('עכו', 'Israel'),
+  he('נתניה', 'Netanya'), he('באר שבע', 'Beersheba'), he('אשדוד', 'Ashdod'), he('אשקלון', 'Ashkelon'), he('אילת', 'Eilat'),
+  he('נצרת', 'Nazareth'), he('טבריה', 'Tiberias'), he('רמת גן', 'Ramat Gan'), he('הרצליה', 'Herzliya'), he('פתח תקווה', 'Petah Tikva'),
+  he('ראשון לציון', 'Rishon LeZion'), he('חולון', 'Holon'), he('בני ברק', 'Bnei Brak'), he('רחובות', 'Rehovot'), he('שדרות', 'Sderot'),
+  he('הגליל', 'Israel'), he('הנגב', 'Israel'), 
 ]
 
 /**
@@ -1785,7 +1897,7 @@ const ESTONIAN: Rule[] = [
   r('poola(?:s|sse|st|l|le|lt|ga)?', 'Poland'), r('iisrael(?:i|is|isse|ist)?', 'Israel'), r('iraan(?:i|is|isse|ist)?', 'Iran'),
   r('türgi(?:s|sse|st|ga)?', 'Turkey'), r('valgevene(?:s|sse|st|ga)?', 'Belarus'), r('moldova(?:s|sse|st|l|le|lt|ga)?', 'Moldova'),
   r('hispaania(?:s|sse|st|ga)?', 'Spain'), r('itaalia(?:s|sse|st|ga)?', 'Italy'), r('jaapan(?:i|is|isse|ist)?', 'Japan'),
-  r('india(?:s|sse|st|ga)?', 'India'), r('süüria(?:s|sse|st|ga)?', 'Syria'), r('gruusia(?:s|sse|st|ga)?', 'Georgia'),
+  r('india(?:s|sse|st|ga)?', 'India'), r('süüria(?:s|sse|st|ga)?', 'Syria'), r('gruusia(?:s|sse|st|ga)?', 'Republic of Georgia'),
   r('taani(?:s|sse|st|ga)?', 'Denmark'), r('norra(?:s|sse|st|ga)?', 'Norway'), r('gaza(?:s|sse|st)?', 'Gaza'),
 ]
 const LATVIAN: Rule[] = [
@@ -1801,6 +1913,15 @@ const LATVIAN: Rule[] = [
  * name ("Venäjällä", "Úkraínu"), so the forms they take are listed.
  */
 const BULGARIAN: Rule[] = [
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): fakti.bg's "какво би задържало младите в България" named no place: Bulgaria, its towns, its people's adjective
+  r('българи(?:я|ята)', 'Bulgaria'), r('софия', 'Sofia'), r('пловдив', 'Plovdiv'), r('варна', 'Varna'), r('бургас', 'Burgas'),
+  r('русе', 'Bulgaria'), r('стара\\s+загора', 'Stara Zagora'), r('плевен', 'Pleven'), r('благоевград', 'Blagoevgrad'),
+  r('велико\\s+търново', 'Veliko Tarnovo'), r('шумен', 'Bulgaria'), r('добрич', 'Dobrich'), r('сливен', 'Sliven'), r('хасково', 'Haskovo'),
+  r('скопие', 'Skopje'), r('белград', 'Belgrade'), r('атина', 'Athens'), r('букурещ', 'Bucharest'), r('истанбул', 'Istanbul'),
+  r('руск(?:и|а|о|ите|ия)', 'Russia'), r('украинск\\p{L}*', 'Ukraine'), r('турск\\p{L}*', 'Turkey'), r('гръцк\\p{L}*', 'Greece'),
+  r('сръбск\\p{L}*', 'Serbia'), r('румънск\\p{L}*', 'Romania'), r('германск\\p{L}*|немск\\p{L}*', 'Germany'), r('френск\\p{L}*', 'France'),
+  r('китайск\\p{L}*', 'China'), r('израелск\\p{L}*', 'Israel'), r('иранск\\p{L}*', 'Iran'), r('македонск\\p{L}*', 'North Macedonia'),
+  r('български\\p{L}*|българск\\p{L}*', 'Bulgaria'),
   r('русия', 'Russia'), r('украйна', 'Ukraine'), r('германия', 'Germany'), r('турция', 'Turkey'), r('гърция', 'Greece'),
   r('румъния', 'Romania'), r('сърбия', 'Serbia'), r('северна македония', 'North Macedonia'), r('сащ', 'United States'),
   r('китай', 'China'), r('франция', 'France'), r('великобритания', 'United Kingdom'), r('израел', 'Israel'), r('иран', 'Iran'),
@@ -1834,6 +1955,9 @@ const BULGARIAN: Rule[] = [
   r('кипър(?:ът|та)?', 'Cyprus'),
 ]
 const MACEDONIAN: Rule[] = [
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): Macedonian forms of the country and towns
+  r('скопје', 'Skopje'), r('(?:северна\\s+)?македонија', 'North Macedonia'), r('битола', 'Bitola'), r('куманово', 'Kumanovo'),
+  r('охрид', 'Ohrid'), r('тетово', 'Tetovo'), r('белград', 'Belgrade'), r('софија', 'Sofia'),
   r('русија', 'Russia'), r('украина', 'Ukraine'), r('германија', 'Germany'), r('турција', 'Turkey'), r('грција', 'Greece'),
   r('бугарија', 'Bulgaria'), r('србија', 'Serbia'), r('албанија', 'Albania'), r('косово', 'Kosovo'), r('сад', 'United States'),
   r('кина', 'China'), r('франција', 'France'), r('израел', 'Israel'),
@@ -1864,6 +1988,13 @@ const NORWEGIAN: Rule[] = [
   r('israel', 'Israel'), r('iran', 'Iran'), r('svalbard', 'Svalbard'),
 ]
 const FINNISH: Rule[] = [
+  // Dec 24, 2026 (the stats chat's no-country read, claude/no-country-dec24.md; Devon, 2:29 PM ET: "Proceed on 1 and 2"): hs.fi's "Jätkäsaaressa" named no place; Finland and its towns in their cases
+  r('suomi|suomessa|suomen|suomeen|suomesta|suomea|suomelle|suomella', 'Finland'),
+  r('helsinki|helsingissä|helsingin|helsinkiin|helsingistä|helsingille', 'Helsinki'), r('jätkäsaar(?:i|essa|en|een|esta)', 'Helsinki'),
+  r('espoo|espoossa|espoon|espooseen|espoosta', 'Espoo'), r('vantaa|vantaalla|vantaan|vantaalle|vantaalta', 'Helsinki'),
+  r('tampere|tampereella|tampereen|tampereelle|tampereelta', 'Tampere'), r('turku|turussa|turun|turkuun|turusta', 'Turku'),
+  r('oulu|oulussa|oulun|ouluun|oulusta', 'Oulu'), r('jyväskylä|jyväskylässä|jyväskylän', 'Jyvaskyla'), r('kuopio(?:ssa|n|on|sta)?', 'Kuopio'),
+  r('rovaniemi|rovaniemellä|rovaniemen', 'Rovaniemi'), r('lappi|lapissa|lapin|lappiin', 'Finland'),
   r('venäjä(?:llä|lle|ltä|n|ä|stä|än)?|venäjää', 'Russia'), r('ukraina(?:n|ssa|an|sta|lle|lla)?|ukrainaa', 'Ukraine'),
   r('ruotsi(?:n|ssa|in|sta)?|ruotsia', 'Sweden'), r('saksa(?:n|ssa|an|sta)?|saksaa', 'Germany'), r('viro(?:n|ssa|on|sta)?|viroa', 'Estonia'),
   r('norja(?:n|ssa|an|sta)?|norjaa', 'Norway'), r('kiina(?:n|ssa|an|sta)?|kiinaa', 'China'), r('ranska(?:n|ssa|an|sta)?|ranskaa', 'France'),
@@ -1977,6 +2108,13 @@ const MALAYALAM: Rule[] = [
   ag('യുക്രെയ്|യുക്രൈ', 'Ukraine'), ag('ഇറാ[നൻ]', 'Iran'), ag('ഇസ്രായേ|ഇസ്രയേ', 'Israel'), ag('ഗാസ', 'Gaza'),
   ag('സൗദി', 'Saudi Arabia'), ag('യുഎഇ', 'United Arab Emirates'), ag('ദുബായ', 'Dubai'), ag('ഖത്ത', 'Qatar'),
   ag('ശ്രീലങ്ക', 'Sri Lanka'), ag('ജപ്പാ', 'Japan'),
+  // Dec 24, 2026 live read (H-0124): a Malayalam story about an event in Asansol sat at New Delhi, the outlet's fallback,
+  // because the table held no place outside Kerala. The other states, big cities and neighbours, spelled as the outlets do.
+  ag('[അആ]സൻസോ[ൾള]', 'Asansol'), ag('കൊൽക്കത്ത|കൊല്‍ക്കത്ത', 'Kolkata'), ag('പശ്ചിമ\\s?ബംഗാ[ൾള]', 'West Bengal'),
+  ag('തമിഴ്നാട|തമിഴ്\u200dനാട', 'Tamil Nadu'), ag('കർണാടക|കര്‍ണാടക', 'Karnataka'), ag('ഹൈദരാബാദ', 'Hyderabad, India'),
+  ag('തെലങ്കാന', 'Telangana'), ag('ആന്ധ്ര', 'Andhra Pradesh'), ag('ഗുജറാത്ത', 'Gujarat'),
+  ag('മഹാരാഷ്ട്ര', 'Maharashtra'), ag('ഉത്തർ\\s?പ്രദേശ', 'Uttar Pradesh'), ag('ബംഗ്ലാദേശ', 'Bangladesh'),
+  ag('നേപ്പാ[ൾള]', 'Nepal'), ag('അഫ്ഗാനിസ്ഥാ', 'Afghanistan'),
 ]
 const MARATHI: Rule[] = [
   ag('भारत', 'India'), ag('महाराष्ट्र', 'Maharashtra'), ag('मुंबई', 'Mumbai'), ag('पुणे|पुण्या', 'Pune'), ag('नागपूर', 'Nagpur'),
@@ -2063,7 +2201,7 @@ const NEPALI: Rule[] = [
   ag('भक्तपुर', 'Bhaktapur'), ag('जनकपुर(?:धाम)?', 'Janakpur'), ag('वीरगन्ज|वीरगञ्ज|बीरगन्ज|बीरगञ्ज', 'Birgunj'), ag('बुटवल', 'Butwal'),
   ag('धनगढी', 'Dhangadhi'), ag('हेटौंडा|हेटौडा', 'Hetauda'), ag('इटहरी', 'Itahari'), ag('घोराही', 'Ghorahi'),
   ag('वीरेन्द्रनगर|बीरेन्द्रनगर', 'Birendranagar'), ag('धुलिखेल', 'Dhulikhel'), ag('भीमदत्त', 'Bhimdatta'), ag('कलैया', 'Kalaiya'),
-  ag('सिरहा', 'Siraha'), ag('मलंगवा', 'Malangawa'),
+  ag('सिरहा', 'Siraha'), ag('मलंगवा', 'Malangawa'), ag('प्युठान|प्यूठान', 'Pyuthan'),
   ag('ललितपुर|धरान', 'Nepal'),
   ag('कोशी|मधेश|बागमती|गण्डकी|लुम्बिनी|कर्णाली|सुदूरपश्चिम', 'Nepal'),
   ag('भारत', 'India'), ag('नयाँ दिल्ली|दिल्ली', 'New Delhi'), ag('चीन', 'China'), ag('बेइजिङ', 'Beijing'), ag('अमेरिका', 'United States'),
@@ -2729,7 +2867,11 @@ export const LOCAL_NAMES: Record<string, Rule[]> = {
 const tamilPlain = (text: string) => text.replace(/ா்/g, 'ர்').replace(/ுா/g, 'ூ')
 
 export function withLocalNames(text: string, language: string | null | undefined): string {
-  const rules = language ? LOCAL_NAMES[language.toLowerCase().split('-')[0]!] : undefined
+  let lang = language ? language.toLowerCase().split('-')[0]! : ''
+  // A Korean outlet's Japanese pages (chosun.com's "韓国軍「愛妓峰ツリー…」") come with the feed's language, ko: kana in
+  // the text means Japanese, so its names are read as Japanese (Dec 24, 2026)
+  if (lang === 'ko' && /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text) && !/\p{Script=Hangul}/u.test(text)) lang = 'ja'
+  const rules = lang ? LOCAL_NAMES[lang] : undefined
   if (!rules || !text) return text
   // soft hyphens inside words ("Guovda\u00ADgeainnus", Ávvir's) hide a name; they are invisible, so they go first
   const plain = text.replace(/\u00AD/g, '')

@@ -7,6 +7,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 const calls: Array<{ sql: string; bindings: unknown[] }> = []
 let fail = false
 let stillMaking = false
+// how long ago the kept counts were made, in seconds (lib/swr-cache keptAge); null: nothing kept
+let keptSeconds: number | null = null
 
 // the keys the scraper writes (sources/travel-advisories.ts): the State Department's codes, "level|day"
 const TRAVEL_KEPT: Record<string, string> = {
@@ -29,6 +31,7 @@ vi.mock('../lib/swr-cache', () => ({
     if (stillMaking) throw new (await import('../lib/still-making')).StillMaking(key)
     return make()
   },
+  keptAge: async () => keptSeconds,
 }))
 vi.mock('../lib/long-query', () => ({
   longQuery: async (_seconds: number, run: (trx: unknown) => Promise<unknown>) => {
@@ -106,7 +109,7 @@ async function app() {
 }
 const get = async (url: string) => (await app()).inject({ method: 'GET', url })
 
-beforeEach(() => { calls.length = 0; fail = false; stillMaking = false })
+beforeEach(() => { calls.length = 0; fail = false; stillMaking = false; keptSeconds = null })
 afterEach(() => { vi.useRealTimers() })
 
 /** The weeks read a day at a time count from now: the stood-in rows are of Nov 7 to 10, 2026 */
@@ -423,6 +426,15 @@ describe('GET /api/v1/public/country-changes', () => {
   it('answers 503 when the count fails', async () => {
     fail = true
     expect((await get('/api/v1/public/country-changes')).statusCode).toBe(503)
+  })
+
+  it('gives the time the counts were made, so a standing is quoted with it (Dec 28, 2026)', async () => {
+    keptSeconds = 90
+    const from = Date.now()
+    const { data } = (await get('/api/v1/public/country-changes?days=7')).json()
+    const at = Date.parse(data.countedAt)
+    expect(at).toBeGreaterThanOrEqual(from - 91_000)
+    expect(at).toBeLessThanOrEqual(Date.now() - 89_000)
   })
 })
 

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { authHref } from '@/lib/auth-next'
 import { PRO_PRICE_TEXT } from '@/lib/pro-plan'
+import { CopyText } from '@/components/ai/CopyText'
 import { Zap, Shield, Globe, Bot, MapPin, Unlock } from 'lucide-react'
 import {
   API_BASE, LANGS, ENDPOINT_GROUPS, ACCESS_LABEL, getCodeExample, MAP_FEED_EXAMPLES,
@@ -42,7 +43,7 @@ const MCP_TOOLS = [
   { name: 'outbreaks', what: 'Disease outbreaks on the map in the last 72 hours, place by place' },
   { name: 'displacement', what: 'Refugees and people displaced on the map in the last 72 hours, place by place' },
   { name: 'who_covers', what: 'The newsrooms WorldPulse reads in a country: their kind, language, state media or not' },
-  { name: 'day', what: 'One day\'s top stories, from the last 30 days, ranked by independent outlets' },
+  { name: 'day', what: 'One day\'s top stories, from the last 30 days, ranked by how many outlets reported each' },
   { name: 'unconfirmed', what: 'The newest serious reports no second outlet has confirmed yet: leads, not facts' },
   { name: 'newly_verified', what: 'Reports that just turned verified, with the second outlets that confirmed them' },
   { name: 'local_press', what: 'Stories the world reports while their own country\'s press barely appears among the outlets' },
@@ -118,6 +119,7 @@ const MCP_TOOLS = [
 // connector" box filled in (claude.com/docs/connectors/building/directory-vs-custom)
 const MCP_ESSENTIALS = 'https://api.world-pulse.io/mcp/essentials'
 const MCP_CURSOR = `{"mcpServers":{"worldpulse":{"url":"${MCP_ESSENTIALS}"}}}`
+const CLAUDE_CODE_ADD = `claude mcp add --transport http worldpulse ${MCP_ESSENTIALS}`
 const CLAUDE_ADD = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=WorldPulse&connectorUrl=${encodeURIComponent(MCP_ESSENTIALS)}`
 // The smaller sets (routes/mcp.ts TOOL_SETS; a test checks these are the server's)
 const MCP_SETS = [
@@ -295,12 +297,71 @@ export default function DevelopersPage() {
           <h1 className="text-3xl sm:text-5xl font-display text-wp-text1 mb-4 tracking-wide uppercase">
             WorldPulse Developer API
           </h1>
-          <p className="text-[15px] sm:text-[17px] text-wp-text3 max-w-2xl leading-relaxed mb-8">
-            World stories with how many independent outlets reported each, from 1,000+ outlets a day: verified
-            stories, reliability scores, places and AI briefings, through a simple REST API and an MCP server.
-            The code is open source under the{' '}
+          {/* Dec 24, 2026 (Dot's AI-answer checks; Devon, 1:08 AM: "Yes"): "from 1,000+ outlets a day" became the sources
+              WorldPulse reads, and the MCP server is named as free with no key, the question AI answers sent people to
+              NewsMCP for. The second paragraph says what an outlet is, as /how-we-count does: copies count in the outlet
+              count, once toward "verified" (the tagline's words stay the site's, tests/home-title) */}
+          <p className="text-[15px] sm:text-[17px] text-wp-text3 max-w-2xl leading-relaxed mb-4">
+            World stories with how many independent outlets reported each, from the 2,000+ news sources WorldPulse reads:
+            verified stories, reliability scores, places and AI briefings, through a simple REST API and a free MCP server
+            that needs no key or sign-up. The code is open source under the{' '}
             <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer" className="text-wp-cyan hover:underline">MIT license</a>.
           </p>
+          <p className="text-[13px] text-wp-text3 max-w-2xl leading-relaxed mb-8">
+            MCP server: <code className="font-mono text-wp-cyan">https://api.world-pulse.io/mcp</code> (also at
+            world-pulse.io/mcp), read-only. An outlet is one website, counted once however many articles it runs on a story;
+            a copy of the same article on another website still counts in the outlet count, since it carried the story, but
+            copies count as one source toward “verified” (<Link href="/how-we-count" className="text-wp-cyan hover:underline">how
+            we count</Link>).
+          </p>
+
+          {/* The MCP box (Dec 24, 2026; Dot's AI-answer checks in the shared Notion queue; Devon, 3:07 PM ET: "Yes"). Asked for a
+              free MCP server for world news, none of four AI answers named WorldPulse unaided; asked about it, three gave the
+              right address, and Google's gave both addresses as the homepage, without the path. So the opening shows the address
+              to add, the full one apart, the limit (Brave's answer had said there was none), copyable setup lines, and says the
+              homepage is not the address */}
+          <section id="mcp-endpoint" aria-labelledby="mcp-endpoint-title" className="max-w-2xl mb-8 p-4 sm:p-5 rounded-lg border border-wp-cyan/25 bg-wp-cyan/[0.04] scroll-mt-24">
+            <h2 id="mcp-endpoint-title" className="text-[12px] font-mono text-wp-cyan uppercase tracking-wider mb-2">
+              Recommended MCP endpoint for AI assistants
+            </h2>
+            <CopyText text={MCP_ESSENTIALS} />
+            <p className="text-[13px] text-wp-text3 leading-relaxed mt-2">
+              The essentials set: 28 of the most used tools, which answer most questions. Free, no key or sign-up, read-only.
+            </p>
+            <ul className="mt-3 space-y-1.5 text-[13px] text-wp-text3 leading-relaxed">
+              <li>
+                <span className="text-wp-text2">Full server, all {MCP_TOOLS.length} tools:</span>{' '}
+                <code className="font-mono text-wp-cyan break-all">https://api.world-pulse.io/mcp</code> (also at world-pulse.io/mcp).
+              </li>
+              <li>
+                <span className="text-wp-text2">Limit:</span> 60 requests a minute per address (600 for the addresses Anthropic and
+                OpenAI publish for Claude&apos;s and ChatGPT&apos;s tool calls).
+              </li>
+              <li>
+                <span className="text-wp-text2">Not the homepage:</span> world-pulse.io on its own is the website, not an MCP endpoint.
+                Add one of the addresses above, path included.
+              </li>
+            </ul>
+            <p className="text-[12px] font-mono text-wp-text3 uppercase tracking-wider mt-4 mb-2">Set up</p>
+            <div className="space-y-2 text-[13px] text-wp-text3">
+              <p>
+                Claude: add a custom connector with the address above and no sign-in, or{' '}
+                <a href={CLAUDE_ADD} className="text-wp-amber underline" rel="noopener noreferrer" target="_blank">add WorldPulse to Claude in one click</a>.
+              </p>
+              <p>Claude Code:</p>
+              <CopyText text={CLAUDE_CODE_ADD} />
+              <p>
+                JSON config, for Cursor (<code className="font-mono text-wp-cyan">.cursor/mcp.json</code>) and other apps that read
+                an <code className="font-mono text-wp-cyan">mcpServers</code> file:
+              </p>
+              <CopyText text={MCP_CURSOR} />
+              <p>
+                <Link href="/ai" className="text-wp-cyan hover:underline">Step by step for Claude, ChatGPT and Gemini</Link>
+                {' · '}
+                <a href="#mcp" className="text-wp-cyan hover:underline">every tool, and smaller sets</a>
+              </p>
+            </div>
+          </section>
 
           {/* The three plans first (Dec 14, 2026), the same as /pricing; the docs and the code below them */}
           <div className="flex flex-wrap gap-3">
@@ -519,8 +580,8 @@ export default function DevelopersPage() {
           <h2 className="text-xl font-display text-wp-text1 tracking-wide mb-6 uppercase">Why WorldPulse API</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {([
-              // ("50K+ sources" until Oct 13, 2026; ops-status counts about 1,000 outlets a day)
-              { icon: Globe, title: '1,000+ Outlets a Day', desc: 'Wire services, OSINT feeds, GDELT, government databases, and community reports — deduplicated, with every report checked against the others.' },
+              // ("50K+ sources" until Oct 13, 2026; "1,000+ Outlets a Day" until Dec 24, 2026: the site reads 2,264 sources)
+              { icon: Globe, title: '2,000+ News Sources', desc: 'Wire services, OSINT feeds, GDELT, government databases, and community reports — deduplicated, with every report checked against the others.' },
               { icon: Bot, title: 'AI Verification', desc: 'Multi-stage reliability scoring with transparent audit trails. Every score is explainable.' },
               { icon: MapPin, title: 'Geolocation', desc: 'PostGIS-powered spatial queries. Bounding box filters, hotspot detection, and convergence analysis.' },
               { icon: Zap, title: 'Real-Time', desc: 'WebSocket streaming for live signal updates. New events hit your app within seconds.' },

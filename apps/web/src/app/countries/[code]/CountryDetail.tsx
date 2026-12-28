@@ -145,6 +145,19 @@ function PageSkeleton() {
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 /**
+ * Where the country stands among the countries in the news, from the server page (Dec 28, 2026: lib/country-rank.ts):
+ * every report placed there counted, verified or not, so it reads apart from the verified reports the page gives
+ */
+function RankLine({ text }: { text: string }) {
+  return (
+    <p className="text-[14px] text-wp-text2 leading-relaxed" data-rank>
+      {text}{' '}
+      <Link href="/how-we-count" className="text-wp-amber underline whitespace-nowrap">How we count</Link>
+    </p>
+  )
+}
+
+/**
  * A crisis country's coverage in words, from the server page (Dec 13, 2026): in the page's first HTML, so crawlers and
  * AI search read WorldPulse's numbers for it, WorldPulse named in them (lib/coverage-gap.ts crisisFinding)
  */
@@ -196,6 +209,7 @@ export default function CountryDetailPage({
   code,
   topStories,
   coverage = null,
+  rank = null,
   place = null,
   initialDetail = null,
   finding = null,
@@ -203,6 +217,8 @@ export default function CountryDetailPage({
   code: string
   topStories: CountryStory[]
   coverage?: string | null
+  /** Where it stands among the countries in the news, in words (lib/country-rank.ts rankLine) */
+  rank?: string | null
   /** The country's name as the server page says it ("the United States"), for the heading */
   place?: string | null
   /** Its numbers from the server page (Dec 13, 2026, item 7), so the page is drawn in its first HTML; null: fetched here */
@@ -244,7 +260,7 @@ export default function CountryDetailPage({
 
   if (loading) return (
     <div className="min-h-[calc(100vh-52px)] bg-wp-bg">
-      {(place || coverage || topStories.length > 0) && (
+      {(place || coverage || rank || topStories.length > 0) && (
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 space-y-6">
           {place && (
             <div className="flex items-center gap-4">
@@ -253,6 +269,7 @@ export default function CountryDetailPage({
             </div>
           )}
           {coverage && <CoverageLine text={coverage} />}
+          {rank && <RankLine text={rank} />}
           {topStories.length > 0 && <CountryTopStories name={null} stories={topStories} />}
         </div>
       )}
@@ -325,6 +342,9 @@ export default function CountryDetailPage({
 
         {/* ── Its coverage in words, for a crisis country (from the server page, Dec 13, 2026) ── */}
         {coverage && <CoverageLine text={coverage} />}
+
+        {/* ── Where it stands among the countries in the news (from the server page, Dec 28, 2026) ── */}
+        {rank && <RankLine text={rank} />}
 
         {/* ── Top stories (from the server page) ─────────────────────────── */}
         <CountryTopStories name={detail.name} stories={topStories} />

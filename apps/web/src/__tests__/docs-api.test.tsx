@@ -351,10 +351,13 @@ const toolsBlock = (src: string) => src.slice(src.indexOf('export const TOOLS'),
     // the rest ask routes the tools already ask, and coverage_stats and find_outlet read the directory)
     // round 6: 100 tools, 55 routes (news_by_day and topic_trend ask the news day by day, topic_countries one topic's
     // countries, who_reports_on and country_languages who reports on a country; tool_guide asks nothing)
+    // Dec 24, 2026: search_reports falls back to the search by words (/api/v1/search) when the search by meaning finds
+    // nothing (commit 037b1bc0), so the page names it too
     expect(MCP_TOOLS.length).toBe(100)
     expect(asked.length).toBeGreaterThanOrEqual(55)
     const named: Record<string, string> = {
       '/api/v1/stories': 'the top stories', '/api/v1/stories/:param': 'one story', '/api/v1/search/semantic': 'search by meaning',
+      '/api/v1/search': 'search by words',
       '/api/v1/stories/week': 'the week', '/api/v1/stories/by-link': 'the story of a news link',
       '/api/v1/coverage-gap': 'the under-reported crises', '/api/v1/stories/:param/figures': 'a story\'s figures',
       '/api/v1/signals': 'the reports in an area', '/api/v1/stories/outlets': 'the outlet counts of reports',

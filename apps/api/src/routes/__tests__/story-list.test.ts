@@ -267,7 +267,10 @@ describe('GET /api/v1/stories', () => {
     const res = await app.inject({ method: 'GET', url: '/api/v1/stories?hours=72&limit=8&country=sa' })
     expect(res.statusCode).toBe(200)
     expect(res.json().data).toMatchObject({ hours: 72, country: 'SA' })
-    expect(h.sql).toMatch(/WHERE country_code = \? AND created_at >= \?/)
+    // the code is bound once, in a "pick" row the list and its in-country count both read (Dec 24, 2026: a story joins a country's
+    // list with two of its reports placed there, or as its own country's), so the bindings keep their order
+    expect(h.sql).toMatch(/WITH pick AS \(SELECT \?::bpchar AS code\)/)
+    expect(h.sql).toMatch(/WHERE country_code = \(SELECT code FROM pick\) AND created_at >= \?/)
     expect(h.bindings[0]).toBe('SA')
     expect(h.bindings[1]).toBeInstanceOf(Date)
     expect(h.setex).toHaveBeenCalledWith('stories:list:v2:SA:72:8', expect.any(Number), expect.any(String))

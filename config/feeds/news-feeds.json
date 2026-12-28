@@ -26,5 +26,9 @@
     "added": "2026-12-05",
     "note": "why it was added, who asked"
   },
+  "fastLane": {
+    "about": "Feeds read in the fast lane every 3 minutes on top of its daily choice, the 100 feeds most often first on a story over two days (apps/scraper/src/sources/fast-lane.ts, withPins). An id that isn't a feed yet, is parked or is read from its pages is passed over, so an id can go in before its feed. At most 100. The first 15: the early-edge chat's new sources (Devon, Dec 25, 2026, 2:22 AM ET: \"Yes\", to putting them on the fast checker as they go live; 4:45 PM: \"Proceed\", for the round-2 five that went live at 4:43 PM), which have no record of being first yet, so the choice can't pick them. The rest: the outlets that brought in the daily gap list's surprise stories (first, within the hour or late) on Dec 17, 18, 22, 23 and 24 and weren't in the Dec 25 choice, most stories first (Devon, 1:53 PM: \"Yes\"). Each is read every 3 minutes like the chosen 100.",
+    "ids": []
+  },
   "feeds": []
 }

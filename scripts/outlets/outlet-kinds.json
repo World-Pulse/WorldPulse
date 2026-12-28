@@ -12,14 +12,12 @@
       "akipress-en",
       "tatoli-en",
       "adi-djibouti",
-      "agenzia-fides",
       "anp-niger",
       "habari-za-comores-km",
       "focus-taiwan",
       "interfax-ukraine-en",
       "kazakhstan-today-en",
       "vietnamplus-en",
-      "azertac-en",
       "aip-cote-divoire",
       "ang-guinea-bissau",
       "stp-press",
@@ -34,7 +32,6 @@
       "antara-id",
       "nan-ng",
       "app-pk",
-      "kna-ke",
       "aim-mz",
       "bernama",
       "uni-urdu",
@@ -53,7 +50,11 @@
       "uza",
       "agp-guinee-gn",
       "fair-news-service-bd",
-      "amap-ml"
+      "amap-ml",
+      "irna-ir",
+      "mehr-news-ir",
+      "isna-ir",
+      "ansa-it"
     ],
     "international": [
       "bbc-world",
@@ -104,7 +105,6 @@
       "belsat-be",
       "azathabar",
       "radio-marsho",
-      "wion",
       "semafor",
       "grand-continent",
       "national-interest",
@@ -229,7 +229,6 @@
       "lingkar-jateng",
       "rtv-noord",
       "stereo-100-gt",
-      "shaanxi-daily",
       "diario-roatan-hn",
       "dinajpur24-bd",
       "lakshmipur24-bd",
@@ -351,7 +350,6 @@
       "the-conversation-id",
       "banca-y-negocios",
       "lao-economic-daily",
-      "leiphone",
       "ifanr",
       "qbitai",
       "tmtpost",
@@ -422,6 +420,9 @@
       "stateline",
       "votebeat",
       "factcheck-org",
+      "rumor-scanner-bd",
+      "fasocheck-bf",
+      "journalism-pakistan-pk",
       "inside-climate-news",
       "altinget-se",
       "swz-maritime",
@@ -449,7 +450,6 @@
       "sudan-war-monitor-sd",
       "business24-bd",
       "arthosuchak-bd",
-      "dubawa-sierra-leone-sl",
       "businessday-ghana-gh",
       "businessdailyafrica-ke",
       "expedientepublico-hn",
@@ -457,7 +457,13 @@
       "bizmalawi-mw",
       "l-economiste-du-faso-bf",
       "hapakenya-ke",
-      "fasozine-bf"
+      "fasozine-bf",
+      "championat-ru",
+      "sport-express-ru",
+      "allocine-fr",
+      "devpolicy-au",
+      "insight-crime",
+      "sahel-intelligence"
     ],
     "aggregator": [
       "allafrica",
@@ -537,11 +543,12 @@
       "armyinform",
       "mod-gov-ua",
       "agencia-camara",
-      "cao-japan"
+      "cao-japan",
+      "kremlin-acts-ru",
+      "vatican-news-va"
     ]
   },
   "state": [
-    "daily-news-tz",
     "rthk-en",
     "antigua-news",
     "fana-en",
@@ -865,7 +872,21 @@
     "dnevnik-bg": "Dnevnik",
     "capital-bg": "Capital",
     "la-republica-pe": "La República",
-    "channel-i": "Channel i"
+    "channel-i": "Channel i",
+    "kremlin-acts-ru": "Kremlin (President of Russia)",
+    "nyt-obituaries": "The New York Times",
+    "nhk-news-jp": "NHK",
+    "vatican-news-va": "Vatican News",
+    "daily-sports-baseball-jp": "Daily Sports",
+    "irna-ir": "IRNA",
+    "mehr-news-ir": "Mehr News Agency",
+    "isna-ir": "ISNA",
+    "ansa-it": "ANSA",
+    "israel-hayom-he": "Israel Hayom",
+    "championat-ru": "Championat",
+    "sport-express-ru": "Sport-Express",
+    "allocine-fr": "AlloCiné",
+    "dr-dk": "DR"
   },
   "hosts": {
     "regierung-li": [
@@ -1170,6 +1191,9 @@
     "png-today-pg": [
       "news.pngfacts.com",
       "pngfacts.com"
+    ],
+    "nyt-obituaries": [
+      "nytimes.com"
     ]
   },
   "host_kind": {

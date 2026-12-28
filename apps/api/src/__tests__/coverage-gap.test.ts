@@ -254,6 +254,10 @@ describe('GET /api/v1/coverage-gap', () => {
     expect(d.finding).toBe(coverageGapFinding(d))
     expect(d.finding).toMatch(/^WorldPulse \(world-pulse\.io\) counted /)
     expect(JSON.parse(h.kept.get('coverage:gap:v3:last7days')!).finding).toBeUndefined()
+    // each crisis's outlets of unknown base (Dec 28, 2026), so outlets minus those abroad isn't read as those based there
+    for (const c of d.crises) expect(c.outletsUnknown).toBe(c.outlets - c.outletsHome - c.outletsAbroad)
+    expect(d.crises.some((c: { outletsUnknown: number }) => c.outletsUnknown > 0)).toBe(true)
+    expect(h.kept.get('coverage:gap:v3:last7days')).not.toContain('outletsUnknown')
   })
 
   it('a finished week: made in the background the first time (503 with Retry-After), then served', async () => {

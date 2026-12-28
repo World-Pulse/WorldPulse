@@ -187,3 +187,35 @@ describe('the fast lane\'s pace (Dec 23, 2026; Devon: "Proceed", the 24-hour tes
     expect(lane.serverBusy(1.5, () => [0, 0, 0], 0)).toEqual({ busy: false, perCpu: 0 })
   })
 })
+
+describe('the listed feeds, read fast on top of the choice (Dec 25, 2026; Devon: "Yes", the early-edge sources)', () => {
+  it("reads the choice first, then each listed feed the lane can read and the choice lacks, in the file's order", () => {
+    const canRead = (id: string): boolean => id !== 'parked-feed' && id !== 'not-yet'
+    expect(lane.withPins(['a', 'b', 'c'], ['nyt-obituaries', 'b', 'not-yet', 'parked-feed', 'nhk-news-jp', 'nyt-obituaries'], canRead))
+      .toEqual({ ids: ['a', 'b', 'c', 'nyt-obituaries', 'nhk-news-jp'], pinned: ['nyt-obituaries', 'nhk-news-jp'] })
+    expect(lane.withPins(['a', 'a'], [], () => true)).toEqual({ ids: ['a'], pinned: [] })
+    expect(lane.withPins([], ['x-1'], () => true)).toEqual({ ids: ['x-1'], pinned: ['x-1'] })
+  })
+
+  it('reads enough a tick for the whole lane every 3 minutes, and never fewer than before', () => {
+    expect([0, 100, 105, 108, 109, 150].map(n => lane.fastLaneMax(n))).toEqual([9, 9, 9, 9, 10, 13])
+    expect(lane.fastLaneMax(150, 5 * 60_000)).toBe(9)
+  })
+
+  it('reads every one of 105 feeds again within 3 minutes, tick after tick', () => {
+    const ids = Array.from({ length: 105 }, (_, i) => `f${i}`)
+    const gap = 3 * 60_000
+    const last = new Map<string, number>()
+    let longest = 0
+    for (let tick = 0, now = 0; tick < 60; tick++, now += lane.FAST_LANE_TICK_MS) {
+      const pick = lane.pickFastReads(ids, now, { canRead: () => true, lastRead: id => last.get(id), gap, max: lane.fastLaneMax(ids.length, gap) })
+      for (const id of pick) {
+        const before = last.get(id)
+        if (before !== undefined) longest = Math.max(longest, now - before)
+        last.set(id, now)
+      }
+    }
+    expect(last.size).toBe(105)
+    expect(longest).toBe(gap)
+  })
+})

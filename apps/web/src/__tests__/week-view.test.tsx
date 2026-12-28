@@ -130,8 +130,16 @@ describe('the finding and the line to cite the week by', () => {
     // a finished week: its dated page and data
     const done = renderToStaticMarkup(<WeekView data={{ ...week50, underWay: false, week: '2026-W49', start: '2026-11-30T00:00:00.000Z', end: '2026-12-07T00:00:00.000Z' }} />)
     const ld2 = JSON.parse(done.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1])
-    expect(ld2).toMatchObject({ url: 'https://world-pulse.io/week/2026-W49', temporalCoverage: '2026-11-30/2026-12-07',
+    // a finished week's days, both included (Dec 28, 2026: it read 2026-11-30/2026-12-07, the Monday after)
+    expect(ld2).toMatchObject({ url: 'https://world-pulse.io/week/2026-W49', temporalCoverage: '2026-11-30/2026-12-06', dateModified: '2026-12-13T15:51:23.420Z',
       distribution: { contentUrl: 'https://api.world-pulse.io/api/v1/stories/week?week=2026-W49' } })
+  })
+
+  it('a finished week says when it was counted and why it can change; the week under way does not (Dec 28, 2026)', () => {
+    const done = renderToStaticMarkup(<WeekView data={{ ...week50, underWay: false, week: '2026-W49', start: '2026-11-30T00:00:00.000Z', end: '2026-12-07T00:00:00.000Z' }} />)
+    expect(done.slice(done.indexOf('data-recounted'))).toContain('Counted Dec 13, 2026, 15:51 UTC, from the reports as WorldPulse holds them then.')
+    expect(done.indexOf('data-cite')).toBeLessThan(done.indexOf('data-recounted'))
+    expect(renderToStaticMarkup(<WeekView data={week50} />)).not.toContain('data-recounted')
   })
 
   it('the description is the finding when there is one; without one, no finding, no cite line, no credit text', () => {

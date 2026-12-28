@@ -20,6 +20,8 @@ export const PIN_SOURCE = {
   outletsCountry: 'outlets-country',
   outletsCountryCatchUp: 'outlets-country-catchup',
   readerCatchUp: 'reader-catchup',
+  /** A pending story every report of which came from one country's own outlets (home-outlet-pins.ts, Dec 24, 2026) */
+  homeOutlet: 'home-outlet',
 } as const
 
 const RETRY_MS = 60 * 60_000

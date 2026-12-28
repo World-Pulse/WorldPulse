@@ -1,6 +1,7 @@
 import { cachedFetch } from '@/lib/server-fetch'
 import { SITE_URL } from '@/lib/page-metadata'
-import { weekSpan } from '@/lib/week'
+import { dayInterval, weekSpan } from '@/lib/week'
+import { countedAt } from '@/lib/recount'
 import { clip } from '@/lib/story-card'
 import type { EntityCardText } from '@/lib/entity-card'
 import { nearTie } from '@/lib/near-tie'
@@ -28,6 +29,8 @@ export interface GapCrisis {
   /** Of those, the ones WorldPulse's outlet list knows to be based in the country, and abroad (from Oct 22, 2026) */
   outletsHome?: number
   outletsAbroad?: number
+  /** The rest: websites WorldPulse can't place (the API gives it from Dec 28, 2026; outletBases works it out without) */
+  outletsUnknown?: number
   articles: number
   peoplePerOutlet: number
   sites: Array<{ site: string; articles: number }>
@@ -141,6 +144,10 @@ export function ordinal(n: number): string {
  * were in the page's first HTML). Its outlets and people per outlet in the report's window, and where it stands among
  * the crises, WorldPulse named with its address as the report's finding names it (apps/api lib/coverage-gap-finding.ts,
  * whose rule for a near tie this follows); null for a country not among the crises.
+ *
+ * Dec 24, 2026 (Dot's AI-answer checks; Devon, 1:08 AM: "Yes"): the page opens with its verified reports, and AI answers
+ * read this line's outlets as the outlets behind them ("198 outlets published those 242 stories"). The outlets are
+ * counted from every report about the country, verified or not (apps/api lib/coverage-gap.ts HOSTS_SQL), so it says so.
  */
 export function crisisFinding(d: CoverageGapData, code: string): string | null {
   const c = d.crises.find(x => x.code === code.toUpperCase())
@@ -148,10 +155,11 @@ export function crisisFinding(d: CoverageGapData, code: string): string | null {
   const n = d.crises.length
   const when = d.window === 'week' ? `in the week of ${gapSpan(d)}` : `in the last 7 days (${gapSpan(d)})`
   const unhcr = `UNHCR's ${d.unhcrYear} figures`
+  const every = 'counting every report, verified or not'
   const count = c.outlets > 0
-    ? `counted ${plural(c.outlets, 'news outlet')} reporting on ${c.name} ${when}, one for every `
+    ? `counted ${plural(c.outlets, 'news outlet')} reporting on ${c.name} ${when}, ${every}, one for every `
       + `${Math.round(c.peoplePerOutlet).toLocaleString('en-US')} of its ${people(c.displaced)} displaced people (${unhcr})`
-    : `counted no news outlets reporting on ${c.name} ${when}, though ${people(c.displaced)} of its people are displaced (${unhcr})`
+    : `counted no news outlets reporting on ${c.name} ${when}, ${every}, though ${people(c.displaced)} of its people are displaced (${unhcr})`
   const tie = nearTie(d.crises)
   const other = tie && tie.some(t => t.code === c.code) ? tie.find(t => t.code !== c.code) : undefined
   const where = other ? `nearly tied with ${other.name} for the least coverage for the number of people displaced`
@@ -189,13 +197,28 @@ export function gapCardText(d: CoverageGapData): EntityCardText {
   }
 }
 
+/**
+ * The dataset's time (Dec 28, 2026): a finished week's days, both included (Week 52: 2026-12-21/2026-12-27, as its page
+ * shows them), and the last 7 days' own times to the second, so the two never read alike
+ */
+export function gapCoverage(d: Pick<CoverageGapData, 'window' | 'start' | 'end'>): string {
+  if (d.window === 'week') return dayInterval(d.start, d.end)
+  const second = (at: string) => {
+    const t = new Date(at)
+    return Number.isNaN(t.getTime()) ? at : t.toISOString().replace(/\.\d{3}Z$/, 'Z')
+  }
+  return `${second(d.start)}/${second(d.end)}`
+}
+
 /** Structured data for search engines and dataset search: what the list is, where its data comes from */
 export function gapJsonLd(d: CoverageGapData): Record<string, unknown> {
   const url = `${SITE_URL}${gapPath(d)}`
   return {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
-    name: gapTitle(d),
+    // a finished week's report and the last 7 days' are two datasets, each with its own id and name (Dec 28, 2026)
+    '@id': `${url}#dataset`,
+    name: d.window === 'week' ? gapTitle(d) : 'Under-reported crises: the last 7 days',
     // the finding, then what the list is (Dec 13, 2026)
     description: d.finding ? `${d.finding} ${gapAbout(d)}` : gapAbout(d),
     url,
@@ -203,7 +226,9 @@ export function gapJsonLd(d: CoverageGapData): Record<string, unknown> {
     // the line to credit it by, as the page shows it above the rankings (Dec 12, 2026)
     ...(d.citation?.text ? { creditText: d.citation.text } : {}),
     isBasedOn: { '@type': 'Dataset', name: `UNHCR Refugee Data Finder (${d.unhcrYear})`, url: UNHCR_DATA_URL, license: 'https://creativecommons.org/licenses/by/4.0/' },
-    temporalCoverage: `${d.start.slice(0, 10)}/${d.end.slice(0, 10)}`,
+    temporalCoverage: gapCoverage(d),
+    // when it was counted (a finished week is counted again as reports are corrected: lib/recount.ts)
+    ...countedAt(d.generatedAt),
     spatialCoverage: 'World',
     variableMeasured: ['People displaced (UNHCR)', 'News outlets reporting', 'People displaced per outlet'],
     distribution: {
@@ -212,4 +237,19 @@ export function gapJsonLd(d: CoverageGapData): Record<string, unknown> {
       contentUrl: `${API_ORIGIN}/api/v1/coverage-gap${d.week ? `?week=${d.week}` : ''}`,
     },
   }
+}
+
+/**
+ * Where a crisis's outlets are based (Dec 28, 2026): based there and abroad by WorldPulse's outlet list, the rest of
+ * unknown base. An outside check found AI answers taking a crisis's outlets minus those abroad as the ones based there,
+ * when the rest include websites WorldPulse can't place (the articles GDELT points to). A week before Oct 22, 2026 has
+ * only those abroad; null with no outlet or nothing known.
+ */
+export function outletBases(c: Pick<GapCrisis, 'outlets' | 'outletsHome' | 'outletsAbroad'>): string | null {
+  if (!c.outlets) return null
+  if (typeof c.outletsHome !== 'number' || typeof c.outletsAbroad !== 'number') {
+    return c.outletsAbroad ? `${c.outletsAbroad} based abroad` : null
+  }
+  const unknown = Math.max(0, c.outlets - c.outletsHome - c.outletsAbroad)
+  return `${c.outletsHome} based there, ${c.outletsAbroad} abroad${unknown ? `, ${unknown} of unknown base` : ''}`
 }

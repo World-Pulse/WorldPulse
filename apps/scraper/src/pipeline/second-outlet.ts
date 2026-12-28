@@ -23,6 +23,8 @@
  *  - its headline passes the test an article merged into a report passes
  *    (correlate.ts: isSameStory, and no names the other lacks), within 24
  *    hours of the report,
+ *  - for a price post, it posts the same market's price, both markets known
+ *    (Dec 26, 2026: otherOutlets),
  *  - and it isn't a copy (the same address slug, or the same headline word
  *    for word as the report or as another outlet found: one wire story on
  *    twenty papers is one outlet).
@@ -68,7 +70,7 @@
 import { db } from '../lib/postgres'
 import { redis } from '../lib/redis'
 import { logger } from '../lib/logger'
-import { FUNCTION_WORDS, confirmMergedArticle, foldAccents, isSameStory, namesDiffer, otherScriptWords, thinPlaceCodes, westernDigits, type CorrelationCandidate } from './correlate'
+import { FUNCTION_WORDS, confirmMergedArticle, foldAccents, isPriceHeadline, isRoutinePrice, isSameStory, namesDiffer, otherScriptWords, priceMarket, thinPlaceCodes, westernDigits, type CorrelationCandidate } from './correlate'
 import { isEventTemplateTitle } from './event-titles'
 import { isCopyOf } from './independence'
 import { hostOf, sourceKey } from './signal-columns'
@@ -565,11 +567,31 @@ export interface HeldReport {
 export interface FoundOutlet { url: string; title: string; site: string; at: Date }
 
 /**
- * The articles that are other outlets' reports of this report's story, at
- * most `max`, in the order given (the most words shared first)
+ * A website's country, for a price post's market (otherOutlets): outlets-country.ts siteCountry, which reads the feed
+ * list, set by index.ts at the collector's start (this module doesn't load the feed list itself); until then none is
+ * known, so a price post takes only an article whose headline names its market
  */
-export function otherOutlets(report: HeldReport, articles: GdeltArticle[], now = new Date(), max = MAX_ADDED): FoundOutlet[] {
+let siteCountryOf: (site: string) => string | null = () => null
+export function setSiteCountry(lookup: (site: string) => string | null): void { siteCountryOf = lookup }
+
+/**
+ * The articles that are other outlets' reports of this report's story, at
+ * most `max`, in the order given (the most words shared first).
+ *
+ * A price post's other outlet posts the same market's price (Dec 26, 2026; Devon, 12:49 AM ET: "Yes" to finding why
+ * Pakistani gold-price articles sat with Nepal's gold reports and building a fix). Pakistan's and Nepal's gold posts
+ * read alike ("Gold price decreases by Rs 1,000 per tola", "Gold prices fell by Rs 1,000 per tola on Sunday"), and the
+ * joining rule's market test (correlate.ts samePricePost) passed them here, as it tells markets apart only when both are
+ * known: the report was compared without its tags, and GDELT's articles have none. So when the joining rule's price test
+ * applies, the report's market (the country its headline names, else its feed's: priceMarket with its own tags) and the
+ * article's (the country its headline names, else its website's: `homeOf`, outlets-country.ts siteCountry) must both be
+ * known and be one: most markets post their price each day in the same words, so a post of no known market is left out.
+ */
+export function otherOutlets(report: HeldReport, articles: GdeltArticle[], now = new Date(), max = MAX_ADDED,
+  homeOf: (site: string) => string | null = site => siteCountryOf(site)): FoundOutlet[] {
   const lang = report.language || 'en'
+  const pricePost = isPriceHeadline(report.title)
+  const market = pricePost ? priceMarket({ title: report.title, tags: report.tags ?? [] }) : null
   const held: CorrelationCandidate = {
     id: report.id,
     // a Serbian headline in Latin letters, as its articles are compared (Nov 11, 2026)
@@ -594,6 +616,10 @@ export function otherOutlets(report: HeldReport, articles: GdeltArticle[], now =
     if (!site || sites.has(ownerOf(site)) || NOT_OUTLETS.has(site)) continue
     if (at.getTime() > now.getTime() + 10 * 60_000) continue
     if (FEATURE_RE.test(title)) continue
+    if (pricePost && isPriceHeadline(title) && (isRoutinePrice(report.title) || isRoutinePrice(title))) {
+      const home = homeOf(site)
+      if (!market || priceMarket({ title, tags: home ? [home.toLowerCase()] : [] }) !== market) continue
+    }
     const other: CorrelationCandidate = { ...held, id: 'gdelt', title: comparable(title, lang), source_id: site, published_at: at, url, lat: null, lng: null }
     // (German capitalises every noun, so there the names test is strict: a German report finds fewer matches, never looser ones)
     if (!isSameStory(held, other) || namesDiffer(namesForm(held.title, lang), namesForm(other.title, lang))) continue

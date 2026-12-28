@@ -51,6 +51,7 @@ vi.mock('../../db/postgres', () => ({
 
 import { registerStoryRoutes } from '../stories'
 import { EVENT_TEMPLATE_SQL } from '../../lib/story-list'
+import { redis } from '../../db/redis'
 
 const STORY = '11111111-1111-4111-8111-111111111111'
 const SIGNAL = '22222222-2222-4222-8222-222222222222'
@@ -67,6 +68,9 @@ describe('GET /api/v1/stories/:id/count-history', () => {
     h.storyOf = STORY
     h.page = null
     h.pageSql = ''
+    h.sql = ''
+    h.bindings = []
+    vi.mocked(redis.get).mockImplementation(async () => null)
     // newest first, as the query orders them
     h.rows = [
       { host: 'aljazeera.com', created_at: new Date('2026-12-07T20:00:00Z') },
@@ -93,7 +97,7 @@ describe('GET /api/v1/stories/:id/count-history', () => {
     // every link of every report of the story, as GET /stories/:id counts them
     expect(h.sql).toMatch(/CROSS JOIN LATERAL unnest\(s\.original_urls\) AS link\(url\)/)
     expect(h.sql).toMatch(/s\.status IN \('verified', 'pending'\) AND \(s\.story_id = \? OR s\.id = \?\)/)
-    expect(h.bindings).toEqual(['^https?://([^/:?#]+)', '^www\\.', STORY, STORY])
+    expect(h.bindings).toEqual([STORY, STORY, '^https?://([^/:?#]+)', '^www\\.'])
   })
 
   it("gives the story's page, the link its citation gives, and the citation of its count now (Dec 12, 2026)", async () => {
@@ -126,6 +130,56 @@ describe('GET /api/v1/stories/:id/count-history', () => {
     const data = (await get(SIGNAL)).json().data
     expect(data.url).toBe(`https://world-pulse.io/signals/${STORY}`)
     expect(data.citation.text).toMatch(new RegExp(`^WorldPulse Count: 2 outlets in 2 countries \\(not verified yet\\), as of .+ UTC\\. Source: WorldPulse, https://world-pulse\\.io/signals/${STORY}$`))
+  })
+
+  it("counts an article from when its own report came in, not from an earlier report it was added to (Dec 27, 2026)", async () => {
+    // Sudan's polio story: Sudan Tribune's report (Dec 24, 20:39 UTC) was given Sudanese Net's article when that report
+    // joined (Dec 25, 07:35), and Sudanese Net's report Sudan Tribune's; each article's own report is the one whose
+    // first link it is
+    const TRIBUNE = '2026-12-24T20:39:59.085Z'
+    const SUDANINET = '2026-12-25T07:35:14.000Z'
+    h.rows = [
+      { host: 'sudaninet.net', created_at: SUDANINET, own_at: SUDANINET },
+      { host: 'sudantribune.net', created_at: SUDANINET, own_at: TRIBUNE },
+      { host: 'sudaninet.net', created_at: TRIBUNE, own_at: SUDANINET },
+      { host: 'sudantribune.net', created_at: new Date(TRIBUNE), own_at: new Date(TRIBUNE) },
+    ]
+    const data = (await get(SIGNAL)).json().data
+    // was one point, 2 outlets from Sudan Tribune's report: Sudanese Net counted 11 hours before it reported
+    expect(data.points).toEqual([
+      { at: TRIBUNE, outlets: 1, countries: 1 },
+      { at: SUDANINET, outlets: 2, countries: 1 },
+    ])
+    expect(data.current).toEqual({ at: SUDANINET, outlets: 2, countries: 1 })
+    // the story's reports once, each article's own report (its first link), and its time beside each link's report's
+    expect(h.sql).toMatch(/WITH m AS \(\s+SELECT s\.created_at, s\.original_urls\s+FROM signals s\s+WHERE s\.status IN \('verified', 'pending'\) AND \(s\.story_id = \? OR s\.id = \?\)/)
+    expect(h.sql).toMatch(/SELECT m\.original_urls\[1\] AS url, min\(m\.created_at\) AS at\s+FROM m\s+WHERE cardinality\(m\.original_urls\) > 0\s+GROUP BY 1/)
+    expect(h.sql).toMatch(/LEFT JOIN own ON own\.url = link\.url/)
+    expect(h.sql).toMatch(/ORDER BY GREATEST\(s\.created_at, COALESCE\(own\.at, s\.created_at\)\) DESC\s+LIMIT 20000/)
+  })
+
+  it("is kept as long as the story's page: a history over 7 minutes old is recounted before it is given (Dec 27, 2026)", async () => {
+    // what Sudan's polio story's history held before the other campaign's links were taken out of it
+    const old = (minutes: number) => JSON.stringify({
+      at: Date.now() - minutes * 60_000,
+      value: {
+        storyId: STORY, points: [{ at: '2026-12-07T20:00:00.000Z', outlets: 4, countries: 2 }], pageId: null,
+        verified: true, newestAt: '2026-12-07T20:00:00.000Z', computedAt: new Date(Date.now() - minutes * 60_000).toISOString(),
+      },
+    })
+    const asked: string[] = []
+    // kept 8 minutes ago: was still fresh (10 minutes), and given for an hour after; now recounted from the links
+    vi.mocked(redis.get).mockImplementation(async (key: string) => { asked.push(key); return key.startsWith('stories:count-history:') ? old(8) : null })
+    const recounted = (await get(SIGNAL)).json().data
+    expect(asked).toContain(`stories:count-history:v3:${STORY}`)
+    expect(h.sql).toMatch(/LEFT JOIN own/)
+    expect(recounted.current).toEqual({ at: '2026-12-07T20:00:00.000Z', outlets: 2, countries: 2 })
+    // kept a minute ago: given as kept, no query
+    h.sql = ''
+    vi.mocked(redis.get).mockImplementation(async (key: string) => (key.startsWith('stories:count-history:') ? old(1) : null))
+    const kept = (await get(SIGNAL)).json().data
+    expect(h.sql).toBe('')
+    expect(kept.current).toEqual({ at: '2026-12-07T20:00:00.000Z', outlets: 4, countries: 2 })
   })
 
   it('answers 404 for a story with no reports, and 400 for a malformed id', async () => {

@@ -57,6 +57,21 @@ const HAN: Entry[] = [
   ['德陽', 'Deyang'], ['泸州', 'Luzhou'], ['瀘州', 'Luzhou'], ['乐山', 'Leshan'], ['樂山', 'Leshan'], ['南充', 'Nanchong'],
   ['遂宁', 'Suining'], ['遂寧', 'Suining'], ['自贡', 'Zigong'], ['自貢', 'Zigong'], ['攀枝花', 'Panzhihua'],
   ['沧州', 'Cangzhou'], ['滄州', 'Cangzhou'], ['廊坊', 'Langfang'], ['衡水', 'Hengshui'], ['承德', 'Chengde'],
+  // Dec 27, 2026 live read: Guangxi's Ecological Civilization Forum "在广西贺州举行" sat at Beijing (China's centre),
+  // since 贺州 was not read; more prefecture-level cities the gazetteer holds. Left out on purpose, words in their own
+  // right or names shared with another city: 来宾 (guests), 三明 (sandwich 三明治), 清远, 中山 (Sun Yat-sen), 抚州 (Fuzhou),
+  // 宿州 (Suzhou), 台州/泰州 (both Taizhou), 宜春, 金华, 黄山
+  ['贺州', 'Hezhou'], ['賀州', 'Hezhou'], ['崇左', 'Chongzuo'], ['贵港', 'Guigang'], ['貴港', 'Guigang'],
+  ['河源', 'Heyuan'], ['韶关', 'Shaoguan'], ['韶關', 'Shaoguan'], ['肇庆', 'Zhaoqing'], ['肇慶', 'Zhaoqing'],
+  ['阳江', 'Yangjiang'], ['陽江', 'Yangjiang'], ['茂名', 'Maoming'], ['揭阳', 'Jieyang'], ['揭陽', 'Jieyang'],
+  ['梅州', 'Meizhou'], ['潮州', 'Chaozhou'], ['云浮', 'Yunfu'], ['雲浮', 'Yunfu'], ['邵阳', 'Shaoyang'], ['邵陽', 'Shaoyang'],
+  ['湘潭', 'Xiangtan'], ['郴州', 'Chenzhou'], ['怀化', 'Huaihua'], ['懷化', 'Huaihua'], ['娄底', 'Loudi'], ['婁底', 'Loudi'],
+  ['张家界', 'Zhangjiajie'], ['張家界', 'Zhangjiajie'], ['黄冈', 'Huanggang'], ['黃岡', 'Huanggang'],
+  ['咸宁', 'Xianning'], ['咸寧', 'Xianning'], ['随州', 'Suizhou'], ['隨州', 'Suizhou'], ['莆田', 'Putian'],
+  ['龙岩', 'Longyan'], ['龍巖', 'Longyan'], ['宁德', 'Ningde'], ['寧德', 'Ningde'], ['漳州', 'Zhangzhou'],
+  ['湖州', 'Huzhou'], ['丽水', 'Lishui'], ['麗水', 'Lishui'], ['衢州', 'Quzhou'], ['舟山', 'Zhoushan'],
+  ['蚌埠', 'Bengbu'], ['阜阳', 'Fuyang'], ['阜陽', 'Fuyang'], ['安庆', 'Anqing'], ['安慶', 'Anqing'],
+  ['淮南', 'Huainan'], ['亳州', 'Bozhou'], ['滁州', 'Chuzhou'], ['宿迁', 'Suqian'], ['宿遷', 'Suqian'],
   // Japan
   ['東京', 'Tokyo'], ['大阪', 'Osaka'], ['京都', 'Kyoto'], ['沖縄', 'Okinawa'], ['福岡', 'Fukuoka'], ['名古屋', 'Nagoya'],
   ['横浜', 'Yokohama'], ['神戸', 'Kōbe'], ['埼玉', 'Saitama'], ['神奈川', 'Kanagawa Prefecture'], ['愛知', 'Aichi Prefecture'],
@@ -128,6 +143,11 @@ const HANGUL: Entry[] = [
 const HANGUL_NOT_AFTER: Record<string, string[]> = { '부산': ['물'] }
 const HANGUL_NOT_BEFORE: Record<string, string[]> = {}
 
+const PROVINCE_WORDS = new Set([
+  '河北', '山西', '辽宁', '遼寧', '吉林', '黑龙江', '黑龍江', '江苏', '江蘇', '浙江', '安徽', '福建', '江西', '山东', '山東', '河南',
+  '湖北', '湖南', '广东', '廣東', '海南', '四川', '贵州', '貴州', '云南', '雲南', '陕西', '陝西', '甘肃', '甘肅', '青海',
+  '内蒙古', '內蒙古', '广西', '廣西', '西藏', '宁夏', '寧夏', '新疆',
+])
 const CJK = /[\p{sc=Han}\p{sc=Hangul}]/u
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const byLength = (entries: Entry[]) => [...entries].sort((a, b) => b[0].length - a[0].length)
@@ -138,7 +158,7 @@ const HANGUL_RE = new RegExp(`(?<![가-힣])(${byLength(HANGUL).map(e => escapeR
 /** The places a text names in Chinese, Japanese or Korean, as the gazetteer spells them, at most two, in the order named */
 export function cjkPlaces(text: string): string[] {
   if (!text || !CJK.test(text)) return []
-  const found: Array<{ at: number; name: string }> = []
+  const found: Array<{ at: number; end: number; word: string; name: string }> = []
   for (const [re, notAfter, notBefore] of [[HAN_RE, HAN_NOT_AFTER, HAN_NOT_BEFORE], [HANGUL_RE, HANGUL_NOT_AFTER, HANGUL_NOT_BEFORE]] as const) {
     for (const m of text.matchAll(re)) {
       const word = m[1]!
@@ -147,11 +167,14 @@ export function cjkPlaces(text: string): string[] {
       if ((notAfter[word] ?? []).some(after => rest.startsWith(after))) continue
       if ((notBefore[word] ?? []).some(before => text.slice(0, at).endsWith(before))) continue
       const name = NAMES.get(word)
-      if (name) found.push({ at, name })
+      if (name) found.push({ at, end: at + word.length, word, name })
     }
   }
+  found.sort((a, b) => a.at - b.at)
+  // a province written straight before its city ("广西贺州", "四川成都") is the city's address, not a second place
+  const places = found.filter((f, i) => !(PROVINCE_WORDS.has(f.word) && found[i + 1] && found[i + 1]!.at === f.end && !PROVINCE_WORDS.has(found[i + 1]!.word)))
   const out: string[] = []
-  for (const { name } of found.sort((a, b) => a.at - b.at)) {
+  for (const { name } of places) {
     if (!out.includes(name)) out.push(name)
     if (out.length >= 2) break
   }

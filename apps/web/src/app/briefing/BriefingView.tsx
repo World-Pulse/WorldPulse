@@ -157,6 +157,22 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(hours / 24)}d ago`
 }
 
+/**
+ * When a briefing was written, as an exact time: "Dec 23, 2026, 11:04 UTC" (lib/country-detail.ts utcTime's form,
+ * kept here because that module fetches on the server). Dec 24, 2026 (Dot's AI-answer checks; Devon, 1:08 AM: "Yes"):
+ * "Generated 19h ago" stayed in crawlers' copies of the page long after it was true, and AI answers linked the home
+ * page rather than this one; the same on the server and in the browser, so no hydration difference.
+ */
+export function writtenAt(iso: string | null | undefined): string | null {
+  const d = new Date(iso ?? '')
+  if (!Number.isFinite(d.getTime())) return null
+  const day = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  return `${day}, ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`
+}
+
+/** What the page is, in one line at its top, always there (the page's search summary, app/briefing/layout.tsx) */
+export const BRIEFING_SUMMARY = 'The day’s world news on one page, written each morning from stories confirmed by independent outlets.'
+
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
@@ -334,9 +350,9 @@ function StructuredBriefingCard({ briefing }: { briefing: StructuredBriefing }) 
         })}
       </div>
 
-      {/* Model + Timestamp */}
+      {/* Model + Timestamp (an exact time from Dec 24, 2026: writtenAt) */}
       <div suppressHydrationWarning className="text-center text-xs text-zinc-600">
-        Generated {timeAgo(briefing.generated_at)} by PULSE ({briefing.model})
+        Written {writtenAt(briefing.generated_at) ?? 'today'} by PULSE ({briefing.model})
       </div>
     </div>
   )
@@ -624,14 +640,15 @@ export default function BriefingView({ initialPulse = null, initialDaily = null,
                 AI-Generated
               </span>
             </h1>
-            {pulseBriefing ? (
+            <p className="text-sm text-zinc-400 mt-1" data-summary="true">{BRIEFING_SUMMARY}</p>
+            {pulseBriefing && writtenAt(pulseBriefing.created_at) ? (
               <p className="text-sm text-zinc-500 mt-1 flex items-center gap-1.5">
-                <Clock suppressHydrationWarning className="w-3.5 h-3.5" />
-                Generated {timeAgo(pulseBriefing.created_at)} by PULSE AI Bureau
+                <Clock className="w-3.5 h-3.5" />
+                <span>Written <time dateTime={pulseBriefing.created_at}>{writtenAt(pulseBriefing.created_at)}</time> by PULSE AI Bureau</span>
               </p>
-            ) : briefing ? (
+            ) : briefing && writtenAt(briefing.generated_at) ? (
               <p suppressHydrationWarning className="text-sm text-zinc-500 mt-1">
-                {formatDate(briefing.date)} · generated {timeAgo(briefing.generated_at)}
+                {formatDate(briefing.date)} · written <time dateTime={briefing.generated_at}>{writtenAt(briefing.generated_at)}</time>
               </p>
             ) : (
               <p className="text-sm text-zinc-500 mt-1">

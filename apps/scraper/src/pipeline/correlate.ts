@@ -132,6 +132,9 @@ const SAME_STORY_MIN_SHARED = 3     // content words both headlines use
 const SAME_STORY_MIN_JACCARD = 0.4  // shared words / all words of both headlines
 export const SAME_STORY_RADIUS_KM = 300    // reports of an event tied to a spot must be near each other (see farApartEvents)
 
+/** The mark of a figure's whole part in the unit of the word that multiplies it (figureWords): "#100000*" for "1.84 lakh" */
+const FIGURE_TWIN = '*'
+
 /**
  * A second look for a report that matched nothing the usual way (Nov 5, 2026, plan Q10: 24 places had
  * no verified story in the week to Oct 31). In small places one outlet's story is rarely told again
@@ -174,6 +177,196 @@ export function thinHome(c: Pick<CorrelationCandidate, 'tags'>): string | null {
 export function outletHome(c: Pick<CorrelationCandidate, 'tags'>): string | null {
   const tag = (c.tags ?? []).find(t => /^[a-z]{2}$/.test(t))
   return tag ? tag.toUpperCase() : null
+}
+
+/**
+ * Routine price posts (Dec 24, 2026; from Dot's AI-answer checks, Devon, 12:31 PM ET: "Yes"): a market's gold, currency
+ * or fuel prices, posted every day in the same words ("سعر الدولار مقابل الجنيه اليوم الخميس 24 ديسمبر 2026", "Gold
+ * prices rise by Rs900 per tola in Pakistan", "सुनको भाउ घट्यो"). Each day's post read like the day before's within the
+ * day, so the posts chained into stories that ran for weeks across markets and goods: f700f1d2, 282 reports from Dec 9 to
+ * Dec 24 (Egypt's gold, then its dollar and silver, a Sudanese pound post, Kuwait's gold), 3f9939c8, 134 from Dec 18
+ * (Egypt's and Yemen's gold), and e8b8470c, 115 from Dec 19 (Pakistan's, Nepal's and Egypt's gold), among the world's top
+ * 20 stories with 42 outlets in 6 countries. Two such posts are one story only for one good in one market on one price
+ * day (isSameStory), and a story of such posts keeps only those of its first report's (story-split.ts).
+ *
+ * A routine price post names the price of a good or a currency (PRICE_OF_GOOD), on a day or with its figure (PRICE_ON_DAY:
+ * "today", a date or a weekday, a price with its unit, a move up or down), and isn't news about prices (PRICE_NEWS: a
+ * protest, a strike, a government's decision: "مدبولي ينفي زيادة أسعار الوقود في يناير" stays a story like any other).
+ */
+const PRICE_OF_GOOD = new RegExp([
+  // Arabic: "سعر الذهب", "أسعار الدولار", "سعر جرام الذهب", "سعر صرف الدولار", "الدولار أمام الجنيه", "عيار 21"
+  '(?:سعر|أسعار|اسعار|متوسط\\s+أسعار)\\s+(?:صرف\\s+)?(?:جرام\\s+|الجرام\\s+|غرام\\s+|الغرام\\s+|أوقية\\s+|اوقية\\s+)?(?:ال)?(?:ذهب|فضة|دولار|جنيه|ريال|درهم|دينار|يورو|إسترليني|استرليني|عملات|بنزين|سولار|وقود|بيض|دواجن|فراخ|لحوم|خضروات|خضراوات|خضار|فاكهة|طماطم|بيتكوين|سبائك|يوان|روبل|ليرة|زيت|سكر|أرز|ارز|سلع|حديد|أسمنت|اسمنت)',
+  '(?:سعر|أسعار)\\s+(?:\\S+\\s+){0,2}?(?:عيار\\s+)?(?:ال)?ذهب', 'عيار\\s+ذهب',
+  // Dec 25, 2026 (Dot's check of the split chains): "أقل سعر للدولار", "سعر الـ100 ين ياباني", "سعر الين الياباني"
+  '(?:سعر|أسعار)\\s+لل?(?:دولار|يورو|ذهب|جنيه|ريال|درهم|دينار)', '(?:سعر|أسعار)\\s+(?:الـ?\\s*\\d+\\s+)?(?:ال)?ين(?!\\p{L})',
+  // "الذهب في مصر يفقد 55 جنيهًا", "الدولار يتراجع أمام الجنيه"
+  '(?:الذهب|الفضة|الدولار)\\s+(?:في\\s+\\S+\\s+)?(?:يرتفع|يتراجع|ينخفض|يستقر|يفقد|يربح|يقفز|يواصل|يسجل|يحافظ)',
+  '(?:الذهب|الفضة|الدولار|الجنيه|الريال|الدرهم|الدينار|اليورو)\\s+(?:اليوم|مقابل|أمام|امام)',
+  'عيار\\s*(?:18|21|22|24)',
+  // English
+  '\\b(?:gold|silver|platinum|petrol|diesel|fuel|bitcoin)\\s+(?:prices?|rates?)\\b',
+  '\\bprices?\\s+of\\s+(?:gold|silver|petrol|diesel|fuel)\\b',
+  '\\bgold\\s+(?:rises?|falls?|drops?|stable|steady|surges?|jumps?|slips?|dips?|futures)\\b',
+  '\\bper\\s+tola\\b',
+  '\\b(?:dollar|euro|pound|rupee|taka|naira|cedi|shilling|riyal|dirham|yuan|lira|rand|kwacha)\\s+(?:exchange\\s+)?rates?\\b',
+  '\\b(?:open|interbank|black|parallel)[- ]market\\s+rates?\\b',
+  '\\b(?:exchange|forex|currency)\\s+rates?\\b',
+  // Urdu, Hindi, Nepali, Marathi, Bengali, Persian
+  '(?:سونا|سونے|سو\\s?نے|چاندی|ڈالر|پٹرول|پیٹرول)[^.؟?!،]{0,40}?(?:قیمت|قیمتوں|ریٹ|نرخ|مہنگا|سستا)',
+  'فی\\s+تولہ',
+  '(?:सोने|सोना|चांदी|चाँदी|सुन|सुनको|पेट्रोल|डीजल)\\s*(?:का|की|के|को)?\\s*(?:भाव|भाउ|कीमत|दाम|मूल्य|दर)',
+  // Nepali gold by the tola, or with its move: "सुन तोलामा ३ हजार रुपैयाँ घट्यो", "एकैदिन तीन हजारले घट्यो सुन"
+  '(?:सुन|सुनको|चाँदी|चाँदीको)\\s[^।?!]{0,40}?(?:तोला|रुपैयाँ|घट्यो|बढ्यो|घट्दा|बढ्दा|सस्तियो|महँगियो)', '(?:घट्यो|बढ्यो)\\s+(?:सुन|चाँदी)',
+  '(?:সোনা|সোনার|রুপা|রুপার|ডলার|ডলারের|জ্বালানি|জ্বালানির)\\s*(?:দাম|দর|মূল্য)',
+  'قیمت\\s+(?:طلا|دلار|سکه|یورو)',
+  // Turkish, Indonesian and Malay, Vietnamese
+  '\\b(?:altın|gram altın|çeyrek altın|gümüş|dolar|euro|sterlin|benzin|motorin|akaryakıt)\\s+(?:fiyatları|fiyatı|kuru|kaç tl|ne kadar)',
+  '\\bharga\\s+(?:emas|perak|bbm|pertalite|minyak)\\b',
+  '\\bkurs\\s+(?:rupiah|dolar|dollar|ringgit)\\b',
+  '(?:^|\\s)giá\\s+(?:vàng|bạc|xăng|usd|đô)',
+  '(?:^|\\s)tỷ\\s+giá',
+  // Spanish, Portuguese, French, Italian, German
+  '\\b(?:precio|cotización|cotizacion)\\s+del\\s+(?:dólar|dolar|oro|euro)',
+  '\\bdólar\\s+(?:hoy|blue|oficial)',
+  '\\b(?:preço|preco|cotação|cotacao)\\s+do\\s+(?:dólar|dolar|ouro|euro)',
+  "\\b(?:prix|cours)\\s+de\\s+l['’]or\\b",
+  '\\btaux\\s+de\\s+change\\b',
+  "\\bprezzo\\s+dell['’]oro\\b",
+  '\\b(?:Goldpreis|Silberpreis|Dollarkurs|Wechselkurs|Benzinpreis|Spritpreis|Dieselpreis)',
+].join('|'), 'iu')
+const PRICE_ON_DAY = new RegExp([
+  // the day's words
+  'اليوم', 'الآن', 'مساء', 'صباح', 'بمستهل', 'التعاملات', 'تعاملات', '\\btoday\\b', '\\btonight\\b',
+  'آج', 'आज', 'আজ', 'امروز', '\\bbugün', '\\bhari\\s+ini\\b', 'hôm\\s+nay', '\\bhoy\\b', '\\bhoje\\b', "aujourd['’]hui", '\\boggi\\b',
+  '\\bheute\\b', 'сегодня',
+  // a date or a weekday
+  '\\d{1,2}\\s*(?:يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)',
+  '\\b\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\b', '\\b(?:jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2}\\b',
+  '\\b\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}\\b',
+  'السبت|الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة', '\\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b',
+  // a price with its unit, or its move
+  '\\bper\\s+(?:tola|gram|ounce|litre|liter|kg)\\b', '\\btola\\b', '\\brs\\.?\\s?\\d', '₹\\s?\\d', '\\$\\s?\\d', 'عيار', 'جنيه', 'قروش', 'دينار', 'ريال', 'درهم',
+  'तोला', 'তোলা', 'ভরি', '\\bgram\\b', 'جرام', 'غرام',
+  'تولہ', 'روپے', 'مہنگا', 'سستا', 'اضافہ', 'کمی', 'بڑھ',
+  'قفزة', 'زيادة', 'هبوط', 'صعود', 'تحديث', '\\b(?:increase[ds]?|decrease[ds]?|higher|lower)\\b',
+  'ارتفاع', 'تراجع', 'انخفاض', 'استقرار', 'يرتفع', 'يتراجع', 'ينخفض', 'يستقر', 'يسجل', 'يحقق',
+  // Dec 25, 2026: "انتعاش أسعار الذهب في الإمارات", "Gold, silver prices decline", "सुनको मूल्य घट्दा चाँदी महँगियो"
+  'انتعاش', 'ينتعش', 'يقفز', 'قفز', 'صعد', 'يصعد', 'هبط', 'يهبط', 'يخسر', 'خسر', 'يفقد', 'يربح', 'بكام', 'كم سجل', 'المستوى',
+  '\\b(?:declin(?:e|es|ed|ing)|tumbl(?:e|es|ed|ing)|plung(?:e|es|ed|ing)|plummet\\w*|soar\\w*|climb\\w*|slump\\w*|gains?|gained|eas(?:e|es|ed)|rebound\\w*)\\b',
+  'घट्दा|बढ्दा|सस्तियो|महँगियो|गिरावट|घटेको|बढेको',
+  '\\b(?:rises?|rose|falls?|fell|drops?|dropped|surges?|surged|jumps?|jumped|dips?|slips?|steady|stable|unchanged|up\\s+by|down\\s+by)\\b',
+  'घट्यो|बढ्यो|घटा|बढ़ा|বেড়েছে|কমেছে|düştü|yükseldi|\\bnaik\\b|\\bturun\\b|tăng|giảm',
+].join('|'), 'iu')
+const PRICE_NEWS = new RegExp([
+  '\\b(?:protests?|strikes?|riots?|demonstrat\\w*|subsid\\w*|taxe?s?|budget|bans?|court|minister|ministry|president|parliament|government|union|boycott|smuggl\\w*|arrest\\w*|police|IMF|denies|deny|plans?|announce\\w*)\\b',
+  '\\brules?\\s+out\\b',
+  // in Arabic as whole words, with "ال" ("استقرار", stability, holds "قرار", a decision)
+  '(?<!\\p{L})(?:ال)?(?:احتجاج|احتجاجات|إضراب|اضراب|حكومة|وزير|وزارة|برلمان|قرار|دعم)(?!\\p{L})', 'رئيس الوزراء', 'مدبولي', 'ينفي', 'تنفي',
+].join('|'), 'iu')
+
+/** Whether a headline is a routine price post (see PRICE_OF_GOOD) */
+export function isRoutinePrice(title: string | null | undefined): boolean {
+  const t = title ?? ''
+  return PRICE_OF_GOOD.test(t) && PRICE_ON_DAY.test(t) && !PRICE_NEWS.test(t)
+}
+
+/**
+ * The good a price post prices: gold, silver, fuel, food, building materials, else a currency, by the currency it names
+ * (Dec 25, 2026, from Dot's check of the split chains: Egypt's euro, sterling and dollar posts of one day were one
+ * story, 178714ec; now "currency:usd", "currency:eur"..., "currency:basket" for a post naming two or more, "currency"
+ * for one naming none but the market's own). A gold price given in pounds is gold's.
+ */
+const PRICE_GOODS: ReadonlyArray<readonly [string, RegExp]> = [
+  ['gold', /ذهب|عيار|\bgold\b|tola|altın|\bemas\b|vàng|सुन|सोन|সোনা|طلا|\bouro\b|\boro\b|\bl['’]or\b|goldpreis|تولہ|سونے/iu],
+  ['silver', /فضة|\bsilver\b|चांदी|चाँदी|রুপা|gümüş|perak|bạc|\bprata\b|\bplata\b|silberpreis|چاندی/iu],
+  ['fuel', /بنزين|سولار|وقود|\bpetrol\b|\bdiesel\b|\bfuel\b|benzin|motorin|akaryakıt|\bbbm\b|pertalite|xăng|पेट्रोल|डीजल|জ্বালানি|spritpreis|dieselpreis|پٹرول|پیٹرول/iu],
+  ['food', /بيض|دواجن|فراخ|لحوم|خضروات|خضار|فاكهة|طماطم|(?<!\p{L})(?:ال)?(?:زيت|سكر|أرز|ارز|سلع|سلعة|ذرة|دقيق)(?!\p{L})/iu],
+  ['building', /(?<!\p{L})(?:ال)?(?:حديد|أسمنت|اسمنت)(?!\p{L})|\bsteel\b|\bcement\b|सरिया|सीमेंट/iu],
+]
+const PRICE_CURRENCIES: ReadonlyArray<readonly [string, RegExp]> = [
+  ['usd', /دولار|\bdollars?\b|\busd\b|डलर|डॉलर|ডলার|ڈالر|dólar|\bdolar\b/iu],
+  ['eur', /يورو|\beuros?\b|यूरो/iu],
+  ['gbp', /إسترليني|استرليني|\bsterling\b|\bgbp\b/iu],
+  ['jpy', /(?<!\p{L})(?:ال)?ين(?!\p{L})|\byen\b/iu],
+  ['cny', /يوان|\byuan\b|\brenminbi\b/iu],
+  ['sar', /(?:ال)?ريال\s+(?:ال)?سعودي|\bsaudi\s+riyals?\b/iu],
+  ['aed', /(?:ال)?درهم\s+(?:ال)?إماراتي|(?:ال)?درهم\s+(?:ال)?اماراتي|\b(?:uae|emirati)\s+dirhams?\b/iu],
+  ['kwd', /(?:ال)?دينار\s+(?:ال)?كويتي|\bkuwaiti\s+dinars?\b/iu],
+  ['jod', /(?:ال)?دينار\s+(?:ال)?أردني|(?:ال)?دينار\s+(?:ال)?اردني|\bjordanian\s+dinars?\b/iu],
+  ['rub', /روبل|\brubles?\b|\broubles?\b/iu],
+  ['try', /(?:ال)?ليرة\s+(?:ال)?تركية|\bturkish\s+lira\b/iu],
+  ['btc', /بيتكوين|\bbitcoin\b/iu],
+]
+export function priceGood(title: string | null | undefined): string {
+  const t = title ?? ''
+  for (const [good, re] of PRICE_GOODS) if (re.test(t)) return good
+  const named = PRICE_CURRENCIES.filter(([, re]) => re.test(t)).map(([code]) => code)
+  return named.length === 1 ? `currency:${named[0]}` : named.length > 1 ? 'currency:basket' : 'currency'
+}
+
+/** A headline about a price, routine or not: a routine price post, or one that prices a good or names a price (PRICE_WORD) */
+const PRICE_WORD = /سعر|أسعار|اسعار|\bprices?\b|\brates?\b|भाउ|मूल्य|दाम|कीमत|भाव|দাম|দর|قیمت|قیمتوں|ریٹ|نرخ|\bfiyat\w*|\bharga\b|\bgiá\b|\bprecios?\b|\bpreços?\b|\bprix\b|\bprezz[oi]\b/iu
+export function isPriceHeadline(title: string | null | undefined): boolean {
+  const t = title ?? ''
+  return PRICE_OF_GOOD.test(t) || PRICE_WORD.test(t)
+}
+
+/**
+ * The market a price post is about: the one country its headline names ("الجنيه السوداني", "in Pakistan"), the United
+ * States left out when a dollar is the unit, else its outlet's country; null when neither is known
+ */
+export function priceMarket(c: Pick<CorrelationCandidate, 'title' | 'tags'>): string | null {
+  const title = c.title ?? ''
+  let named = [...storyWords(title)].filter(w => w.startsWith('@')).map(w => w.slice(1))
+  if (named.length > 1 && /dollar|dólar|dolar|دولار|ڈالر|ডলার|डॉलर/iu.test(title)) named = named.filter(cc => cc !== 'US')
+  return named.length === 1 ? named[0]! : outletHome(c)
+}
+
+/**
+ * The market's own time zone, for its price day (Dec 25, 2026: a Cairo post at 23:32 on Dec 23, "the end of today's
+ * trading", is Dec 23's, which the old day of UTC+4 made Dec 24's)
+ */
+const PRICE_ZONES: Readonly<Record<string, string>> = {
+  EG: 'Africa/Cairo', SD: 'Africa/Khartoum', LY: 'Africa/Tripoli', TN: 'Africa/Tunis', DZ: 'Africa/Algiers', MA: 'Africa/Casablanca',
+  JO: 'Asia/Amman', PS: 'Asia/Gaza', LB: 'Asia/Beirut', SY: 'Asia/Damascus', IQ: 'Asia/Baghdad', SA: 'Asia/Riyadh', KW: 'Asia/Kuwait',
+  QA: 'Asia/Qatar', BH: 'Asia/Bahrain', AE: 'Asia/Dubai', OM: 'Asia/Muscat', YE: 'Asia/Aden', IR: 'Asia/Tehran', TR: 'Europe/Istanbul',
+  PK: 'Asia/Karachi', AF: 'Asia/Kabul', IN: 'Asia/Kolkata', NP: 'Asia/Kathmandu', BD: 'Asia/Dhaka', LK: 'Asia/Colombo',
+  MM: 'Asia/Yangon', TH: 'Asia/Bangkok', VN: 'Asia/Ho_Chi_Minh', KH: 'Asia/Phnom_Penh', MY: 'Asia/Kuala_Lumpur', SG: 'Asia/Singapore',
+  ID: 'Asia/Jakarta', PH: 'Asia/Manila', CN: 'Asia/Shanghai', NG: 'Africa/Lagos', GH: 'Africa/Accra', KE: 'Africa/Nairobi',
+  ET: 'Africa/Addis_Ababa', ZA: 'Africa/Johannesburg',
+}
+const zoneDays = new Map<string, Intl.DateTimeFormat>()
+
+/**
+ * The price day: the date in the market's own time zone (PRICE_ZONES), else the UTC date four hours on (a day ends at
+ * 20:00 UTC, night where most such posts are written)
+ */
+export function priceDay(at: string | Date, market?: string | null): string {
+  const ms = new Date(at).getTime()
+  if (!Number.isFinite(ms)) return ''
+  const zone = market ? PRICE_ZONES[market] : undefined
+  if (zone) {
+    let f = zoneDays.get(zone)
+    if (!f) {
+      try { f = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }) } catch { f = undefined }
+      if (f) zoneDays.set(zone, f)
+    }
+    if (f) return f.format(new Date(ms))
+  }
+  return new Date(ms + 4 * 3_600_000).toISOString().slice(0, 10)
+}
+
+/** Whether two price posts are of one good, one market (when both are known) and one price day (in that market's zone) */
+export function samePricePost(
+  a: Pick<CorrelationCandidate, 'title' | 'tags' | 'published_at'>,
+  b: Pick<CorrelationCandidate, 'title' | 'tags' | 'published_at'>,
+): boolean {
+  if (priceGood(a.title) !== priceGood(b.title)) return false
+  const ma = priceMarket(a)
+  const mb = priceMarket(b)
+  if (ma && mb && ma !== mb) return false
+  const market = ma ?? mb
+  return priceDay(a.published_at, market) === priceDay(b.published_at, market)
 }
 
 /** The words that BUSY_WORD_OUTLETS or more different outlets among these candidates use (not countries, counts or dates) */
@@ -1250,9 +1443,15 @@ const ORDINAL_WORDS: Record<string, number> = {
 }
 
 /** A shared word that singles out a story: a name, a thing, a count of 3 or more; not a country, a date, an ordinal or a kind of event */
+/** The number a count word stands for ("#12": 12; "#3000000*", the whole part of "3.5 ملايين" in millions: 3,000,000) */
+function countOf(word: string): number {
+  return Number(word.endsWith(FIGURE_TWIN) ? word.slice(1, -1) : word.slice(1))
+}
+
 function isParticular(word: string): boolean {
   if (word.startsWith('@') || word.startsWith('~') || word.startsWith('%')) return false
-  if (word.startsWith('#')) return Number(word.slice(1)) >= 3
+  // (a decimal, "#3.5", is as particular as a big count: a figure, not "two killed"; "#3000000*" counts as its number: FIGURE_TWIN)
+  if (word.startsWith('#')) { const n = countOf(word); return n >= 3 || (Number.isFinite(n) && !Number.isInteger(n)) }
   return !EVENT_WORDS.has(word)
 }
 
@@ -1937,6 +2136,49 @@ function storyPlaces(title: string): ReturnType<typeof splitPlaces>['places'] {
 }
 
 /**
+ * The words after a figure that multiply it, as the folded headline has them: "3.5 ملايين" is 3,500,000 (and "5 مليون" is not
+ * "5" and "million", two words that "5 ملايين طفل" and "3.5 ملايين طفل" both have)
+ */
+const MAGNITUDES: Record<string, number> = {
+  thousand: 1e3, thousands: 1e3, mil: 1e3, mille: 1e3, mila: 1e3, tausend: 1e3, ribu: 1e3, lakh: 1e5, lakhs: 1e5,
+  million: 1e6, millions: 1e6, mn: 1e6, millon: 1e6, millones: 1e6, milhao: 1e6, milhoes: 1e6, millionen: 1e6, milione: 1e6,
+  milioni: 1e6, milyon: 1e6, juta: 1e6, crore: 1e7, crores: 1e7,
+  billion: 1e9, billions: 1e9, bn: 1e9, milliard: 1e9, milliards: 1e9, milliarden: 1e9, miliardo: 1e9, miliardi: 1e9, milyar: 1e9,
+  miliar: 1e9, bilhao: 1e9, bilhoes: 1e9, 'mil millones': 1e9, trillion: 1e12, trillions: 1e12,
+  'الف': 1e3, 'ألف': 1e3, 'آلاف': 1e3, 'الاف': 1e3, 'ألاف': 1e3, 'الفا': 1e3, 'ألفا': 1e3,
+  'مليون': 1e6, 'ملايين': 1e6, 'مليونا': 1e6, 'مليار': 1e9, 'مليارات': 1e9, 'مليارا': 1e9,
+}
+
+/**
+ * A figure read as one count (storyWords): a number with the word that multiplies it (MAGNITUDES), and a number with one or two
+ * digits after its point or comma ("3.5", or "3,5" as much of Europe and the Arab world writes it). Syria's polio campaign for
+ * "3.5 ملايين" children (SANA and Zaman al-Wasl, Dec 24, 2026) read as the counts 3 and 5 and the word "millions", and joined
+ * Sudan's for "5 ملايين" children "خلال 3 أيام" (Sudan Tribune and Sudanese Net): Dot found the Syrian story on Sudan's list
+ * on Dec 25; Devon, 12:06 PM ET: "Yes" to the fix. Three digits after a point ("2.000", two thousand where it is written so),
+ * a whole number alone, and a figure spelled in words ("one million") are read as before
+ */
+const FIGURE = new RegExp(
+  '(?<!\\d|\\d[.,\\u066b\\u066c])(\\d+)(?:[.,\\u066b](\\d{1,2}))?(?![.,\\u066b\\u066c]?\\d)'
+  + `(?:[\\s)\\-]*(${Object.keys(MAGNITUDES).sort((a, b) => b.length - a.length).join('|')})(?!\\p{L}))?`, 'gu')
+
+/**
+ * The story words of a figure, and what is left of it in the headline: its whole part, left to be read as before ("#3"), with
+ * its whole part in the unit of the word that multiplies it ("#3000000*", in place of the word, "ملايين") and its decimal as
+ * written ("#3.5", in place of its digits after the point, "#5"). "3.5 ملايين" is #3, #3000000* and #3.5. Two headlines giving
+ * the same figure share as many words as they did ("1.84 lakh": 1, 84 and lakh were three; #1, #100000* and #1.84 are), two
+ * giving close ones too ("8.2 millones" and "8 millones" of one seizure share #8 and #8000000*, as their 8 and millones were),
+ * and two giving others only what their whole parts share: no longer the word that multiplies them, nor a digit after a point.
+ * A whole number alone is read as before (null)
+ */
+function figureWords(whole: string, part: string | undefined, magnitude: string | undefined): { words: string[]; rest: string } | null {
+  if (magnitude === undefined && part === undefined) return null
+  const words: string[] = []
+  if (magnitude !== undefined) words.push(`#${Number(whole) * MAGNITUDES[magnitude]!}${FIGURE_TWIN}`)
+  if (part !== undefined) words.push(`#${Number(`${whole}.${part}`)}`)
+  return { words, rest: ` ${whole} ` }
+}
+
+/**
  * What a headline says, for telling whether two are the same story: its
  * content words in one form each, its numbers marked "#12" (in digits or
  * words, years too), its ordinals marked "%3" ("third", "3rd") and the
@@ -1945,7 +2187,8 @@ function storyPlaces(title: string): ReturnType<typeof splitPlaces>['places'] {
  * Rewordings of one event then share most of these: "12 killed, 309 injured
  * in Riyadh Airport attack" and "A dozen killed in Saudi Arabian airport
  * attack" share #12, kill, airport, attack and @SA, where their plain words
- * shared 3 of 9.
+ * shared 3 of 9. A figure with a decimal or a word that multiplies it is read whole
+ * (FIGURE, figureWords): "3.5 ملايين" is #3, #3000000* and #3.5, not #3, #5 and "millions".
  */
 export function storyWords(title: string): Set<string> {
   const known = storyWordCache.get(title)
@@ -1961,7 +2204,13 @@ export function storyWords(title: string): Set<string> {
   // ...and the other languages' dates, read on the folded words ("viernes 20 de noviembre": takeForeignDates)
   const foreign = takeForeignDates(foldAccents(westernDigits(undated)).replace(/(\d),(?=\d{3}\b)/g, '$1'))
   for (const date of foreign.dates) words.add(date)
-  const text = foreign.text
+  // A figure read whole (FIGURE, figureWords): "5 ملايين", "3,5 millones", "$2.5bn", "3.5"
+  const text = foreign.text.replace(FIGURE, (match: string, whole: string, part?: string, magnitude?: string) => {
+    const figure = figureWords(whole, part, magnitude)
+    if (!figure) return match
+    for (const word of figure.words) words.add(word)
+    return figure.rest
+  })
   for (const raw of text.replace(/[^a-z0-9\s-]/g, ' ').split(/[\s-]+/)) {
     if (!raw) continue
     if (/^\d+$/.test(raw)) { words.add(`#${Number(raw)}`); continue }
@@ -2040,7 +2289,7 @@ export function searchWords(title: string): string[] {
 /** A shared word that singles a story out more than most: a name or a thing (not one many events share), or a sum of 10 or more that isn't a year */
 function strongWord(word: string): boolean {
   if (word.startsWith('#')) {
-    const n = Number(word.slice(1))
+    const n = countOf(word)
     return n >= 10 && (n < 1900 || n > 2100)
   }
   return isParticular(word) && !COMMON_THINGS.has(word)
@@ -2127,6 +2376,11 @@ export function isSameStory(a: CorrelationCandidate, b: CorrelationCandidate, op
     const home = second && hours < SLOW_WINDOW_HOURS ? thinHome(a) : null
     if (!home || thinHome(b) !== home) return false
   }
+  // A routine price post and another price post: one good, one market, one price day (Dec 24, 2026; see PRICE_OF_GOOD), not a
+  // chain of days. From Dec 25, the other may be any headline about a price (isPriceHeadline): "انتعاش أسعار الذهب في
+  // الإمارات" and "Gold, silver prices decline" had read as news and joined the day before's posts
+  if ((isRoutinePrice(a.title) || isRoutinePrice(b.title)) && isPriceHeadline(a.title) && isPriceHeadline(b.title)
+    && !samePricePost(a, b)) return false
 
   let wordsA = storyWords(a.title ?? '')
   let wordsB = storyWords(b.title ?? '')
@@ -2648,7 +2902,7 @@ export async function readStoryMembers(hours = 36): Promise<StoryMember[]> {
     country: typeof r.country_code === 'string' && /^[A-Za-z]{2}$/.test(r.country_code.trim()) ? r.country_code.trim().toUpperCase() : null }))
 }
 
-export async function joinStoriesAcrossLanguages(hours = 36): Promise<number> {
+export async function joinStoriesAcrossLanguages(hours = 36, recordKey = JOIN_RECORD_KEY): Promise<number> {
   if (!(await ensureStoryIdColumn())) return 0
   const started = Date.now()
   const members = await readStoryMembers(hours)
@@ -2664,7 +2918,7 @@ export async function joinStoriesAcrossLanguages(hours = 36): Promise<number> {
   // ...with the story pairs it found (before joining), for the join-frequency shadow test (join-shadow.ts, Dec 23, 2026)
   const record = { at: new Date().toISOString(), hours, ...stats, joined, ms: Date.now() - started,
     found: found.slice(0, 200) }
-  await redis.setex(JOIN_RECORD_KEY, 7 * 24 * 60 * 60, JSON.stringify(record)).catch(() => undefined)
+  await redis.setex(recordKey, 7 * 24 * 60 * 60, JSON.stringify(record)).catch(() => undefined)
   logger.info(record, 'Stories across languages: joining pass done')
   return joined
 }

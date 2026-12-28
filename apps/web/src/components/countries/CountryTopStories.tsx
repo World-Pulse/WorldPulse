@@ -2,7 +2,9 @@ import Link from 'next/link'
 
 // A country's top stories with how many outlets carry each (plan 14, Oct 20,
 // 2026): the stories with a report placed in the country in the last 3 days,
-// ranked as the home page ranks them. Fetched by the server page and drawn
+// ranked as the home page ranks them; from Dec 24, 2026 (the API's topStories)
+// another country's story only with two or more of its reports placed there,
+// so one misplaced report no longer lists it. Fetched by the server page and drawn
 // in the page's first HTML, so readers and search engines see them at once.
 // (No hooks and no times, so the server's HTML and the browser's match.)
 

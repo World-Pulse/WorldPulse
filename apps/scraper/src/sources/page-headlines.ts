@@ -131,6 +131,40 @@ export function textDay(text: string): string {
   return m ? validDay(Number(m[1]), Number(m[2]), Number(m[3])) : ''
 }
 
+const MONTHS: Record<string, number> = {
+  january: 1, jan: 1, janvier: 1, janv: 1, february: 2, feb: 2, février: 2, fevrier: 2, févr: 2, march: 3, mar: 3, mars: 3,
+  april: 4, apr: 4, avril: 4, avr: 4, may: 5, mai: 5, june: 6, jun: 6, juin: 6, july: 7, jul: 7, juillet: 7, juil: 7,
+  august: 8, aug: 8, août: 8, aout: 8, september: 9, sep: 9, sept: 9, septembre: 9, october: 10, oct: 10, octobre: 10,
+  november: 11, nov: 11, novembre: 11, december: 12, dec: 12, décembre: 12, decembre: 12, déc: 12,
+  // Spanish and Portuguese (Dec 25, 2026: Guatemala, Honduras, Cuba, Mozambique), full and short
+  enero: 1, ene: 1, janeiro: 1, febrero: 2, fevereiro: 2, fev: 2, marzo: 3, março: 3, marco: 3, abril: 4, abr: 4,
+  mayo: 5, maio: 5, junio: 6, junho: 6, julio: 7, julho: 7, agosto: 8, ago: 8, septiembre: 9, setiembre: 9,
+  setembro: 9, set: 9, octubre: 10, outubro: 10, out: 10, noviembre: 11, novembro: 11, diciembre: 12, dic: 12,
+  dezembro: 12, dez: 12,
+}
+
+/**
+ * A day written out beside a front page's link (printedDates, Dec 24, 2026): "December 20, 2026" (Sierra Leone Press,
+ * Sudan News Gazette), "23 December 2026" (The Organiser), "18 décembre 2026", and with dayFirst, "17/12/2026" (Critique
+ * Echo), which is read day first only for a feed marked so: "05/06/2026" is May 6 in some countries and June 5 in
+ * others. Spanish and Portuguese too (Dec 25, 2026): "24 de diciembre de 2026", "24 de dezembro de 2026",
+ * "diciembre 24, 2026", "24 dic. 2026". '' when there is none.
+ */
+export function printedDay(text: string, opts: { dayFirst?: boolean } = {}): string {
+  const t = (text || '').toLowerCase()
+  let m = /\b(\d{1,2})\s+de\s+([a-zéûç]{3,10})\.?,?\s+(?:de\s+|del\s+)?(20\d{2})\b/.exec(t)
+  if (m && MONTHS[m[2]!]) return validDay(Number(m[3]), MONTHS[m[2]!]!, Number(m[1]))
+  m = /\b([a-zéûç]{3,10})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(?:de\s+)?(20\d{2})\b/.exec(t)
+  if (m && MONTHS[m[1]!]) return validDay(Number(m[3]), MONTHS[m[1]!]!, Number(m[2]))
+  m = /\b(\d{1,2})(?:er|st|nd|rd|th)?\s+([a-zéûç]{3,10})\.?,?\s+(20\d{2})\b/.exec(t)
+  if (m && MONTHS[m[2]!]) return validDay(Number(m[3]), MONTHS[m[2]!]!, Number(m[1]))
+  if (opts.dayFirst) {
+    m = /(?<!\d)(\d{1,2})[/.](\d{1,2})[/.](20\d{2})(?!\d)/.exec(t)
+    if (m) return validDay(Number(m[3]), Number(m[2]), Number(m[1]))
+  }
+  return ''
+}
+
 /**
  * The first time stamp in a stretch of a page's markup, a datetime attribute ('<time
  * datetime="2026-12-12T06:52:21.000Z">10h ago</time>'), for lists that write their days only there (NBC PNG's front
@@ -188,7 +222,13 @@ export function parsePlainSitemap(xml: string, now: number = Date.now()): PageLi
  * else by a time stamp in that line's markup (markupStamp); a link with none is left out. pubDate is that day's noon
  * UTC (the stamp's own time when it gives one), never later than now; newest first, once each.
  */
-export function parseListPage(html: string, pageUrl: string, pattern?: RegExp, now: number = Date.now()): PageLink[] {
+/**
+ * Links a front page may give without a day (undatedLinks, Dec 24, 2026), read in the page's own order: a front page lists
+ * its newest stories first, and the reader opens at most PAGES_PER_READ of them a read (PAGES_PER_DAY a day)
+ */
+export const UNDATED_LINKS_MAX = 20
+
+export function parseListPage(html: string, pageUrl: string, pattern?: RegExp, now: number = Date.now(), opts: { undated?: boolean; printed?: boolean; dayFirst?: boolean } = {}): PageLink[] {
   let base: URL
   try { base = new URL(pageUrl) } catch { return [] }
   const site = base.hostname.toLowerCase().replace(/^www\./, '')
@@ -197,6 +237,7 @@ export function parseListPage(html: string, pageUrl: string, pattern?: RegExp, n
   // href in double or single quotes, or none (the cyberspace administration's href=//www.cac.gov.cn/2026-12/04/c_1.htm)
   const anchors = [...page.matchAll(/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))[^>]*>([\s\S]*?)<\/a>/gi)]
   const found: Array<PageLink & { day: string; n: number }> = []
+  const undated: PageLink[] = []
   const seen = new Set<string>()
   anchors.forEach((m, k) => {
     const href = decodeEntities((m[1] ?? m[2] ?? m[3] ?? '').trim())
@@ -219,19 +260,51 @@ export function parseListPage(html: string, pageUrl: string, pattern?: RegExp, n
       const next = anchors[k + 1]?.index ?? page.length
       const rest = page.slice(from, Math.min(next, from + 300)).split(/<\/(?:li|tr|dd|p)>/i)[0]!
       day = textDay(plain(`${m[4] ?? ''} ${rest}`))
+      if (!day && opts.printed) day = printedDay(plain(`${m[4] ?? ''} ${rest}`), { dayFirst: opts.dayFirst === true })
       // Else a time stamp in its markup before the next link (2,000 characters at most): NBC PNG's picture link,
       // then <time datetime="2026-12-12T06:52:21.000Z">10h ago</time>, then the headline's link (Dec 12, 2026)
       if (!day) ({ day, time } = markupStamp(page.slice(from, Math.min(next, from + 2000)).split(/<\/(?:li|tr|dd|p|article)>/i)[0]!))
     }
-    if (!day) return
+    if (!day) {
+      // Undated (Dec 24, 2026; Devon, 11:00 PM ET: "Start on making this change to the reader as soon as possible to unlock
+      // more options"): a site whose front page links its stories without a day anywhere the list reader can see (Journal
+      // de Bangui's /la-centrafrique-mise-sur-la-transformation-locale-du-bois/), only with a feed's own listLinks, so menus
+      // and sidebars stay out. The story's time comes from its own page (articleTime); a page without one is passed over.
+      if (!opts.undated || !pattern || undated.length >= UNDATED_LINKS_MAX) return
+      seen.add(link)
+      undated.push({ link, pubDate: '', day: '' })
+      return
+    }
     seen.add(link)
     // That day's noon UTC, or the stamp's own time when it gives one
     const t = time ? Date.parse(time) : Date.parse(`${day}T12:00:00.000Z`)
     found.push({ link, pubDate: new Date(Math.min(t, now)).toISOString(), day, n: found.length })
   })
-  return found
+  return [...found
     .sort((a, b) => (a.day === b.day ? a.n - b.n : a.day < b.day ? 1 : -1))
-    .map(({ link, pubDate, day }) => ({ link, pubDate, day }))
+    .map(({ link, pubDate, day }) => ({ link, pubDate, day })), ...undated]
+}
+
+/**
+ * An article page's own publishing time, as most news sites mark it (Dec 24, 2026, for undated front-page links): the
+ * article:published_time or og:published_time meta tag, a JSON-LD "datePublished", or the first <time datetime>.
+ * Only a value with a time and a time zone (or Z) counts, so the day is never guessed in the wrong zone; '' when none.
+ */
+export function articleTime(html: string, now: number = Date.now()): string {
+  const meta = pageMeta(html)
+  const candidates = [
+    meta.get('article:published_time'), meta.get('og:published_time'), meta.get('og:article:published_time'),
+    meta.get('datepublished'), meta.get('dc.date.issued'),
+    /"datePublished"\s*:\s*"([^"]+)"/i.exec(html)?.[1],
+    /<time\b[^>]*\bdatetime\s*=\s*["']([^"']+)["']/i.exec(html)?.[1],
+  ]
+  for (const raw of candidates) {
+    const v = (raw ?? '').trim()
+    if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i.test(v)) continue
+    const t = Date.parse(v.replace(' ', 'T'))
+    if (Number.isFinite(t)) return new Date(Math.min(t, now)).toISOString()
+  }
+  return ''
 }
 
 /** What an article page gives: its headline ('' when it has none), its summary and its time ('' when not found) */

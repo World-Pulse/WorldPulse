@@ -9,7 +9,7 @@ import { fetchHomeTotals } from '@/lib/home-totals'
 export const metadata: Metadata = pageMetadata({
   path: '/how-we-count',
   title: 'How we count independent outlets',
-  description: 'What “Verified · N outlets · N countries” means on WorldPulse: how a story gets its outlet count, where the outlets are from, what is not counted twice, and what the count cannot tell you.',
+  description: 'What “Verified · N outlets · N countries” and “unconfirmed” mean on WorldPulse: how a story gets its outlet count, where the outlets are from, what is not counted twice, and what the count cannot tell you.',
 })
 
 const STEPS: Array<{ id?: string; h: string; p: React.ReactNode }> = [
@@ -66,10 +66,11 @@ const STEPS: Array<{ id?: string; h: string; p: React.ReactNode }> = [
     p: 'When two or more outlets report it and its reliability score reaches 65%. An AI check then reads the reports and looks for contradictions on facts such as where, who and how many.',
   },
   {
-    // plan N2 (Oct 23, 2026): scraper pipeline/second-outlet.ts and independence.ts
+    // plan N2 (Oct 23, 2026): scraper pipeline/second-outlet.ts and independence.ts. Dec 24, 2026 (Devon, 8:27 AM: "Yes"):
+    // "a few hundred news feeds" became the 2,000+ news sources it reads, as the developer page says (2,264 on Dec 23)
     id: 'second-outlet',
     h: 'A second outlet from GDELT',
-    p: 'WorldPulse reads a few hundred news feeds, so many reports start with one outlet even when others carried the story. Every 15 minutes it also reads GDELT’s free list of the articles news outlets published, and looks for another outlet for each English report of medium or higher seriousness that has only one. An article counts only when it is on a different website, from a newsroom (not an aggregator, a press-release wire or a content farm), has a headline that matches the report’s story, and is not a copy: sister sites of one owner that run the same article, and one wire story on many papers, count as one outlet. Up to three such outlets are added to a report, with links, and its page says “Also reported by”.',
+    p: 'WorldPulse reads 2,000+ news sources, but the world has many more newsrooms, so many reports start with one outlet even when others carried the story. Every 15 minutes it also reads GDELT’s free list of the articles news outlets published, and looks for another outlet for each English report of medium or higher seriousness that has only one. An article counts only when it is on a different website, from a newsroom (not an aggregator, a press-release wire or a content farm), has a headline that matches the report’s story, and is not a copy: sister sites of one owner that run the same article, and one wire story on many papers, count as one outlet. Up to three such outlets are added to a report, with links, and its page says “Also reported by”.',
   },
   {
     // plan D6 (Oct 15, 2026): scraper pipeline/crosscheck.ts
@@ -84,6 +85,30 @@ const LIMITS = [
   'Websites, not owners, are counted: two sites of one publisher count as two, and so do two sites that ran the same wire article.',
   'Grouping goes by wording, so now and then two cards describe one event, or two events are grouped.',
 ]
+
+/**
+ * Unconfirmed and verified as defined terms, beside the count (Dec 25, 2026; the section #unconfirmed): asked how to treat
+ * a story only one outlet carries, four AI engines explained WorldPulse's rule only when given its link
+ */
+const STATUS_TERMS = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'DefinedTerm',
+      name: 'Unconfirmed (WorldPulse)',
+      description: 'A story only one outlet has reported so far, or whose reliability score is still under 65%. It says nothing against the story: one outlet may be first, or have it alone.',
+      url: `${SITE_URL}/how-we-count#unconfirmed`,
+      inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'How WorldPulse counts', url: `${SITE_URL}/how-we-count` },
+    },
+    {
+      '@type': 'DefinedTerm',
+      name: 'Verified (WorldPulse)',
+      description: 'A story two or more outlets report, with a reliability score of 65% or more. It means more than one outlet says so, not that it is proven true.',
+      url: `${SITE_URL}/how-we-count#unconfirmed`,
+      inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'How WorldPulse counts', url: `${SITE_URL}/how-we-count` },
+    },
+  ],
+}
 
 /** The WorldPulse Count as a defined term, for search engines and AI assistants asked what it is (Dec 7, 2026) */
 const COUNT_TERM = {
@@ -101,6 +126,7 @@ export default async function HowWeCountPage() {
   return (
     <div className="min-h-screen bg-wp-bg text-wp-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(COUNT_TERM) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(STATUS_TERMS) }} />
       <main className="max-w-2xl mx-auto px-4 py-10">
         <h1 className="text-2xl font-bold text-wp-text">How we count independent outlets</h1>
         <p className="text-sm text-wp-text2 mt-2 mb-8 leading-relaxed">
@@ -115,6 +141,31 @@ export default async function HowWeCountPage() {
             .
           </p>
         )}
+        {/* Dec 25, 2026 (Dot's AI-answer checks of Dec 24 in the shared Notion queue; Devon, 2:11 AM ET: "Yes" to building it
+            for his review): asked how to treat a story only one outlet carries, none of four AI engines named WorldPulse,
+            and all four explained its rule once given the link. The answer first, with an example; the numbers are the
+            steps' own (the score, step 7; Verified, step 8; GDELT, step 9) */}
+        <section id="unconfirmed" aria-labelledby="unconfirmed-title" className="mb-10 rounded border border-[rgba(255,255,255,0.07)] px-4 py-4 scroll-mt-24">
+          <h2 id="unconfirmed-title" className="text-base font-semibold text-wp-text">Unconfirmed is not false, and verified is not proven</h2>
+          <dl className="mt-3 space-y-3 text-sm text-wp-text2 leading-relaxed">
+            <div>
+              <dt className="font-semibold text-wp-text">Unconfirmed</dt>
+              <dd>Only one outlet has reported the story so far, or its reliability score is still under 65%. That says nothing against it: one outlet may simply be first, or have the story alone. WorldPulse keeps looking for another outlet in the sources it reads and, for English reports of medium seriousness or higher, every 15 minutes in GDELT’s list of articles.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-wp-text">Verified</dt>
+              <dd>Two or more outlets report it and its reliability score reaches 65%. It means more than one outlet says so, not that it is proven true: outlets can repeat the same mistaken source. Copies of one article on other websites count as one source toward it.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-wp-text">An example</dt>
+              <dd>A report from one outlet rated 80% is unconfirmed. Once another outlet reports the same event in an article of its own, the score rises to 87% and the story is verified. Had that website only run a copy of the first article, it would add to the outlet count, but the story would stay unconfirmed. A report that starts lower needs more: one at 40% reaches 63% with a second outlet, still under 65%, and 77% with a third.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-wp-text">Where to see it</dt>
+              <dd>Every story page shows its status, its outlets and its score. WorldPulse’s <Link href="/developers#mcp" className="text-wp-amber underline">free AI tools</Link> list the serious reports only one outlet has carried so far (unconfirmed: leads, not facts) and the reports that just found their second outlet (newly_verified). Story pages are offered to search engines once a story is verified, so a search may not find one that only one outlet has carried; its page stays open to anyone with the link.</dd>
+            </div>
+          </dl>
+        </section>
         <ol className="space-y-6">
           {STEPS.map((s, i) => (
             <li key={s.h} id={s.id}>

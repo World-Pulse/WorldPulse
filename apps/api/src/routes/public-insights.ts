@@ -1006,8 +1006,11 @@ export const registerPublicInsightRoutes: FastifyPluginAsync = async (app) => {
     reply.header('Access-Control-Allow-Origin', '*')
     const days = boundedInt((req.query as Record<string, unknown>)?.days, 7, 1, 14)
     try {
-      const countries = await staleWhileRevalidate(`public:country-changes:v1:${days}`, { freshSeconds: 1_800, staleSeconds: 86_400, lockSeconds: 120 }, () => countryChanges(days))
-      return reply.send({ success: true, data: { days, countries } })
+      const key = `public:country-changes:v1:${days}`
+      const countries = await staleWhileRevalidate(key, { freshSeconds: 1_800, staleSeconds: 86_400, lockSeconds: 120 }, () => countryChanges(days))
+      // when the counts were made (Dec 28, 2026): a country's standing is quoted with its time, as every WorldPulse count is
+      const age = await keptAge(key)
+      return reply.send({ success: true, data: { days, countries, ...(age === null ? {} : { countedAt: new Date(Date.now() - age * 1_000).toISOString() }) } })
     } catch {
       return sendError(reply, 503, 'SERVICE_UNAVAILABLE', 'The countries could not be counted just now; try again in a minute')
     }

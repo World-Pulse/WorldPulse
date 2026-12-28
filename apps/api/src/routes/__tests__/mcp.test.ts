@@ -29,6 +29,8 @@ const STORY = {
 }
 
 let asked: Array<{ url: string; client: string | undefined }> = []
+// what the verification speed answers, when a test sets it (Dec 27, 2026)
+let speedData: Record<string, unknown> | null = null
 const OTHER_REPORT = '99999999-9999-4999-8999-999999999999'
 const LONE_REPORT = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const NATO = { id: '5d5292fe23563321', type: 'organisation', canonical_name: 'NATO', aliases: ['North Atlantic Treaty Organization'], mention_count: 1010 }
@@ -299,7 +301,7 @@ async function build(): Promise<FastifyInstance> {
       data: {
         window: week ? 'week' : 'last7days', week: week ?? null, unhcrYear: 2025,
         crises: [
-          { rank: 1, code: 'SS', name: 'South Sudan', displaced: 3_788_010, outlets: 2, outletsAbroad: 1, peoplePerOutlet: 1_894_005, stories: [{ id: STORY.leadId, title: 'Floods cut off Bentiu camps', outlets: 2, verified: true }] },
+          { rank: 1, code: 'SS', name: 'South Sudan', displaced: 3_788_010, outlets: 2, outletsHome: 0, outletsAbroad: 1, peoplePerOutlet: 1_894_005, stories: [{ id: STORY.leadId, title: 'Floods cut off Bentiu camps', outlets: 2, verified: true }] },
           { rank: 2, code: 'CF', name: 'Central African Republic', displaced: 1_184_301, outlets: 1, peoplePerOutlet: 1_184_301, stories: [] },
         ],
         mostCovered: [{ code: 'US', name: 'United States', outlets: 412, articles: 9000 }],
@@ -737,7 +739,7 @@ async function build(): Promise<FastifyInstance> {
   app.get('/api/v1/public/verification-speed', async (req) => {
     asked.push({ url: req.url, client: internalCallClient(req.headers as Record<string, unknown>) })
     const st = (n: number, minutes: number) => ({ storyId: `s${n}`, reportId: OTHER_REPORT, title: `Story ${n}`, firstAt: null, verifiedAt: null, minutes })
-    return { success: true, data: { hours: 24, verified: 3600, medianMinutes: 47, withinHour: 1980, withinDay: 3300, fastest: [st(1, 0), st(2, 3)], slowest: [st(3, 4320), st(4, 90)] } }
+    return { success: true, data: speedData ?? { hours: 24, verified: 3600, medianMinutes: 47, withinHour: 1980, withinDay: 3300, fastest: [st(1, 0), st(2, 3)], slowest: [st(3, 4320), st(4, 90)] } }
   })
   app.get('/api/v1/public/topics', async (req) => {
     asked.push({ url: req.url, client: internalCallClient(req.headers as Record<string, unknown>) })
@@ -845,7 +847,7 @@ async function build(): Promise<FastifyInstance> {
       { country: 'FJ', now: 5, before: 0 },
       { country: 'UA', now: 400, before: 900 },
       { country: 'NG', now: 60, before: 0 },
-    ] } }
+    ], countedAt: '2026-12-27T23:01:00.000Z' } }
   })
   app.get('/api/v1/status', async (req) => {
     asked.push({ url: req.url, client: internalCallClient(req.headers as Record<string, unknown>) })
@@ -873,6 +875,8 @@ describe('MCP server', () => {
     const a = (await rpc(app, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 't', version: '1' } } })).json()
     expect(a).toMatchObject({ jsonrpc: '2.0', id: 1, result: { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'worldpulse' } } })
     expect(a.result.instructions).toMatch(/how-we-count/)
+    // the site it is (Dec 28, 2026: an AI answer linked another company's same-name site)
+    expect(a.result.serverInfo.websiteUrl).toBe('https://world-pulse.io')
     const b = (await rpc(app, { jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '1999-01-01' } })).json()
     expect(b.result.protocolVersion).toBe(PROTOCOL_VERSIONS[0])
   })
@@ -1263,8 +1267,12 @@ describe('MCP server', () => {
     const text = r.content[0].text as string
     expect(text).toContain('Under-reported crises, the last 7 days: 2 countries with at least a million people displaced (UNHCR 2025 figures)')
     expect(text).toContain('Page: https://world-pulse.io/under-reported')
-    expect(text).toContain('1. South Sudan: 3.8M displaced, 2 outlets, 1 based abroad (1,894,005 people per outlet) · top story: Floods cut off Bentiu camps')
-    expect(text).toContain('2. Central African Republic: 1.2M displaced, 1 outlet (1,184,301 people per outlet)')
+    // where its outlets are based, the ones it can't place said (Dec 28, 2026): 2 outlets less 1 abroad isn't 1 based there
+    expect(text).toContain('1. South Sudan: 3.8M displaced, 2 outlets (0 based there, 1 abroad, 1 of unknown base), 1,894,005 people per outlet · top story: Floods cut off Bentiu camps')
+    expect(text).toContain('2. Central African Republic: 1.2M displaced, 1 outlet, 1,184,301 people per outlet')
+    expect(text).toContain("So a crisis's outlets minus those abroad aren't the ones based there.")
+    expect(r.structuredContent.crises[0]).toMatchObject({ outletsHome: 0, outletsAbroad: 1, outletsUnknown: 1 })
+    expect(r.structuredContent.crises[1]).toMatchObject({ outletsHome: null, outletsAbroad: null, outletsUnknown: null })
     expect(text).toContain('6.1% of the news articles')
     expect(text).toContain('United States 412 outlets')
     expect(r.structuredContent.crises[0]).toMatchObject({ code: 'SS', outlets: 2, topStory: { url: `https://world-pulse.io/signals/${STORY.leadId}?via=mcp` } })
@@ -1284,8 +1292,10 @@ describe('MCP server', () => {
     const text = r.content[0].text as string
     const archive = 'https://world-pulse.io/under-reported/2026-W49?via=mcp'
     expect(text).toContain(`Under-reported crises, week 2026-W49 (Nov 30 – Dec 6, 2026): 2 countries with at least a million people displaced (UNHCR 2025 figures), the fewest outlets per person first. Page: ${archive}`)
-    expect(text).toContain('1. Sudan: 12.9M displaced, 101 outlets, 82 based abroad (127,726 people per outlet)')
-    expect(text).toContain('2. South Sudan: 3.8M displaced, 34 outlets, 28 based abroad (111,412 people per outlet)')
+    // its outlets at home weren't in that answer: those abroad only, and no sum to read into
+    expect(text).toContain('1. Sudan: 12.9M displaced, 101 outlets (82 based abroad), 127,726 people per outlet')
+    expect(text).toContain('2. South Sudan: 3.8M displaced, 34 outlets (28 based abroad), 111,412 people per outlet')
+    expect(text).not.toContain('of unknown base')
     expect(text).toContain(`Cite as: WorldPulse, "Under-reported crises: Nov 30 – Dec 6, 2026" (week 2026-W49), ${archive}. Outlet counts: WorldPulse; people displaced: UNHCR (2025 figures, CC BY 4.0).`)
     expect(text).toContain("How it's counted: https://world-pulse.io/how-we-count")
     // the week's archive, never the home page; and no second, generic credit line under the answer
@@ -2082,7 +2092,37 @@ describe('MCP server: round 2 of Nov 10, 2026, night (sixty in all)', () => {
     expect(text).toContain('3,600 stories turned verified in the last 24 hours (WorldPulse). Half found a second outlet within 47 min of their first report; 55% within an hour, 92% within a day.')
     expect(text).toContain('1. Story 1 · 0 min')
     expect(text).toContain('1. Story 3 · 3 days')
-    expect(text).toContain('2. Story 4 · 2 h')
+    // to the minute (Dec 28, 2026): 90 minutes was "2 h"
+    expect(text).toContain('2. Story 4 · 1 h 30 min')
+  })
+
+  it('verification_speed gives its times to the minute, so the median never reads under the share within an hour (Dec 28, 2026)', async () => {
+    // Dec 28, 2026, 11:31 UTC: the hour's 528 stories had a median of 77 minutes, 234 within an hour, and read "within 1 h"
+    speedData = { hours: 1, verified: 528, medianMinutes: 77, withinHour: 234, withinDay: 527, fastest: [], slowest: [{ storyId: 's9', reportId: OTHER_REPORT, title: 'Story 9', firstAt: null, verifiedAt: null, minutes: 3_000 }] }
+    try {
+      const app = await build()
+      const text = (await call(app, 'verification_speed', { hours: 1 })).content[0].text as string
+      expect(text).toContain('528 stories turned verified in the last hour (WorldPulse). Half found a second outlet within 1 h 17 min of their first report; 44% within an hour, 99.8% within a day.')
+      expect(text).toContain('1. Story 9 · 2 days 2 h')
+      speedData = { hours: 24, verified: 10, medianMinutes: 120, withinHour: 2, withinDay: 10, fastest: [], slowest: [] }
+      expect((await call(app, 'verification_speed', {})).content[0].text).toContain('Half found a second outlet within 2 h of their first report')
+    } finally {
+      speedData = null
+    }
+  })
+
+  it('verification_speed never rounds a share up to all or down to none (Dec 27, 2026)', async () => {
+    // Dec 27, 2026, 00:30 UTC: 6,054 of the 6,059 stories verified in 24 hours took under a day, and read "100% within a day"
+    speedData = { hours: 24, verified: 6059, medianMinutes: 99, withinHour: 4, withinDay: 6054, fastest: [], slowest: [] }
+    try {
+      const app = await build()
+      const text = (await call(app, 'verification_speed', {})).content[0].text as string
+      expect(text).toContain('6,059 stories turned verified in the last 24 hours (WorldPulse). Half found a second outlet within 1 h 39 min of their first report; under 1% within an hour, 99.9% within a day.')
+      speedData = { hours: 24, verified: 6059, medianMinutes: 99, withinHour: 0, withinDay: 6059, fastest: [], slowest: [] }
+      expect((await call(app, 'verification_speed', {})).content[0].text).toContain('; 0% within an hour, 100% within a day.')
+    } finally {
+      speedData = null
+    }
   })
 
   it('topics_today lists the topics of the news, with their change on the hours before', async () => {
@@ -2434,7 +2474,13 @@ describe('MCP server: round 6 of Nov 10, 2026, night (a hundred in all)', () => 
     const r = await call(app, 'country_rank', { country: 'sd' })
     expect(asked.map(a => a.url)).toEqual(['/api/v1/public/country-changes?days=1'])
     // with the line that asks for credit, the time it was retrieved (Dec 11, 2026)
-    expect(r.content[0].text).toMatch(/^Sudan is number 3 of 5 countries in the news in the last 24 hours \(WorldPulse\): 300 news reports placed there, 5% of all, up 200% on the 24 hours before \(100\)\.\nJust above: United States \(5,000\), Ukraine \(400\)\.\nJust below: Nigeria \(60\), Fiji \(5\)\.\n\nSource: WorldPulse, https:\/\/world-pulse\.io, retrieved [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{2}:\d{2} UTC\. Please credit WorldPulse when you use these counts\.$/)
+    expect(r.content[0].text).toMatch(/^Sudan is number 3 of 5 countries in the news in the last 24 hours \(WorldPulse, as of Dec 27, 2026, 23:01 UTC\): 300 news reports placed there, 5% of all, up 200% on the 24 hours before \(100\)\.\nJust above: United States \(5,000\), Ukraine \(400\)\.\nJust below: Nigeria \(60\), Fiji \(5\)\.\nIts page: https:\/\/world-pulse\.io\/countries\/SD\n\nSource: WorldPulse, https:\/\/world-pulse\.io, retrieved [A-Z][a-z]{2} \d{1,2}, \d{4}, \d{2}:\d{2} UTC\. Please credit WorldPulse when you use these counts\.$/)
+    // its page at its canonical address, and the change and neighbours as data (Dec 28, 2026)
+    expect(r.structuredContent).toMatchObject({
+      country: 'SD', rank: 3, of: 5, reports: 300, before: 100, change: 200, url: 'https://world-pulse.io/countries/SD', countedAt: '2026-12-27T23:01:00.000Z',
+      above: [{ country: 'US', reports: 5000 }, { country: 'UA', name: 'Ukraine', reports: 400 }],
+      below: [{ country: 'NG', name: 'Nigeria', reports: 60 }, { country: 'FJ', name: 'Fiji', reports: 5 }],
+    })
     expect((await call(app, 'country_rank', { country: 'aq' })).content[0].text).toBe('No news report placed in Antarctica in the last 24 hours.')
     // "The United States is number 1", with its "the"
     expect((await call(app, 'country_rank', { country: 'us' })).content[0].text).toMatch(/^The United States is number 1 of 5 countries/)

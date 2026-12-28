@@ -33,7 +33,7 @@ import { siteInfo, outletReach, outletLanguages, outletOf } from '../lib/outlets
 import { storyCitation, storyPage as storyPageUrl, COUNT_NAME, COUNT_METHOD_URL, type StoryCitation } from '../lib/story-citation'
 import { pinnedHeadlineId } from '../lib/story-headlines'
 import { mainHeadline, rankHeadlines, type HeadlineReport } from '../lib/main-headline'
-import { countHistory, MAX_HISTORY_POINTS } from '../lib/story-count-history'
+import { countHistory, linkTime, MAX_HISTORY_POINTS } from '../lib/story-count-history'
 import { CHECKER_SITES, loadFactChecks, matchFactChecks, parseVectorText, type FactCheckMatch } from '../lib/fact-checks'
 import { FINGERPRINT_MODEL } from '../lib/fingerprint'
 import { beforeWindow, busiest, parseWeekCounts, weekCountsSql } from '../lib/week-compare'
@@ -234,7 +234,11 @@ export function storyListSql(hasStoryIds: boolean, scope: 'recent' | 'signals' |
   // reports counted, so a finished week stays as it was and a story running
   // for months doesn't top every week (GET /stories/week, plan G11)
   const week = scope === 'week'
-  const only = scope === 'signals' ? 'id = ANY(?::uuid[]) AND ' : scope === 'country' ? 'country_code = ? AND ' : scope === 'countries' ? 'country_code = ANY(?::bpchar[]) AND ' : ''
+  // a country's code goes in a one-row 'pick' first, so its facts can count the story's reports placed there
+  // (in_country) with the same binding (Dec 24, 2026: topStories keeps another country's story only with two)
+  const pick = scope === 'country' ? 'pick AS (SELECT ?::bpchar AS code), ' : ''
+  const only = scope === 'signals' ? 'id = ANY(?::uuid[]) AND ' : scope === 'country' ? 'country_code = (SELECT code FROM pick) AND ' : scope === 'countries' ? 'country_code = ANY(?::bpchar[]) AND ' : ''
+  const inCountry = scope === 'country' ? 'count(*) FILTER (WHERE country_code = (SELECT code FROM pick))::int' : 'NULL::int'
   const since = week ? 'created_at >= (SELECT lo FROM win) AND created_at < (SELECT hi FROM win)' : 'created_at >= ?'
   const inWeek = week ? ' AND s.created_at >= (SELECT lo FROM win) AND s.created_at < (SELECT hi FROM win)' : ''
   const order = week ? 'count(*) DESC, max(created_at) DESC' : 'max(created_at) DESC'
@@ -261,7 +265,7 @@ export function storyListSql(hasStoryIds: boolean, scope: 'recent' | 'signals' |
          FROM signals s JOIN active a ON s.id = a.story_key
         WHERE s.status IN ('verified', 'pending')${inWeek}`
   return `
-    WITH ${week ? 'win AS (SELECT ?::timestamptz AS lo, ?::timestamptz AS hi), ' : ''}active AS (
+    WITH ${week ? 'win AS (SELECT ?::timestamptz AS lo, ?::timestamptz AS hi), ' : ''}${pick}active AS (
       ${active}
       ORDER BY ${order}
       LIMIT ${MAX_CANDIDATES}
@@ -279,7 +283,8 @@ export function storyListSql(hasStoryIds: boolean, scope: 'recent' | 'signals' |
              MODE() WITHIN GROUP (ORDER BY location_name)   AS place,
              MODE() WITHIN GROUP (ORDER BY country_code) FILTER (WHERE country_code ~ '^[A-Z]{2}$') AS country,
              MODE() WITHIN GROUP (ORDER BY category)        AS category,
-             MODE() WITHIN GROUP (ORDER BY language)        AS language
+             MODE() WITHIN GROUP (ORDER BY language)        AS language,
+             ${inCountry}                                  AS in_country
         FROM members
        GROUP BY story_key
     ),
@@ -304,7 +309,7 @@ export function storyListSql(hasStoryIds: boolean, scope: 'recent' | 'signals' |
                 ${leadOrderSql('m', 'f.place', 'f.language', 'f.newest')}
     )
     SELECT f.story_key::text AS story_key, f.size, f.first_seen, f.newest, f.verified_at,
-           f.sev_rank, f.place, f.country, f.category, COALESCE(l2.urls, '{}') AS urls,
+           f.sev_rank, f.place, f.country, f.in_country, f.category, COALESCE(l2.urls, '{}') AS urls,
            COALESCE(l2.recent_urls, '{}') AS recent_urls, l.lead_id, l.title
       FROM facts f
       JOIN leads l ON l.story_key = f.story_key
@@ -315,6 +320,9 @@ export function storyListSql(hasStoryIds: boolean, scope: 'recent' | 'signals' |
  * The stories most outlets reported in the last `hours`, ranked as
  * GET /api/v1/stories ranks them (also the email briefing's stories, plan G4).
  */
+/** A country's list keeps a story placed in another country only when this many of its reports are placed there (Dec 24, 2026) */
+export const MIN_REPORTS_IN_COUNTRY = 2
+
 export async function topStories(hours: number, limit: number, country?: string, region?: RegionId, category?: string): Promise<ListedStory[]> {
   const since = new Date(Date.now() - hours * 3_600_000)
   const hasStoryIds = await signalsHaveStoryIds()
@@ -323,6 +331,17 @@ export async function topStories(hours: number, limit: number, country?: string,
     : region
       ? await longQuery(LIST_QUERY_SECONDS, trx => trx.raw(storyListSql(hasStoryIds, 'countries'), [regionCountries(region), since, EVENT_TEMPLATE_SQL]))
       : await longQuery(LIST_QUERY_SECONDS, trx => trx.raw(storyListSql(hasStoryIds), [since, EVENT_TEMPLATE_SQL]))
+  if (country) {
+    // A country's stories (Dec 24, 2026; Dot, Dec 24: Sudan's list led with the 229-outlet story of the UN's caretaker
+    // Secretary-General, Guyana's, because one Indian outlet's report of it was placed in Sudan; a Nepal story came in
+    // the same way, its Home Minister being Sudan Gurung): those placed in the country, and another country's only when
+    // at least MIN_REPORTS_IN_COUNTRY of its reports are placed there, so one stray pin no longer lists it
+    const code = country.toUpperCase()
+    const inCountry = reportsInCountry(result)
+    return rankStories(candidatesOf(result), Math.max(120, limit * 6))
+      .filter(s => (s.country === code || (inCountry.get(s.id) ?? 0) >= MIN_REPORTS_IN_COUNTRY) && (!category || s.category === category))
+      .slice(0, limit)
+  }
   if (!region && !category) return rankStories(candidatesOf(result), limit)
   // A region's stories are those its countries are the home of: one report placed there (a correspondent in Nairobi,
   // a misplaced pin) brought the world's biggest stories in, the Bulgarian pile-up first for Africa (Nov 10, 2026).
@@ -356,6 +375,12 @@ export async function storiesOfSignals(signalIds: string[], hours: number, limit
   const since = new Date(Date.now() - hours * 3_600_000)
   const result = await q.raw(storyListSql(await signalsHaveStoryIds(), 'signals'), [ids, since, EVENT_TEMPLATE_SQL])
   return rankStories(candidatesOf(result), limit)
+}
+
+/** A country's list: each story's reports placed in the country (storyListSql's in_country), by the story's key */
+function reportsInCountry(result: unknown): Map<string, number> {
+  const rows = (result as { rows?: Array<Record<string, unknown>> } | undefined)?.rows ?? []
+  return new Map(rows.map(r => [String(r.story_key), Number(r.in_country) || 0]))
 }
 
 function candidatesOf(result: unknown): StoryCandidate[] {
@@ -1078,7 +1103,11 @@ export const registerStoryRoutes: FastifyPluginAsync = async (app) => {
   /**
    * GET /api/v1/stories/:id/count-history (Dec 7, 2026; lib/story-count-history.ts): every WorldPulse Count the story
    * has had, with when, so a count quoted earlier can be checked against the time it was quoted. Recounted from the
-   * story's reports; kept 10 minutes, then remade in the background (the page gives the count of now above it).
+   * story's reports; kept as long as the story's page (Dec 27, 2026: 2 minutes, then remade in the background for 5
+   * more), so the two never disagree for longer than the page itself is kept. Kept 10 minutes and served for an hour
+   * after, it trailed the page for up to 70 minutes after a repair: on Dec 25 at 8:29 PM ET, half an hour after the
+   * other campaign's links were taken out of Sudan's polio story (97752cb8), its page gave 2 outlets in 1 country and
+   * its history still 4 in 2.
    * Dec 12, 2026 (an outside review: "Add the exact public story URL so an agent can cite the snapshot without
    * guessing the link"): it gives the story's page, the one its citation gives everywhere (its first verified report
    * whose headline isn't an event template, as GET /stories/:id finds it), and the citation of its count now.
@@ -1096,19 +1125,32 @@ export const registerStoryRoutes: FastifyPluginAsync = async (app) => {
     const scope = hasStories ? '(s.story_id = ? OR s.id = ?)' : 's.id = ?'
     const scopeParams = hasStories ? [storyId, storyId] : [storyId]
 
-    const data = await staleWhileRevalidate(`stories:count-history:v2:${storyId}`, { freshSeconds: 600, staleSeconds: 3_600, lockSeconds: 30 }, async () => {
-      // every link of every report, newest first (a story of more links than this keeps its newest)
+    const data = await staleWhileRevalidate(`stories:count-history:v3:${storyId}`, STORY_PAGE_KEEP, async () => {
+      // every link of every report, newest first (a story of more links than this keeps its newest), with the time of
+      // the report whose own article it is (its first link) when that report is in the story (linkTime)
       const result = await longQuery(10, trx => trx.raw(
-        `SELECT lower(regexp_replace(substring(link.url from ?), ?, '')) AS host, s.created_at
-           FROM signals s CROSS JOIN LATERAL unnest(s.original_urls) AS link(url)
-          WHERE s.status IN ('verified', 'pending') AND ${scope}
-          ORDER BY s.created_at DESC
+        `WITH m AS (
+           SELECT s.created_at, s.original_urls
+             FROM signals s
+            WHERE s.status IN ('verified', 'pending') AND ${scope}
+         ),
+         own AS (
+           SELECT m.original_urls[1] AS url, min(m.created_at) AS at
+             FROM m
+            WHERE cardinality(m.original_urls) > 0
+            GROUP BY 1
+         )
+         SELECT lower(regexp_replace(substring(link.url from ?), ?, '')) AS host, s.created_at, own.at AS own_at
+           FROM m s CROSS JOIN LATERAL unnest(s.original_urls) AS link(url)
+           LEFT JOIN own ON own.url = link.url
+          ORDER BY GREATEST(s.created_at, COALESCE(own.at, s.created_at)) DESC
           LIMIT 20000`,
-        [HOST_PATTERN, WWW_PATTERN, ...scopeParams],
-      )) as { rows: Array<{ host: unknown; created_at: unknown }> }
+        [...scopeParams, HOST_PATTERN, WWW_PATTERN],
+      )) as { rows: Array<{ host: unknown; created_at: unknown; own_at?: unknown }> }
+      const time = (v: unknown): number => (v ? new Date(v as string | Date).getTime() : Number.NaN)
       const links = result.rows.map(r => ({
         host: typeof r.host === 'string' ? r.host : '',
-        at: r.created_at ? new Date(r.created_at as string | Date).getTime() : Number.NaN,
+        at: linkTime(time(r.created_at), time(r.own_at)),
       }))
       const points = countHistory(links, host => outletOf(host)?.country ?? null)
       // its page and whether it's verified, as GET /stories/:id reads them (canonical_id, first_verified)

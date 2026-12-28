@@ -35,6 +35,7 @@ import { logger } from '../lib/logger'
 import { NEWS_SOURCE_REGISTRY, type NewsSource } from '../sources/news-rss'
 import { feedFilePath } from '../sources/feed-file'
 import { countryPin } from './geo'
+import { siteOf } from './gdelt-articles'
 import { countryNameOf } from './world-countries'
 import { reindexLater } from './reindex'
 import { ensurePinSourceColumn, PIN_SOURCE } from './pin-source'
@@ -87,6 +88,11 @@ export interface StoryReport {
   pinned: boolean
   /** Its web address (the first of original_urls), when known */
   link?: string | null
+  /**
+   * Every web address it carries (original_urls). A second outlet's article is usually added to the first report's row
+   * (correlate.ts, second-outlet.ts), so one row is often two or more outlets (Dec 24, 2026)
+   */
+  links?: readonly string[] | null
 }
 
 /**
@@ -115,30 +121,131 @@ export function feedOf(tags: readonly string[] | null | undefined, byId: Readonl
   return undefined
 }
 
+/** Feed hosts that serve many outlets' feeds: never an outlet's own website */
+const FEED_SERVICES = new Set(['feedburner.com', 'google.com', 'rss.app', 'feedblitz.com', 'rssing.com', 'politepol.com',
+  'fetchrss.com', 'feeds.feedburner.com', 'blogspot.com', 'wordpress.com', 'substack.com', 'medium.com', 'youtube.com'])
+
+/** The website of a web address, as gdelt-articles.ts counts sites (en.protothema.gr and www.protothema.gr are one) */
+export function siteOfUrl(url: string | null | undefined): string {
+  if (!url) return ''
+  try {
+    return siteOf(new URL(url).hostname)
+  } catch {
+    return ''
+  }
+}
+
 /**
- * The one country every report of a story comes from, when that country may stand for where the story is; else null:
- * a report with a pin, a sports, technology, science, space or culture story, a report in a world or foreign section, a
- * report from no news feed (GDELT's) or from an agency, international outlet, official source or aggregator, or feeds of
- * two countries
+ * Each outlet's website and its feeds, from the feeds' own web addresses (siteOf). A website whose feeds name two
+ * countries, or a feed service's (FEED_SERVICES), is left out: the pass can't tell its country from it
  */
+export function feedsBySite(feeds: readonly NewsSource[]): ReadonlyMap<string, NewsSource> {
+  const out = new Map<string, NewsSource>()
+  const mixed = new Set<string>()
+  for (const feed of feeds) {
+    const site = siteOfUrl(feed.feedUrl)
+    if (!site || FEED_SERVICES.has(site) || mixed.has(site)) continue
+    const had = out.get(site)
+    if (had && had.countryCode.toUpperCase() !== feed.countryCode.toUpperCase()) { out.delete(site); mixed.add(site); continue }
+    if (!had) out.set(site, feed)
+  }
+  return out
+}
+
+/**
+ * Country-code domains that websites anywhere take as a name (.tv, .co, .io, .me, .fm) or get free (.tk, .ml, .ga): they
+ * say nothing of where a website is
+ */
+const NAME_DOMAINS = new Set(['ac', 'ad', 'ag', 'ai', 'am', 'as', 'bz', 'cc', 'cd', 'cf', 'co', 'cx', 'dj', 'fm', 'ga', 'gd',
+  'gg', 'gl', 'gq', 'gs', 'im', 'io', 'je', 'la', 'ly', 'me', 'ml', 'ms', 'mu', 'nu', 'sc', 'sh', 'so', 'st', 'tk', 'tm', 'to',
+  'tv', 'vc', 'vg', 'ws'])
+
+let siteHomes: { at: number; size: number; bySite: ReadonlyMap<string, NewsSource> } | null = null
+
+/**
+ * A website's country (Dec 26, 2026), for a price post's market (second-outlet.ts otherOutlets, repairs.ts
+ * linksOfMarket): its WorldPulse feed's (feedsBySite over the feed list, the feed file's feeds included), else its
+ * country's own domain (.com.pk, .np, .co.uk), else null. The feeds are read again a minute after the last time, as the
+ * feed file can change them.
+ */
+export function siteCountry(site: string, now = Date.now()): string | null {
+  const s = siteOf(String(site ?? '').trim())
+  if (!s) return null
+  if (!siteHomes || siteHomes.size !== NEWS_SOURCE_REGISTRY.length || now - siteHomes.at > 60_000) {
+    siteHomes = { at: now, size: NEWS_SOURCE_REGISTRY.length, bySite: feedsBySite(NEWS_SOURCE_REGISTRY) }
+  }
+  const feed = siteHomes.bySite.get(s)
+  if (feed?.countryCode) return feed.countryCode.toUpperCase()
+  const tld = s.slice(s.lastIndexOf('.') + 1)
+  if (tld.length !== 2 || NAME_DOMAINS.has(tld)) return null
+  const code = tld === 'uk' ? 'GB' : tld.toUpperCase()
+  return countryNameOf(code) ? code : null
+}
+
+/** Why the pass leaves a story without its outlets' country (counted in the status file from Dec 24, 2026) */
+export type OutletsCountrySkip =
+  | 'one-outlet' | 'report-pinned' | 'any-country-category' | 'world-section' | 'no-feed' | 'not-home' | 'two-countries'
+  | 'no-country-point'
+
+/**
+ * The one country every outlet of a story comes from, when that country may stand for where the story is; else the
+ * reason it can't: a report with a pin, a sports, technology, science, space or culture story, a web address in a world
+ * or foreign section, an outlet that is no news feed of ours (GDELT's) or an agency, international outlet, official source
+ * or aggregator, outlets of two countries, or one outlet only. The outlets are every web address of every report
+ * (a second outlet's article is usually added to the first report's row), each matched to its feed by its website, and the
+ * first by the feed its tags name.
+ */
+export function outletsCountryWhy(
+  reports: readonly StoryReport[],
+  byId: ReadonlyMap<string, NewsSource>,
+  notHome: ReadonlySet<string>,
+  bySite?: ReadonlyMap<string, NewsSource>,
+): { code: string | null; skip?: OutletsCountrySkip } {
+  const countries = new Set<string>()
+  const outlets = new Set<string>()
+  for (const report of reports) {
+    if (report.pinned) return { code: null, skip: 'report-pinned' }
+    if (report.category && ANY_COUNTRY_CATEGORIES.has(report.category)) return { code: null, skip: 'any-country-category' }
+    const links = report.links && report.links.length > 0 ? report.links : report.link ? [report.link] : []
+    const tagged = feedOf(report.tags, byId)
+    if (links.length === 0) {
+      if (!tagged) return { code: null, skip: 'no-feed' }
+      if (notHome.has(tagged.id)) return { code: null, skip: 'not-home' }
+      outlets.add(siteOfUrl(tagged.feedUrl) || `feed:${tagged.id}`)
+      countries.add(tagged.countryCode.toUpperCase())
+      continue
+    }
+    for (const [i, link] of links.entries()) {
+      if (inWorldSection(link)) return { code: null, skip: 'world-section' }
+      const site = siteOfUrl(link)
+      // the first address is the report's own outlet, the feed its tags name; the rest by their website
+      let feed = i === 0 ? tagged : undefined
+      if (feed && bySite && site && siteOfUrl(feed.feedUrl) !== site) {
+        const other = bySite.get(site)
+        if (other) feed = other
+      }
+      if (!feed && bySite) feed = bySite.get(site)
+      if (!feed) return { code: null, skip: 'no-feed' }
+      if (notHome.has(feed.id)) return { code: null, skip: 'not-home' }
+      // (an outlet is its feed's website: two feeds of one outlet are one)
+      outlets.add(siteOfUrl(feed.feedUrl) || `feed:${feed.id}`)
+      countries.add(feed.countryCode.toUpperCase())
+    }
+  }
+  if (countries.size > 1) return { code: null, skip: 'two-countries' }
+  if (outlets.size < 2) return { code: null, skip: 'one-outlet' }
+  const [code] = countries
+  return code && countryPin(code) && countryNameOf(code) ? { code } : { code: null, skip: 'no-country-point' }
+}
+
+/** The one country every outlet of a story comes from (outletsCountryWhy), or null */
 export function outletsCountry(
   reports: readonly StoryReport[],
   byId: ReadonlyMap<string, NewsSource>,
   notHome: ReadonlySet<string>,
+  bySite?: ReadonlyMap<string, NewsSource>,
 ): string | null {
-  if (reports.length < 2) return null
-  const countries = new Set<string>()
-  for (const report of reports) {
-    if (report.pinned) return null
-    if (report.category && ANY_COUNTRY_CATEGORIES.has(report.category)) return null
-    if (inWorldSection(report.link)) return null
-    const feed = feedOf(report.tags, byId)
-    if (!feed || notHome.has(feed.id)) return null
-    countries.add(feed.countryCode.toUpperCase())
-  }
-  if (countries.size !== 1) return null
-  const [code] = countries
-  return code && countryPin(code) && countryNameOf(code) ? code : null
+  return outletsCountryWhy(reports, byId, notHome, bySite).code
 }
 
 export interface OutletsCountryStats {
@@ -149,6 +256,8 @@ export interface OutletsCountryStats {
   pinned: number
   /** ...by country */
   countries: Record<string, number>
+  /** ...and why the others weren't (from Dec 24, 2026) */
+  skipped?: Partial<Record<OutletsCountrySkip, number>>
   /** The agencies', international outlets', official sources' and aggregators' feeds left out (config/feeds/not-home-outlets.json) */
   notHomeFeeds?: number
   /** The map catch-up's progress (map-catchup.ts), while it runs and after */
@@ -190,7 +299,7 @@ export async function runOutletsCountryPass(now = new Date()): Promise<OutletsCo
     const stories = [...new Set(rows.map(r => r.story))]
     const members = await db.raw(
       `SELECT story_id::text AS story, tags, category::text AS category, (location IS NOT NULL) AS pinned,
-              original_urls[1] AS link
+              original_urls[1] AS link, original_urls AS links
          FROM signals
         WHERE story_id = ANY(?::uuid[])`,
       [stories],
@@ -198,17 +307,20 @@ export async function runOutletsCountryPass(now = new Date()): Promise<OutletsCo
     const byStory = new Map<string, StoryReport[]>()
     for (const m of ((members as { rows?: Array<StoryReport & { story: string }> })?.rows ?? [])) {
       const list = byStory.get(m.story) ?? []
-      list.push({ tags: m.tags, category: m.category, pinned: m.pinned === true, link: m.link ?? null })
+      list.push({ tags: m.tags, category: m.category, pinned: m.pinned === true, link: m.link ?? null, links: m.links ?? null })
       byStory.set(m.story, list)
     }
 
     const byId = new Map(NEWS_SOURCE_REGISTRY.map(feed => [feed.id, feed]))
+    const bySite = feedsBySite(NEWS_SOURCE_REGISTRY)
+    const skipped: Partial<Record<OutletsCountrySkip, number>> = {}
+    stats.skipped = skipped
     const recent: string[] = []
     // (each pin marked as this pass's once signals.pin_source is there; unmarked, as before, until then)
     const marked = await ensurePinSourceColumn()
     for (const row of rows) {
-      const code = outletsCountry(byStory.get(row.story) ?? [], byId, notHome)
-      if (!code) continue
+      const { code, skip } = outletsCountryWhy(byStory.get(row.story) ?? [], byId, notHome, bySite)
+      if (!code) { if (skip) skipped[skip] = (skipped[skip] ?? 0) + 1; continue }
       const point = countryPin(code)!
       const name = countryNameOf(code)!
       // only while it still has no pin (the editor may have placed it since)

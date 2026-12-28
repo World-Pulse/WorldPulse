@@ -42,6 +42,10 @@ export const registerCoverageGapRoutes: FastifyPluginAsync = async (app) => {
     }
     // with its citation, so a tool that carries the counts can carry the credit and the report's page (Dec 12, 2026),
     // and its finding in words, WorldPulse named in it, as the page leads with it (Dec 13, 2026)
-    return reply.send({ success: true, data: { ...data, finding: coverageGapFinding(data), citation: coverageGapCitation(data) } })
+    // and each crisis's outlets of unknown base (Dec 28, 2026): AI answers took outlets minus those abroad as the ones based
+    // there, when the rest include websites WorldPulse can't place; a week before Oct 22, 2026 has no home and abroad counts
+    const crises = data.crises.map(c => typeof c.outletsHome === 'number' && typeof c.outletsAbroad === 'number'
+      ? { ...c, outletsUnknown: Math.max(0, c.outlets - c.outletsHome - c.outletsAbroad) } : c)
+    return reply.send({ success: true, data: { ...data, crises, finding: coverageGapFinding(data), citation: coverageGapCitation(data) } })
   })
 }

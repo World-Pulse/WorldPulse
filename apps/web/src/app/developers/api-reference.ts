@@ -117,7 +117,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     endpoints: [
       {
         method: 'GET', path: '/api/v1/public/signals',
-        description: 'List the latest verified signals from the 1,000+ outlets WorldPulse reads each day, newest first. Each is verified: two or more independent outlets reported it. outlets is how many (an outlet\'s sister sites and word-for-word wire copies count once), sites the websites of the reports it links to, and url its page on WorldPulse. reliability_score runs from 0 to 1, and published_at is when WorldPulse saved the report. total counts every match; while total_exact is false it is an estimate.',
+        description: 'List the latest verified signals from the 2,000+ news sources WorldPulse reads, newest first. Each is verified: two or more independent outlets reported it. outlets is how many (an outlet\'s sister sites and word-for-word wire copies count once), sites the websites of the reports it links to, and url its page on WorldPulse. reliability_score runs from 0 to 1, and published_at is when WorldPulse saved the report. total counts every match; while total_exact is false it is an estimate.',
         access: 'none', rateLimit: '60 req/min per IP',
         params: [
           { name: 'category', type: 'string', description: 'One of the categories GET /api/v1/public/categories lists (conflict, climate, economy, …), or all', required: false },
